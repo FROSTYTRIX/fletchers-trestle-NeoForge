@@ -20,10 +20,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "fletcherstrestle:leather_quiver",
-              "fletcherstrestle:iron_quiver"
-            ]
+            "items": "#fletcherstrestle:quivers"
           }
         ]
       }

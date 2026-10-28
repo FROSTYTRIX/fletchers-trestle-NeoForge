@@ -289,7 +289,6 @@ public class ModularBowItem extends BowItem {
             // Put it back inside the Quiver's container
             List<ItemStack> list = ModularQuiverItem.getQuiverContents(quiverStack);
             list.set(quiverSelectedIdx, modifiedArrow.isEmpty() ? ItemStack.EMPTY : modifiedArrow);
-            ModularQuiverItem.saveQuiverContents(quiverStack, list);
 
             // Quick Nock: move to the next loaded arrow type after every shot,
             // so an enchanted bow cycles through the quiver as you fire.
@@ -299,6 +298,9 @@ public class ModularBowItem extends BowItem {
                     quiverStack.set(ModDataComponents.QUIVER_SELECTED_SLOT.get(), next);
                 }
             }
+            // Saved after the selection moves: a Sorting quiver tidies as it saves
+            // and carries the selection along with the arrow it points at.
+            ModularQuiverItem.saveQuiverContents(quiverStack, list);
 
             // SWAP: Put the Quiver back into the player's inventory
             player.getInventory().setItem(quiverInvSlot, quiverStack);

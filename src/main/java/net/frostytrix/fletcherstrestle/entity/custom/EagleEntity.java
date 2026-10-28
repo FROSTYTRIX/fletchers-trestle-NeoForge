@@ -973,7 +973,9 @@ public class EagleEntity extends TamableAnimal {
         for (int i = 0; i < fetchInventory.getContainerSize(); i++) {
             ItemStack stack = fetchInventory.getItem(i);
             if (stack.isEmpty()) continue;
-            if (!owner.getInventory().add(stack)) {
+            // Fetched arrows go into a Gathering quiver first.
+            net.frostytrix.fletcherstrestle.item.custom.ModularQuiverItem.gather(owner, stack);
+            if (!stack.isEmpty() && !owner.getInventory().add(stack)) {
                 owner.drop(stack, false);
             }
             fetchInventory.setItem(i, ItemStack.EMPTY);

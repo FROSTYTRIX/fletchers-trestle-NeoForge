@@ -1,6 +1,7 @@
 package net.frostytrix.fletcherstrestle.item.custom;
 
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
+import net.frostytrix.fletcherstrestle.enchantment.ModEnchantments;
 import net.frostytrix.fletcherstrestle.menu.QuiverMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
@@ -23,8 +24,23 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public class ModularQuiverItem extends Item {
-    public ModularQuiverItem(Properties properties) {
+    /** How well it takes enchantments at the table, as for armour of the same material. */
+    private final int enchantability;
+
+    public ModularQuiverItem(Properties properties, int enchantability) {
         super(properties.stacksTo(1)); // Quivers shouldn't stack
+        this.enchantability = enchantability;
+    }
+
+    // Vanilla only enchants items that wear out, and a quiver never does.
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return enchantability;
     }
 
 
@@ -66,28 +82,95 @@ public class ModularQuiverItem extends Item {
 
 
     /**
-     * Moves as many of {@code arrows} into the quiver as fit, topping up matching
-     * stacks and filling empty slots. Shrinks {@code arrows}; true if any moved.
+     * Moves as many of {@code arrows} into the quiver as fit: matching stacks are
+     * topped up first, then empty slots filled. Shrinks {@code arrows}; true if
+     * any moved.
      */
     public static boolean insert(ItemStack quiver, ItemStack arrows) {
         if (!(arrows.getItem() instanceof ArrowItem)) return false;
         int maxSlots = quiver.getOrDefault(ModDataComponents.MAX_QUIVER_SLOTS.get(), 9);
         List<ItemStack> list = getQuiverContents(quiver);
+        int slots = Math.min(maxSlots, list.size());
         int before = arrows.getCount();
-        for (int i = 0; i < Math.min(maxSlots, list.size()) && !arrows.isEmpty(); i++) {
+        for (int i = 0; i < slots && !arrows.isEmpty(); i++) {
             ItemStack inSlot = list.get(i);
-            if (inSlot.isEmpty()) {
-                list.set(i, arrows.copy());
-                arrows.setCount(0);
-            } else if (ItemStack.isSameItemSameComponents(inSlot, arrows) && inSlot.getCount() < inSlot.getMaxStackSize()) {
+            if (ItemStack.isSameItemSameComponents(inSlot, arrows) && inSlot.getCount() < inSlot.getMaxStackSize()) {
                 int transfer = Math.min(inSlot.getMaxStackSize() - inSlot.getCount(), arrows.getCount());
                 inSlot.grow(transfer);
                 arrows.shrink(transfer);
             }
         }
+        for (int i = 0; i < slots && !arrows.isEmpty(); i++) {
+            if (list.get(i).isEmpty()) {
+                list.set(i, arrows.copy());
+                arrows.setCount(0);
+            }
+        }
         if (arrows.getCount() == before) return false;
         saveQuiverContents(quiver, list);
         return true;
+    }
+
+    /**
+     * Gathering: moves picked-up arrows into the player's Gathering quivers, in
+     * inventory order, before they reach the inventory. Shrinks {@code arrows};
+     * true if any moved.
+     */
+    public static boolean gather(Player player, ItemStack arrows) {
+        if (!(arrows.getItem() instanceof ArrowItem)) return false;
+        boolean moved = false;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize() && !arrows.isEmpty(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.getItem() instanceof ModularQuiverItem
+                    && ModEnchantments.has(stack, ModEnchantments.GATHERING)) {
+                moved |= insert(stack, arrows);
+            }
+        }
+        return moved;
+    }
+
+    /**
+     * Sorting: merges matching arrows into as few stacks as they fit in and packs
+     * the loaded slots to the front, empty ones last. The selection stays on the
+     * arrow it pointed at, or the first loaded slot if it pointed at nothing.
+     * Does nothing to a quiver without Sorting.
+     */
+    public static void tidy(ItemStack quiver) {
+        if (!ModEnchantments.has(quiver, ModEnchantments.SORTING)) return;
+        List<ItemStack> list = getQuiverContents(quiver);
+        int slots = Math.min(quiver.getOrDefault(ModDataComponents.MAX_QUIVER_SLOTS.get(), 9), list.size());
+        int selected = quiver.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
+        ItemStack chosen = selected >= 0 && selected < slots ? list.get(selected).copy() : ItemStack.EMPTY;
+
+        List<ItemStack> packed = new java.util.ArrayList<>();
+        for (int i = 0; i < slots; i++) {
+            ItemStack stack = list.get(i).copy();
+            for (ItemStack into : packed) {
+                if (stack.isEmpty()) break;
+                if (ItemStack.isSameItemSameComponents(into, stack) && into.getCount() < into.getMaxStackSize()) {
+                    int transfer = Math.min(into.getMaxStackSize() - into.getCount(), stack.getCount());
+                    into.grow(transfer);
+                    stack.shrink(transfer);
+                }
+            }
+            if (!stack.isEmpty()) {
+                packed.add(stack);
+            }
+        }
+
+        int newSelected = 0;
+        for (int i = 0; i < packed.size(); i++) {
+            if (!chosen.isEmpty() && ItemStack.isSameItemSameComponents(packed.get(i), chosen)) {
+                newSelected = i;
+                break;
+            }
+        }
+        for (int i = 0; i < list.size(); i++) {
+            list.set(i, i < packed.size() ? packed.get(i) : ItemStack.EMPTY);
+        }
+        writeQuiverContents(quiver, list);
+        quiver.set(ModDataComponents.QUIVER_SELECTED_SLOT.get(), newSelected);
     }
 
     /**
@@ -103,10 +186,11 @@ public class ModularQuiverItem extends Item {
             int slot = Math.floorMod(selected + step, slots);
             if (!list.get(slot).isEmpty()) {
                 ItemStack one = list.get(slot).split(1);
-                saveQuiverContents(quiver, list);
                 if (slot != selected) {
                     quiver.set(ModDataComponents.QUIVER_SELECTED_SLOT.get(), slot);
                 }
+                // After the selection, so a Sorting quiver's tidy keeps it on this arrow.
+                saveQuiverContents(quiver, list);
                 return one;
             }
         }
@@ -146,7 +230,18 @@ public class ModularQuiverItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
+    /** Stores {@code list} as the quiver's contents, then tidies a Sorting quiver. */
     public static void saveQuiverContents(ItemStack quiver, List<ItemStack> list) {
+        writeQuiverContents(quiver, list);
+        tidy(quiver);
+    }
+
+    /**
+     * Stores {@code list} exactly as given. The quiver screen saves this way while
+     * it is open, so a Sorting quiver doesn't rearrange under the cursor; it
+     * tidies when the screen closes.
+     */
+    public static void writeQuiverContents(ItemStack quiver, List<ItemStack> list) {
         quiver.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(list));
     }
 }

@@ -45,6 +45,28 @@ public class ModEnchantments {
             ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "follow_through")
     );
 
+    /** Quiver: picked-up arrows go straight into it. */
+    public static final ResourceKey<Enchantment> GATHERING = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "gathering")
+    );
+
+    /** Quiver: merges matching arrows and packs them to the front, empty slots last. */
+    public static final ResourceKey<Enchantment> SORTING = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "sorting")
+    );
+
+    /** Whether {@code stack} carries the enchantment, read from the stack alone, without a registry. */
+    public static boolean has(net.minecraft.world.item.ItemStack stack, ResourceKey<Enchantment> enchantment) {
+        for (var entry : stack.getEnchantments().entrySet()) {
+            if (entry.getKey().is(enchantment)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void bootstrap(BootstrapContext<Enchantment> context) {
         HolderGetter<Item> items = context.lookup(Registries.ITEM);
 
@@ -112,6 +134,32 @@ public class ModEnchantments {
                         EquipmentSlotGroup.OFFHAND
                 )
         ).build(QUICK_NOCK.location()));
+
+        // The quiver enchantments do their work from the inventory, so the slot
+        // they count in doesn't matter: ANY.
+        context.register(GATHERING, Enchantment.enchantment(
+                Enchantment.definition(
+                        items.getOrThrow(net.frostytrix.fletcherstrestle.tags.ModTags.Items.QUIVER_ENCHANTABLE),
+                        2, // weight
+                        1, // max_level
+                        Enchantment.dynamicCost(15, 9),
+                        Enchantment.dynamicCost(65, 9),
+                        4, // anvil_cost
+                        EquipmentSlotGroup.ANY
+                )
+        ).build(GATHERING.location()));
+
+        context.register(SORTING, Enchantment.enchantment(
+                Enchantment.definition(
+                        items.getOrThrow(net.frostytrix.fletcherstrestle.tags.ModTags.Items.QUIVER_ENCHANTABLE),
+                        5, // weight
+                        1, // max_level
+                        Enchantment.dynamicCost(5, 9),
+                        Enchantment.dynamicCost(55, 9),
+                        2, // anvil_cost
+                        EquipmentSlotGroup.ANY
+                )
+        ).build(SORTING.location()));
 
         context.register(FOLLOW_THROUGH, Enchantment.enchantment(
                 Enchantment.definition(

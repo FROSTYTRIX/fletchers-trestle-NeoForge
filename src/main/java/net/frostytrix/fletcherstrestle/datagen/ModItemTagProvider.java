@@ -63,6 +63,21 @@ public class ModItemTagProvider extends ItemTagsProvider {
         tag(ModTags.Items.MECHANISMS)
                 .add(ModItems.MECHANICAL_TRIGGER.get());
 
+        tag(ModTags.Items.QUIVERS)
+                .add(ModItems.LEATHER_QUIVER.get())
+                .add(ModItems.IRON_QUIVER.get())
+                .add(ModItems.DIAMOND_QUIVER.get())
+                .add(ModItems.NETHERITE_QUIVER.get());
+
+        tag(ModTags.Items.QUIVER_ENCHANTABLE)
+                .addTag(ModTags.Items.QUIVERS);
+
+        // Vanilla's dye recipe and the cauldron's wash both read this tag. Every
+        // quiver's leather takes the dye; on a bow it wraps the grip.
+        tag(ItemTags.DYEABLE)
+                .addTag(ModTags.Items.QUIVERS)
+                .add(ModItems.MODULAR_BOW.get());
+
         tag(ModTags.Items.BOW_STRINGS)
                 .add(Items.STRING)
                 .add(ModItems.HIGH_TENSION_STRING.get())

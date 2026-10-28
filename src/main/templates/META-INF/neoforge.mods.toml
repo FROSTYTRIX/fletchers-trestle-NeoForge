@@ -104,3 +104,6 @@ side = "BOTH"
 
 [[mixins]]
 config = "mixins.fletcherstrestle.client.json"
+
+[[mixins]]
+config = "mixins.fletcherstrestle.json"

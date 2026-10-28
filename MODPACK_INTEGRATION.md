@@ -768,6 +768,25 @@ map `data/<ns>/data_maps/item/garland_feather.json`:
 
 The string can be anything in `#fletcherstrestle:garland_strings`.
 
+### Quivers
+Every quiver is in `#fletcherstrestle:quivers`, and the quiver enchantments
+(`fletcherstrestle:gathering`, `fletcherstrestle:sorting`) go on anything in
+`#fletcherstrestle:enchantable/quiver`, which holds that tag. A quiver's slot
+count is its `fletcherstrestle:max_quiver_slots` component (leather 3, iron 5,
+diamond 6, netherite 7).
+
+Upgrades are `fletcherstrestle:quiver_upgrade` recipes: a
+`minecraft:crafting_shaped` recipe under another type, whose result keeps the
+components of the first quiver in the grid (arrows, enchantments, dye, name)
+and takes only its slot count from the new quiver. The netherite step is an
+ordinary `minecraft:smithing_transform`, which keeps them the same way.
+
+Quivers and the modular bow are in `#minecraft:dyeable`, so vanilla's dye
+recipe and the water cauldron's wash work on them as on leather armour. A
+dyed quiver draws `<quiver>_back_dye` and `<quiver>_front_dye` (greyscale,
+tinted) and `<quiver>_detail` (its metal, untinted) in place of its painted
+sprites; a dyed bow adds `modular_bow/extras/grip_wrap` over its riser.
+
 ### The Garrison
 | What | Where |
 |------|-------|

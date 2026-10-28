@@ -59,8 +59,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.FLAX_STRING.get());
         handheldItem(ModItems.DRAWKNIFE.get());
 
-        quiver(ModItems.LEATHER_QUIVER.get());
-        quiver(ModItems.IRON_QUIVER.get());
+        quiver(ModItems.LEATHER_QUIVER.get(), false);
+        quiver(ModItems.IRON_QUIVER.get(), true);
+        quiver(ModItems.DIAMOND_QUIVER.get(), true);
+        quiver(ModItems.NETHERITE_QUIVER.get(), true);
         basicItem(ModItems.MECHANICAL_TRIGGER.get());
         basicItem(ModItems.HEAVY_DUMMY_ITEM.get());
         basicItem(ModItems.WEIGHTED_HOOK.get());
@@ -77,10 +79,20 @@ public class ModItemModelProvider extends ItemModelProvider {
      * A quiver in two layers: {@code layer0} its back, {@code layer1} its front.
      * {@code QuiverBakedModel} slips the selected arrow in between.
      */
-    private void quiver(Item item) {
+    /**
+     * A quiver's layers, read by QuiverBakedModel: back and front as painted for
+     * an undyed quiver, then greyscale back and front for the dye to tint, then
+     * the metal fittings, which stay their own colour.
+     */
+    private void quiver(Item item, boolean metal) {
         String name = BuiltInRegistries.ITEM.getKey(item).getPath();
-        withExistingParent(name, mcLoc("item/generated"))
+        var model = withExistingParent(name, mcLoc("item/generated"))
                 .texture("layer0", modLoc("item/" + name + "_back"))
-                .texture("layer1", modLoc("item/" + name + "_front"));
+                .texture("layer1", modLoc("item/" + name + "_front"))
+                .texture("layer2", modLoc("item/" + name + "_back_dye"))
+                .texture("layer3", modLoc("item/" + name + "_front_dye"));
+        if (metal) {
+            model.texture("layer4", modLoc("item/" + name + "_detail"));
+        }
     }
 }

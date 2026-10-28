@@ -18,6 +18,9 @@ public class ModRecipes {
             SERIALIZERS.register("garland", () ->
                     new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(GarlandRecipe::new));
 
+    public static final Supplier<RecipeSerializer<QuiverUpgradeRecipe>> QUIVER_UPGRADE_SERIALIZER =
+            SERIALIZERS.register("quiver_upgrade", QuiverUpgradeRecipe.Serializer::new);
+
     public static final Supplier<RecipeSerializer<ModularWeaponRecipe>> MODULAR_WEAPON_SERIALIZER =
             SERIALIZERS.register("modular_weapon_assembly", ModularWeaponRecipe.Serializer::new);
 

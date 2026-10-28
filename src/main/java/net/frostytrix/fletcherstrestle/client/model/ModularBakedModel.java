@@ -54,6 +54,12 @@ public class ModularBakedModel implements BakedModel {
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .build();
 
+    /**
+     * The layer a dyed bow's grip wrap is drawn on, which is also its tint index:
+     * limb, riser, then the wrap, so the string and a nocked arrow still go over it.
+     */
+    public static final int BOW_GRIP_LAYER = 2;
+
     public ModularBakedModel(ModelBaker baker, ModelState modelState, Function<Material, TextureAtlasSprite> spriteGetter,
                              IGeometryBakingContext context, String basePath) {
         this.baker = baker;
@@ -150,6 +156,13 @@ public class ModularBakedModel implements BakedModel {
 
                 textures.add(Materials.bowLimbTexture(limbMat, basePath + "/limbs", "_limb" + pull));
                 textures.add(Materials.bowRiserTexture(riserMat, basePath + "/risers", "_riser"));
+                // Dyeing a bow wraps its grip: a greyscale wrap over the riser,
+                // tinted by the dye (see BOW_GRIP_LAYER).
+                boolean wrapped = stack.has(DataComponents.DYED_COLOR);
+                if (wrapped) {
+                    textures.add(ResourceLocation.fromNamespaceAndPath(
+                            FletcherTrestle.MOD_ID, basePath + "/extras/grip_wrap"));
+                }
                 textures.add(Materials.bowStringTexture(stringMat, basePath + "/strings", "_string" + pull));
                 if (!pull.isEmpty()) {
                     // The "arrow on the bow" silhouette is always this mod's:
@@ -161,7 +174,8 @@ public class ModularBakedModel implements BakedModel {
                 cacheKey = "bow_" + Materials.normaliseId(limbMat) + "_"
                         + Materials.normaliseId(lowerLimbMat) + "_"
                         + Materials.normaliseId(riserMat) + "_"
-                        + Materials.normaliseId(stringMat) + pull;
+                        + Materials.normaliseId(stringMat) + pull
+                        + (wrapped ? "_wrapped" : "");
             }
             // Modular crossbow
             else if (basePath.contains("crossbow")) {

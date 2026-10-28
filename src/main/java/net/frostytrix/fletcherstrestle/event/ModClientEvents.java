@@ -28,6 +28,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -56,11 +57,13 @@ public class ModClientEvents {
                 net.frostytrix.fletcherstrestle.entity.client.GarrisonGolemRenderer::new);
     }
 
-    /** The quiver on every player's back, both arm models. */
+    /** The quiver and a slung bow on every player's back, both arm models. */
     @SubscribeEvent
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (net.minecraft.client.resources.PlayerSkin.Model model : event.getSkins()) {
             if (event.getSkin(model) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
+                renderer.addLayer(new net.frostytrix.fletcherstrestle.client.render.BowBackLayer(
+                        renderer, event.getContext().getItemRenderer()));
                 renderer.addLayer(new net.frostytrix.fletcherstrestle.client.render.QuiverBackLayer(
                         renderer, event.getContext().getItemRenderer()));
             }
@@ -91,7 +94,9 @@ public class ModClientEvents {
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "arrow_slit");
     private static final java.util.Set<ResourceLocation> QUIVER_IDS = java.util.Set.of(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "leather_quiver"),
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "iron_quiver"));
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "iron_quiver"),
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "diamond_quiver"),
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "netherite_quiver"));
 
     // Wrap every baked arrow_slit variant with the dynamic disguise model, and
     // the quivers with the model that draws their selected arrow.
@@ -210,13 +215,24 @@ public class ModClientEvents {
             return 0xFF000000 | (pc.getColor() & 0xFFFFFF);
         }, ModItems.MODULAR_ARROW.get());
 
-        // The arrow drawn in a quiver keeps its own colours: a tipped arrow's
-        // potion, a dipped glass vial. The quiver's own layers are untinted.
+        // A dyed quiver's leather takes the dye. The arrow drawn in a quiver keeps
+        // its own colours: a tipped arrow's potion, a dipped glass vial.
         var colors = event.getItemColors();
         event.register((stack, tintIndex) -> {
+            if (tintIndex == net.frostytrix.fletcherstrestle.client.model.QuiverBakedModel.DYE_TINT) {
+                return DyedItemColor.getOrDefault(stack, 0xFFFFFFFF);
+            }
             ItemStack arrow = ModularQuiverItem.selectedArrows(stack);
             return arrow.isEmpty() ? 0xFFFFFFFF : colors.getColor(arrow, tintIndex);
-        }, ModItems.LEATHER_QUIVER.get(), ModItems.IRON_QUIVER.get());
+        }, ModItems.LEATHER_QUIVER.get(), ModItems.IRON_QUIVER.get(),
+                ModItems.DIAMOND_QUIVER.get(), ModItems.NETHERITE_QUIVER.get());
+
+        // A dyed bow's grip wrap takes the dye; no other layer of a bow is tinted.
+        event.register((stack, tintIndex) ->
+                        tintIndex == net.frostytrix.fletcherstrestle.client.model.ModularBakedModel.BOW_GRIP_LAYER
+                                && stack.has(net.minecraft.core.component.DataComponents.DYED_COLOR)
+                                ? DyedItemColor.getOrDefault(stack, 0xFFFFFFFF) : 0xFFFFFFFF,
+                ModItems.MODULAR_BOW.get());
     }
 
     @SubscribeEvent

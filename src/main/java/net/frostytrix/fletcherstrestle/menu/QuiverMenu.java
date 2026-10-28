@@ -101,7 +101,17 @@ public class QuiverMenu extends AbstractContainerMenu {
             for (int i = 0; i < this.maxSlots; i++) {
                 list.add(this.quiverContainer.getItem(i).copy());
             }
-            ModularQuiverItem.saveQuiverContents(quiver, list);
+            ModularQuiverItem.writeQuiverContents(quiver, list);
+        }
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        // Saved as arranged while the screen was open; a Sorting quiver tidies now.
+        ItemStack quiver = player.getItemInHand(hand);
+        if (quiver.getItem() instanceof ModularQuiverItem) {
+            ModularQuiverItem.tidy(quiver);
         }
     }
 

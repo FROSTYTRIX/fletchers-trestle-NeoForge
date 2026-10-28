@@ -140,13 +140,23 @@ public class ModItems {
     public static final DeferredItem<Item> WEIGHTED_HOOK = ITEMS.register("weighted_hook",
             () -> new Item(new Item.Properties()));
 
+    // Leather, iron, diamond, netherite: each tier holds more arrow types, and
+    // each upgrade keeps the quiver's arrows, enchantments and dye.
     public static final DeferredItem<Item> LEATHER_QUIVER = ITEMS.register("leather_quiver",
             () -> new ModularQuiverItem(new Item.Properties().stacksTo(1)
-                    .component(ModDataComponents.MAX_QUIVER_SLOTS.get(), 3)));
+                    .component(ModDataComponents.MAX_QUIVER_SLOTS.get(), 3), 15));
 
     public static final DeferredItem<Item> IRON_QUIVER = ITEMS.register("iron_quiver",
             () -> new ModularQuiverItem(new Item.Properties().stacksTo(1)
-                    .component(ModDataComponents.MAX_QUIVER_SLOTS.get(), 5)));
+                    .component(ModDataComponents.MAX_QUIVER_SLOTS.get(), 5), 9));
+
+    public static final DeferredItem<Item> DIAMOND_QUIVER = ITEMS.register("diamond_quiver",
+            () -> new ModularQuiverItem(new Item.Properties().stacksTo(1)
+                    .component(ModDataComponents.MAX_QUIVER_SLOTS.get(), 6), 10));
+
+    public static final DeferredItem<Item> NETHERITE_QUIVER = ITEMS.register("netherite_quiver",
+            () -> new ModularQuiverItem(new Item.Properties().stacksTo(1).fireResistant()
+                    .component(ModDataComponents.MAX_QUIVER_SLOTS.get(), 7), 15));
 
 
     // Bunting strung between two nails. Its colours come from the feathers it

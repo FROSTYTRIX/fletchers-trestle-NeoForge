@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fletcherstrestle:item/netherite_quiver_back",
+    "layer1": "fletcherstrestle:item/netherite_quiver_front",
+    "layer2": "fletcherstrestle:item/netherite_quiver_back_dye",
+    "layer3": "fletcherstrestle:item/netherite_quiver_front_dye",
+    "layer4": "fletcherstrestle:item/netherite_quiver_detail"
+  }
+}

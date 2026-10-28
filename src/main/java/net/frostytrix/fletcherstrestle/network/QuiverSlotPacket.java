@@ -36,8 +36,17 @@ public record QuiverSlotPacket(boolean cycleRight) implements CustomPacketPayloa
 
                     int current = stack.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
 
-                    // Wrap around this quiver's own slot count.
-                    int next = payload.cycleRight() ? (current + 1) % maxSlots : (current - 1 + maxSlots) % maxSlots;
+                    // Wrap around this quiver's own slot count. A Sorting quiver
+                    // skips its empty slots, so the scroll only lands on arrows.
+                    int step = payload.cycleRight() ? 1 : maxSlots - 1;
+                    int next = (current + step) % maxSlots;
+                    if (net.frostytrix.fletcherstrestle.enchantment.ModEnchantments.has(stack,
+                            net.frostytrix.fletcherstrestle.enchantment.ModEnchantments.SORTING)) {
+                        var contents = ModularQuiverItem.getQuiverContents(stack);
+                        for (int tries = 1; tries < maxSlots && next < contents.size() && contents.get(next).isEmpty(); tries++) {
+                            next = (next + step) % maxSlots;
+                        }
+                    }
 
                     stack.set(ModDataComponents.QUIVER_SELECTED_SLOT.get(), next);
                     break;

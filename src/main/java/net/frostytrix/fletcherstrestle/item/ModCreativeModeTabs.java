@@ -114,6 +114,8 @@ public class ModCreativeModeTabs {
 
                         output.accept(ModItems.LEATHER_QUIVER.get());
                         output.accept(ModItems.IRON_QUIVER.get());
+                        output.accept(ModItems.DIAMOND_QUIVER.get());
+                        output.accept(ModItems.NETHERITE_QUIVER.get());
                         output.accept(ModItems.FLETCHER_GUIDE.get());
                         output.accept(ModItems.HEAVY_DUMMY_ITEM.get());
 

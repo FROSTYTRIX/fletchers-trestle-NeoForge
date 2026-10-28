@@ -37,6 +37,11 @@ public class ModTags {
         /** The clockwork part: fits the Crossbow Bench, and winds up a Bolt Warden. */
         public static final TagKey<Item> MECHANISMS = create("mechanisms");
 
+        /** Every quiver: leather, iron, diamond and netherite. */
+        public static final TagKey<Item> QUIVERS = create("quivers");
+        /** What the quiver enchantments (Gathering, Sorting) go on. */
+        public static final TagKey<Item> QUIVER_ENCHANTABLE = create("enchantable/quiver");
+
         private static TagKey<Item> create(String name) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, name));
         }

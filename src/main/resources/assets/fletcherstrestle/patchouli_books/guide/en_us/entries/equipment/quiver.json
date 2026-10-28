@@ -16,12 +16,37 @@
     {
       "type": "patchouli:crafting",
       "recipe": "fletcherstrestle:iron_quiver",
-      "text": "The Iron Quiver holds 5."
+      "text": "The Iron Quiver holds 5. Upgrading keeps everything the old quiver held: its arrows, enchantments, dye and name."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "fletcherstrestle:diamond_quiver",
+      "text": "The Diamond Quiver holds 6."
+    },
+    {
+      "type": "patchouli:smithing",
+      "recipe": "fletcherstrestle:netherite_quiver_smithing",
+      "text": "The Netherite Quiver holds 7 and survives fire and lava, upgraded at the Smithing Table like netherite gear."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dyeing",
+      "text": "Every quiver dyes like leather armour: combine it with dyes in a crafting grid, as many as you like, and wash the colour out in a water cauldron.$(br2)Only the leather takes the dye. Iron, diamond and netherite fittings keep their own colour."
     },
     {
       "type": "patchouli:text",
       "title": "Running Dry",
       "text": "When the selected slot runs out, the quiver moves on to the next slot that still has arrows, so it keeps feeding your bow until it is properly empty.$(br2)The $(l)Quick Nock$() enchantment goes further and advances after $(o)every$() shot, cycling through your arrow types as you fire."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gathering and Sorting",
+      "text": "Two enchantments are made for the quiver itself.$(br2)$(l)Gathering$(): arrows you pick up go straight into it, from the ground, from where they stuck, or from your eagle.$(br2)$(l)Sorting$(): matching arrows merge into one stack and loaded slots move to the front, so scrolling never lands on an empty one."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "On Your Back",
+      "text": "Your first quiver hangs on your back, mouth over the right shoulder, and a modular bow is slung across it, grip wrap and all. Whatever you are holding stays in your hand instead.$(br2)Either can be turned off in the client config."
     }
   ]
 }

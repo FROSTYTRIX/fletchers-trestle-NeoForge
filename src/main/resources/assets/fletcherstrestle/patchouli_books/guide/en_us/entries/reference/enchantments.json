@@ -7,7 +7,7 @@
     {
       "type": "patchouli:text",
       "title": "Enchantments",
-      "text": "Six archery enchantments ship with the mod. Find them at the enchanting table, from $(l)Librarians$(), and in $(l)Trial Chamber$() vaults.$(br2)$(l)Bioluminescence$(): consumes a torch to make the arrow carry light, lighting where it lands.$(br2)$(l)Gale Force$(): adds a burst of wind to your shots."
+      "text": "Eight archery enchantments ship with the mod: six for bows, two for quivers. Find them at the enchanting table, from $(l)Librarians$(), and in $(l)Trial Chamber$() vaults.$(br2)$(l)Bioluminescence$(): consumes a torch to make the arrow carry light, lighting where it lands.$(br2)$(l)Gale Force$(): adds a burst of wind to your shots."
     },
     {
       "type": "patchouli:text",
@@ -27,6 +27,16 @@
       "type": "patchouli:text",
       "title": "Follow Through",
       "text": "Consecutive hits build damage: $(l)2% per hit per level$(), up to five hits, so a full run with the top level lands about 30% harder.$(br2)Any arrow that hits something other than a target ends the run. It rewards not missing."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gathering",
+      "text": "For quivers. Arrows you pick up go $(l)straight into the quiver$(): loose ones on the ground, ones stuck where they landed, and the ones your eagle fetches. Whatever doesn't fit goes to your inventory as usual."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Sorting",
+      "text": "For quivers. The quiver keeps itself in order: $(l)matching arrows merge$() into one stack and loaded slots pack to the front, empty ones last. Scrolling skips empty slots, and the selection stays on the arrow it was on."
     }
   ]
 }

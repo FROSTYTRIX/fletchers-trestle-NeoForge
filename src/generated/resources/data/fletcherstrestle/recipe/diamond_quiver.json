@@ -1,0 +1,21 @@
+{
+  "type": "fletcherstrestle:quiver_upgrade",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "Q": {
+      "item": "fletcherstrestle:iron_quiver"
+    }
+  },
+  "pattern": [
+    " D ",
+    "DQD",
+    "DDD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fletcherstrestle:diamond_quiver"
+  }
+}

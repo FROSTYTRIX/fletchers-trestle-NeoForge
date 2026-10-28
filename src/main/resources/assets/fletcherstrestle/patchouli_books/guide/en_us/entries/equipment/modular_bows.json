@@ -20,6 +20,11 @@
       "type": "patchouli:text",
       "title": "Upkeep",
       "text": "A bow's durability comes from its riser, and there are two ways to keep it going:$(br)$(li)$(l)Photosynthesis$(): a wooden bow with Overworld limbs mends itself in daylight.$(li)$(l)Restringing$() at the $(l:woodworking/fletching_table)Fletching Table$(): works on any bow, metal risers included."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Grip Wraps",
+      "text": "Dye a modular bow like leather armour and its grip gets a wrap in that colour, mixed from as many dyes as you like. It shows in your hand, on a Weapon Rack and slung on your back.$(br2)A water cauldron washes it off again."
     }
   ]
 }

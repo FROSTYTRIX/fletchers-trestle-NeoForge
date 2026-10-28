@@ -24,9 +24,10 @@ import java.util.List;
  *
  * <p>Once the player is in a world it works down the list, one instruction a
  * line: {@code cmd <command>} runs a command, {@code wait <ticks>} waits,
- * {@code hud on|off} shows or hides the HUD, {@code shot <name>} saves the
- * screen to {@code screenshots/<name>.png}, and {@code quit} closes the game.
- * Lines starting with {@code #} are skipped.</p>
+ * {@code hud on|off} shows or hides the HUD, {@code camera first|back|front}
+ * picks the view, {@code slot <0-8>} picks the held hotbar slot,
+ * {@code shot <name>} saves the screen to {@code screenshots/<name>.png}, and
+ * {@code quit} closes the game. Lines starting with {@code #} are skipped.</p>
  */
 @EventBusSubscriber(modid = FletcherTrestle.MOD_ID, value = Dist.CLIENT)
 public final class ShowcaseDirector {
@@ -77,6 +78,12 @@ public final class ShowcaseDirector {
                     return;
                 }
                 case "hud" -> minecraft.options.hideGui = rest.equals("off");
+                case "camera" -> minecraft.options.setCameraType(switch (rest) {
+                    case "back" -> net.minecraft.client.CameraType.THIRD_PERSON_BACK;
+                    case "front" -> net.minecraft.client.CameraType.THIRD_PERSON_FRONT;
+                    default -> net.minecraft.client.CameraType.FIRST_PERSON;
+                });
+                case "slot" -> minecraft.player.getInventory().selected = Integer.parseInt(rest);
                 case "shot" -> {
                     Screenshot.grab(minecraft.gameDirectory, rest + ".png", minecraft.getMainRenderTarget(),
                             message -> FletcherTrestle.LOGGER.info("[showcase] {}", message.getString()));

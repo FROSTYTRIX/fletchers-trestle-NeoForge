@@ -6,6 +6,7 @@ import net.frostytrix.fletcherstrestle.datagen.recipeBuilders.DippingRecipeBuild
 import net.frostytrix.fletcherstrestle.datagen.recipeBuilders.ShavingRecipeBuilder;
 import net.frostytrix.fletcherstrestle.datagen.recipeBuilders.SteamingRecipeBuilder;
 import net.frostytrix.fletcherstrestle.item.ModItems;
+import net.frostytrix.fletcherstrestle.recipe.QuiverUpgradeRecipe;
 import net.frostytrix.fletcherstrestle.tags.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -99,13 +100,32 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .define('C', Blocks.CHEST)
                 .unlockedBy("has_arrow", has(ItemTags.ARROWS)).save(recipeOutput);
 
+        // Each upgrade keeps what the quiver held: a quiver_upgrade recipe at the
+        // crafting table, the netherite upgrade template at the smithing table.
+        RecipeOutput upgrades = quiverUpgrades(recipeOutput);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.IRON_QUIVER.get())
                 .pattern(" I ")
                 .pattern("IQI")
                 .pattern("III")
                 .define('I', Items.IRON_INGOT)
                 .define('Q', ModItems.LEATHER_QUIVER)
-                .unlockedBy("has_leather_quiver", has(ModItems.LEATHER_QUIVER)).save(recipeOutput);
+                .unlockedBy("has_leather_quiver", has(ModItems.LEATHER_QUIVER)).save(upgrades);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.DIAMOND_QUIVER.get())
+                .pattern(" D ")
+                .pattern("DQD")
+                .pattern("DDD")
+                .define('D', Items.DIAMOND)
+                .define('Q', ModItems.IRON_QUIVER)
+                .unlockedBy("has_iron_quiver", has(ModItems.IRON_QUIVER)).save(upgrades);
+
+        SmithingTransformRecipeBuilder.smithing(
+                        Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                        Ingredient.of(ModItems.DIAMOND_QUIVER),
+                        Ingredient.of(Items.NETHERITE_INGOT),
+                        RecipeCategory.MISC, ModItems.NETHERITE_QUIVER.get())
+                .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "netherite_quiver_smithing"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.ARCHERY_TARGET.get())
                 .requires(Blocks.WHITE_WOOL).requires(Items.BLACK_DYE).requires(Items.BLUE_DYE).requires(Items.RED_DYE).requires(Items.YELLOW_DYE)
@@ -511,5 +531,23 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
     private static Item bannerFor(DyeColor colour) {
         return BuiltInRegistries.ITEM.get(
                 ResourceLocation.withDefaultNamespace(colour.getName() + "_banner"));
+    }
+
+    /** Saves shaped recipes as quiver upgrades, which keep the old quiver's contents. */
+    private static RecipeOutput quiverUpgrades(RecipeOutput output) {
+        return new RecipeOutput() {
+            @Override
+            public void accept(ResourceLocation id, net.minecraft.world.item.crafting.Recipe<?> recipe,
+                               @org.jetbrains.annotations.Nullable net.minecraft.advancements.AdvancementHolder advancement,
+                               net.neoforged.neoforge.common.conditions.ICondition... conditions) {
+                output.accept(id, QuiverUpgradeRecipe.of((net.minecraft.world.item.crafting.ShapedRecipe) recipe),
+                        advancement, conditions);
+            }
+
+            @Override
+            public net.minecraft.advancements.Advancement.Builder advancement() {
+                return output.advancement();
+            }
+        };
     }
 }

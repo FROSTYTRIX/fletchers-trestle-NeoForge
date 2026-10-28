@@ -41,7 +41,9 @@
                 "fletcherstrestle:gale_force",
                 "fletcherstrestle:tinkers_mark",
                 "fletcherstrestle:quick_nock",
-                "fletcherstrestle:follow_through"
+                "fletcherstrestle:follow_through",
+                "fletcherstrestle:gathering",
+                "fletcherstrestle:sorting"
               ]
             }
           ]

@@ -36,6 +36,8 @@ public class QuiverBackLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     private static final float SCALE = 0.62f;
     /** Extra tilt on top of the sprite's own diagonal, in degrees. */
     private static final float TILT = 0.0f;
+    /** How far chest armour stands off the body (a pixel), and so how far out the gear moves to clear it. */
+    private static final float ARMOUR_DEPTH = 0.07f;
 
     private final ItemRenderer itemRenderer;
 
@@ -58,22 +60,34 @@ public class QuiverBackLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
-        poseStack.translate(OFFSET_X, OFFSET_Y, OFFSET_Z);
+        poseStack.translate(OFFSET_X, OFFSET_Y, OFFSET_Z + armourDepth(player));
         // Entity models render flipped on X and Y, which is a half turn about Z;
         // turning back puts the sprite upright.
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0f + TILT));
+        // A half turn about the vertical shows the item's front to someone behind
+        // the player: the layers stack the right way (the arrow's shaft shows in
+        // the mouth, over the back) and the mouth sits over the right shoulder,
+        // where a right-handed archer reaches.
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0f));
         poseStack.scale(SCALE, SCALE, SCALE);
         itemRenderer.renderStatic(player, quiver, ItemDisplayContext.FIXED, false, poseStack, buffer,
                 player.level(), light, OverlayTexture.NO_OVERLAY, player.getId());
         poseStack.popPose();
     }
 
-    /** The quiver the bow would draw from: the first one in the inventory. */
+    /** Extra depth that keeps gear on the back clear of a chestplate; nothing without one. */
+    static float armourDepth(AbstractClientPlayer player) {
+        return player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? 0.0f : ARMOUR_DEPTH;
+    }
+
+    /** The first quiver in the inventory that isn't in either hand: one being held isn't also on the back. */
     private static ItemStack findQuiver(AbstractClientPlayer player) {
+        ItemStack mainHand = player.getMainHandItem();
+        ItemStack offHand = player.getOffhandItem();
         var inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (stack.getItem() instanceof ModularQuiverItem) {
+            if (stack.getItem() instanceof ModularQuiverItem && stack != mainHand && stack != offHand) {
                 return stack;
             }
         }

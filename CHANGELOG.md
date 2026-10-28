@@ -1,3 +1,54 @@
+# Fletcher's Trestle: Unreleased
+
+Your kit, on you. Quivers climb to **diamond** and **netherite**, take dye like
+leather armour and learn two enchantments of their own, bows get **grip wraps**,
+and a bow you aren't holding is **slung on your back** under your quiver.
+
+---
+
+## 🎒 Quivers
+
+- **Diamond Quiver** (6 slots) and **Netherite Quiver** (7 slots, survives fire
+  and lava). Diamond is crafted around an iron quiver; netherite is the usual
+  netherite upgrade at the Smithing Table.
+- **Upgrading keeps everything**: arrows, enchantments, dye and name carry over
+  to the new quiver.
+- **Dyeable**, every tier, just like leather armour: combine with dyes in a
+  crafting grid and wash out in a water cauldron. Only the leather takes the
+  colour; the metal fittings keep theirs.
+- **Gathering** (new enchantment): arrows you pick up go straight into the
+  quiver, whether loose on the ground, stuck where they landed, or fetched by
+  your eagle.
+- **Sorting** (new enchantment): matching arrows merge, loaded slots move to the
+  front, scrolling skips empty slots, and the selection stays on its arrow.
+- Quivers can now be enchanted at the table. Both new enchantments are also
+  sold by Librarians and found in Trial Chamber vaults.
+
+## 🏹 Bows
+
+- **Grip wraps**: dye a modular bow and its grip is wrapped in that colour, in
+  hand, on a Weapon Rack and on your back. A water cauldron washes it off.
+- **Bow on your back**: a modular bow you aren't holding is slung across your
+  back, under the quiver. Like the quiver, it comes off your back while it's in
+  your hand.
+
+## 🐛 Fixes
+
+- Upgrading a leather quiver to iron no longer deletes the arrows and
+  enchantments that were in it.
+- Arrows put into a quiver top up matching stacks before they take an empty slot.
+- The arrow drawn in a quiver no longer pokes its head out of the bottom, and a
+  tipped arrow's potion drips no longer float around it.
+- The quiver on your back faces the right way: its mouth sits over your right
+  shoulder and the arrow's shaft shows going into it. It also no longer sinks
+  into a chestplate, and a quiver you're holding isn't also drawn on your back.
+
+## ⚙️ Configuration
+
+- `bow_on_back` (client, default on) turns the slung bow off.
+
+---
+
 # Fletcher's Trestle: 2.8.1
 
 Fletcher's Trestle no longer crashes the game at startup alongside

@@ -52,6 +52,7 @@ public class FletcherConfig {
     public static final ModConfigSpec.DoubleValue QUIVER_HUD_X;
     public static final ModConfigSpec.DoubleValue QUIVER_HUD_Y;
     public static final ModConfigSpec.BooleanValue QUIVER_ON_BACK;
+    public static final ModConfigSpec.BooleanValue BOW_ON_BACK;
 
     static {
         // Build Server Config
@@ -160,6 +161,9 @@ public class FletcherConfig {
         QUIVER_ON_BACK = clientBuilder
                 .comment("Show quivers on players' backs.")
                 .define("quiver_on_back", true);
+        BOW_ON_BACK = clientBuilder
+                .comment("Show a modular bow the player isn't holding slung across their back.")
+                .define("bow_on_back", true);
         clientBuilder.pop();
         CLIENT_SPEC = clientBuilder.build();
     }

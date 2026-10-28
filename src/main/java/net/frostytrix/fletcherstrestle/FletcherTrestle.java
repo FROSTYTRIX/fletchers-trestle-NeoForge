@@ -87,6 +87,15 @@ public class FletcherTrestle {
         event.enqueueWork(() -> net.minecraft.world.level.block.DispenserBlock.registerBehavior(
                 ModItems.MODULAR_ARROW.get(),
                 new net.minecraft.core.dispenser.ProjectileDispenseBehavior(ModItems.MODULAR_ARROW.get())));
+        // A water cauldron washes the dye out of a quiver or a bow's grip wrap,
+        // as it does for leather armour.
+        event.enqueueWork(() -> {
+            var washes = net.minecraft.core.cauldron.CauldronInteraction.WATER.map();
+            for (var item : java.util.List.of(ModItems.LEATHER_QUIVER, ModItems.IRON_QUIVER,
+                    ModItems.DIAMOND_QUIVER, ModItems.NETHERITE_QUIVER, ModItems.MODULAR_BOW)) {
+                washes.put(item.get(), net.minecraft.core.cauldron.CauldronInteraction.DYED_ITEM);
+            }
+        });
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
