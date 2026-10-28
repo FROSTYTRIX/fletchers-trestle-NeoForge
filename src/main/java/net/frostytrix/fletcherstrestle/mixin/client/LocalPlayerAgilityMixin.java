@@ -5,10 +5,10 @@ import net.frostytrix.fletcherstrestle.component.ModDataComponents;
 import net.frostytrix.fletcherstrestle.item.custom.ModularBowItem;
 import net.frostytrix.fletcherstrestle.material.Materials;
 import net.minecraft.client.player.LocalPlayer;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Jungle limb "agility": the player walks at full speed while drawing.
@@ -22,10 +22,12 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
  *   }
  * </pre>
  * Both {@code 0.2F} constants are unique to this block within {@code aiStep},
- * so a plain {@link ModifyConstant} (same technique as the bow-draw divisor
- * mixin) can flip them to {@code 1.0F} when the player is drawing an agility
- * bow: cancelling the slowdown. The callback only fires inside the
- * {@code isUsingItem()} guard, so the held item is always the one being used.</p>
+ * so a {@link ModifyExpressionValue} on them (same technique as the bow-draw
+ * divisor mixin) can flip them to {@code 1.0F} when the player is drawing an
+ * agility bow: cancelling the slowdown. The callback only fires inside the
+ * {@code isUsingItem()} guard, so the held item is always the one being used.
+ * Unlike a {@code @ModifyConstant}, it chains with other mods that change the
+ * same slowdown instead of claiming it and making theirs fail.</p>
  *
  * <p>A movement-speed attribute would also change the FOV, since vanilla scales
  * FOV by movement speed. Touching only the input impulses leaves both alone.</p>
@@ -33,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerAgilityMixin {
 
-    @ModifyConstant(method = "aiStep", constant = @Constant(floatValue = 0.2F), require = 0)
+    @ModifyExpressionValue(method = "aiStep", at = @At(value = "CONSTANT", args = "floatValue=0.2F"), require = 0)
     private float fletcherstrestle$agilityNoDrawSlowdown(float original) {
         ItemStack use = ((LocalPlayer) (Object) this).getUseItem();
         if (use.getItem() instanceof ModularBowItem) {

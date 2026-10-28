@@ -1,12 +1,12 @@
 package net.frostytrix.fletcherstrestle.mixin.client;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.frostytrix.fletcherstrestle.item.custom.ModularBowItem;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Vanilla's {@code ItemInHandRenderer.renderArmWithItem}'s {@code case BOW}
@@ -24,13 +24,19 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
  * 20.0F divisor with the limb-specific draw time. {@code 20.0F} is
  * unique to the BOW case in this method (the crossbow case uses
  * {@code CrossbowItem.getChargeDuration} which is already per-item;
- * the brush + spear cases use 10.0F), so a plain
- * {@link ModifyConstant} without a slice is safe.</p>
+ * the brush + spear cases use 10.0F), so no slice is needed.</p>
+ *
+ * <p>Other mods change this same divisor for their own bows (UnionLib does).
+ * A {@code @ModifyConstant} claims the constant for itself, so two of them
+ * can't both apply and whichever loses crashes the game on startup.
+ * {@code @ModifyExpressionValue} chains with them instead, and
+ * {@code require = 0} keeps the game running if another mod rewrites this
+ * code: the draw stretch then just keeps vanilla's timing.</p>
  */
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
 
-    @ModifyConstant(method = "renderArmWithItem", constant = @Constant(floatValue = 20.0F))
+    @ModifyExpressionValue(method = "renderArmWithItem", at = @At(value = "CONSTANT", args = "floatValue=20.0F"), require = 0)
     private float fletcherstrestle$bowDrawDivisor(float original, @Local(argsOnly = true) ItemStack stack) {
         if (stack.getItem() instanceof ModularBowItem bow) {
             float drawTime = bow.getDrawTime(stack);

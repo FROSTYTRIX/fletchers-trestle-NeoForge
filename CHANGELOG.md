@@ -1,3 +1,22 @@
+# Fletcher's Trestle: 2.8.1
+
+Fletcher's Trestle no longer crashes the game at startup alongside
+**UnionLib**, or any other mod that adjusts the same parts of the bow draw.
+
+---
+
+## 🧩 Compatibility
+
+- **Fixed a startup crash with UnionLib.** Both mods change how far a bow
+  visibly stretches as it is drawn, and only one of them was allowed to: the
+  other crashed the game while it loaded. Both changes now apply.
+- The jungle limb's full-speed walk while drawing works the same way now, so it
+  no longer blocks other mods that change the slowdown while you use an item.
+- If another mod rewrites how a held bow is drawn, the draw stretch falls back
+  to vanilla timing instead of crashing the game.
+
+---
+
 # Fletcher's Trestle: 2.8.0
 
 Standing Orders. The **Garrison** is finished: the Bolt Warden gets its real
