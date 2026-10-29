@@ -1,8 +1,9 @@
-# Fletcher's Trestle: Unreleased
+# Fletcher's Trestle: 2.9.0
 
-Your kit, on you. Quivers climb to **diamond** and **netherite**, take dye like
-leather armour and learn two enchantments of their own, bows get **grip wraps**,
-and a bow you aren't holding is **slung on your back** under your quiver.
+Fair Game. Your kit, on you. Quivers climb to **diamond** and **netherite**,
+take dye like leather armour and learn two enchantments of their own, bows get
+**grip wraps**, and a bow you aren't holding is **slung on your back** under
+your quiver.
 
 And something to use it on: **The Hunt**. **Deer** and **pheasants** roam the
 woods and meadows, wary of you, and give up sinew, antler and feathers for your
@@ -29,6 +30,10 @@ gear. Dress in **hunting garb** to get close, and loose from hiding for an
 - **Antler head**: ordinary damage, half again as much against game (deer,
   pheasants, rabbits, goats, hoglins: the `#fletcherstrestle:game` tag). The
   antler itself is the buck's own, in 3D, in your inventory and in your hand.
+- **Trophies**: set an antler down and it lies like a shed or shows on a wall.
+  Add a second to make a rack on a skull cap, mounted out from the wall like a
+  buck's or set on the ground. Planks back a wall mount with a plaque in that
+  wood; an axe takes it off.
 - **Pheasant fletching**: a little truer than a plain feather. Pheasant feathers
   also hang on garlands.
 - Venison and pheasant are **eagle food**, and wild eagles hunt pheasants.

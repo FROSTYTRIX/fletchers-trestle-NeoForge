@@ -137,8 +137,10 @@ public class ModItems {
     // feathers fletch arrows and dress garlands, and the meat feeds you or an eagle.
     public static final DeferredItem<Item> SINEW = ITEMS.register("sinew",
             () -> new Item(new Item.Properties()));
+    // Placeable: on the ground or a wall, see AntlerBlock.
     public static final DeferredItem<Item> ANTLER = ITEMS.register("antler",
-            () -> new Item(new Item.Properties()));
+            () -> new net.minecraft.world.item.BlockItem(net.frostytrix.fletcherstrestle.block.ModBlocks.ANTLER.get(),
+                    new Item.Properties()));
     public static final DeferredItem<Item> PHEASANT_FEATHER = ITEMS.register("pheasant_feather",
             () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> VENISON = ITEMS.register("venison",

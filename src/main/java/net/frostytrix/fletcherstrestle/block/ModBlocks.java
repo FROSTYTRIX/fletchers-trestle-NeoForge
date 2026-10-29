@@ -91,6 +91,15 @@ public class ModBlocks {
             () -> new net.frostytrix.fletcherstrestle.block.custom.EmplacementBlock(
                     BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().strength(2.5f)));
 
+    // Antlers set down on the ground or mounted on a wall. Its item is the antler
+    // itself (ModItems.ANTLER), so it's registered without one of its own.
+    public static final DeferredBlock<Block> ANTLER = BLOCKS.register("antler",
+            () -> new net.frostytrix.fletcherstrestle.block.custom.AntlerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.SAND)
+                    .sound(net.minecraft.world.level.block.SoundType.BONE_BLOCK).strength(0.5f)
+                    .noCollission().noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
     // A nail driven into a block face. Anchors a garland; see NailBlock.
     public static final DeferredBlock<Block> NAIL = registerBlock("nail",
             () -> new NailBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BARS).noOcclusion().strength(0.4f)));

@@ -37,6 +37,13 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.WEAPON_RACK.get());
         dropSelf(ModBlocks.EMPLACEMENT.get());
         dropSelf(ModBlocks.NAIL.get());
+        // One antler or two, as placed.
+        add(ModBlocks.ANTLER.get(), block -> LootTable.lootTable().withPool(LootPool.lootPool().add(applyExplosionDecay(block,
+                LootItem.lootTableItem(block).apply(java.util.List.of(2), count -> net.minecraft.world.level.storage.loot.functions
+                        .SetItemCountFunction.setCount(ConstantValue.exactly(count))
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(
+                                StatePropertiesPredicate.Builder.properties().hasProperty(
+                                        net.frostytrix.fletcherstrestle.block.custom.AntlerBlock.ANTLERS, count))))))));
         dropSelf(ModBlocks.STEAM_BOX.get());
         dropSelf(ModBlocks.SHAVING_HORSE.get());
         dropSelf(ModBlocks.ARCHERY_TARGET.get());

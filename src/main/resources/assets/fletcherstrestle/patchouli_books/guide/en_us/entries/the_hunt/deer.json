@@ -19,12 +19,17 @@
     {
       "type": "patchouli:text",
       "title": "What They Give",
-      "text": "$(li)$(l)Venison$(): cook it for a filling meal.$(li)$(l)Leather$().$(li)$(l)Sinew$(): a bowstring.$(li)$(l)Antler$(), from bucks: an arrowhead, or bone meal.$(br2)Apples and sweet berries tempt deer and breed them."
+      "text": "$(li)$(l)Venison$(): cook it for a filling meal.$(li)$(l)Leather$().$(li)$(l)Sinew$(): a bowstring.$(li)$(l)Antler$(), from bucks: an arrowhead, bone meal, or a trophy.$(br2)Apples and sweet berries tempt deer and breed them."
     },
     {
       "type": "patchouli:text",
       "title": "Sinew and Antler",
       "text": "A $(l)sinew$() string casts fast, faster than flax, but it slackens in the wet: in rain or water your shots fly slower.$(br2)An $(l)antler$() head does ordinary damage, but half again as much to $(l)game$(): deer, pheasants, rabbits, goats and hoglins."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Trophies",
+      "text": "Set an $(l)antler$() down and it lies on the ground like a shed, or shows on a wall. Use a second on it and the pair becomes a $(l)rack$() on a felt skull cap: standing out from the wall like a mounted buck, or set on the ground like a rack on a shelf.$(br2)Use $(l)planks$() on a wall mount to back it with a plaque in that wood; an $(l)axe$() takes the plaque off again."
     }
   ]
 }

@@ -27,7 +27,7 @@ public final class AntlerItemModel {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition antler = root.addOrReplaceChild("antler", CubeListBuilder.create()
-                .texOffs(16, 0).addBox(-2.0F, -1.5F, -2.0F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F, 0.0F, 0.1F)),
+                .texOffs(0, 16).addBox(-2.0F, -1.5F, -2.0F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.1F, 0.0F, 0.1F)),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition beam = antler.addOrReplaceChild("beam", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-1.0F, -7.0F, -1.0F, 2.0F, 7.0F, 2.0F),
@@ -36,14 +36,17 @@ public final class AntlerItemModel {
                 .texOffs(8, 0).addBox(-1.0F, -6.0F, -1.0F, 2.0F, 6.0F, 2.0F, new CubeDeformation(-0.2F, 0.0F, -0.2F)),
                 PartPose.offsetAndRotation(0.0F, -6.5F, 0.0F, 0.0F, 0.0F, 0.42F));
         PartDefinition beamTip = beamUpper.addOrReplaceChild("beam_tip", CubeListBuilder.create()
-                .texOffs(4, 9).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.1F, 0.0F, 0.1F)),
+                .texOffs(20, 16).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.1F, 0.0F, 0.1F)),
                 PartPose.offsetAndRotation(0.0F, -5.5F, 0.0F, 0.0F, 0.0F, -0.55F));
         PartDefinition browTine = beam.addOrReplaceChild("brow_tine", CubeListBuilder.create()
-                .texOffs(8, 9).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.1F, 0.0F, 0.1F)),
+                .texOffs(24, 16).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.1F, 0.0F, 0.1F)),
                 PartPose.offsetAndRotation(0.0F, -2.5F, 0.0F, 0.0F, 0.0F, -1.05F));
         PartDefinition secondTine = beamUpper.addOrReplaceChild("second_tine", CubeListBuilder.create()
-                .texOffs(0, 9).addBox(-0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F, new CubeDeformation(0.05F, 0.0F, 0.05F)),
+                .texOffs(16, 16).addBox(-0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F, new CubeDeformation(0.05F, 0.0F, 0.05F)),
                 PartPose.offsetAndRotation(0.0F, -2.0F, 0.0F, 0.0F, 0.0F, -0.95F));
+        PartDefinition skullCap = root.addOrReplaceChild("skull_cap", CubeListBuilder.create()
+                .texOffs(0, 9).addBox(-2.5F, -3.0F, -2.0F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.0F, 0.0F, -0.05F)),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 32, 32);
         // model parts: end
     }
