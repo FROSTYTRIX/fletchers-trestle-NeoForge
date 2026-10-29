@@ -73,12 +73,21 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.CYAN_FEATHER.get());
         basicItem(ModItems.LIGHT_GRAY_FEATHER.get());
         basicItem(ModItems.BROWN_FEATHER.get());
+        basicItem(ModItems.PHEASANT_FEATHER.get());
+        basicItem(ModItems.SINEW.get());
+        basicItem(ModItems.VENISON.get());
+        basicItem(ModItems.COOKED_VENISON.get());
+        basicItem(ModItems.PHEASANT.get());
+        basicItem(ModItems.COOKED_PHEASANT.get());
+        // Like leather armour: a dyed layer, then the leaves over it.
+        for (Item garb : new Item[]{ModItems.HUNTERS_HOOD.get(), ModItems.HUNTERS_CLOAK.get()}) {
+            String name = BuiltInRegistries.ITEM.getKey(garb).getPath();
+            withExistingParent(name, mcLoc("item/generated"))
+                    .texture("layer0", modLoc("item/" + name))
+                    .texture("layer1", modLoc("item/" + name + "_overlay"));
+        }
     }
 
-    /**
-     * A quiver in two layers: {@code layer0} its back, {@code layer1} its front.
-     * {@code QuiverBakedModel} slips the selected arrow in between.
-     */
     /**
      * A quiver's layers, read by QuiverBakedModel: back and front as painted for
      * an undyed quiver, then greyscale back and front for the dye to tint, then

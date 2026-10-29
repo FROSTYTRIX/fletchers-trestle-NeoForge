@@ -60,6 +60,22 @@ public class ModEntities {
                             .build("garrison_golem")
             );
 
+    public static final Supplier<EntityType<net.frostytrix.fletcherstrestle.entity.custom.DeerEntity>> DEER =
+            ENTITY_TYPES.register("deer", () ->
+                    EntityType.Builder.of(net.frostytrix.fletcherstrestle.entity.custom.DeerEntity::new, MobCategory.CREATURE)
+                            .sized(0.9F, 1.6F)
+                            .clientTrackingRange(10)
+                            .build("deer")
+            );
+
+    public static final Supplier<EntityType<net.frostytrix.fletcherstrestle.entity.custom.PheasantEntity>> PHEASANT =
+            ENTITY_TYPES.register("pheasant", () ->
+                    EntityType.Builder.of(net.frostytrix.fletcherstrestle.entity.custom.PheasantEntity::new, MobCategory.CREATURE)
+                            .sized(0.5F, 0.6F)
+                            .clientTrackingRange(10)
+                            .build("pheasant")
+            );
+
     public static void register(IEventBus eventBus) {
         ENTITY_TYPES.register(eventBus);
     }

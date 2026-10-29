@@ -1,0 +1,40 @@
+{
+  "parent": "fletcherstrestle:marksmanship/first_bow",
+  "display": {
+    "icon": {
+      "id": "fletcherstrestle:venison"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.game_trail.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.game_trail.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "game_down": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "#fletcherstrestle:game"
+        },
+        "killing_blow": {
+          "tags": [
+            {
+              "id": "minecraft:is_projectile",
+              "expected": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "game_down"
+    ]
+  ]
+}

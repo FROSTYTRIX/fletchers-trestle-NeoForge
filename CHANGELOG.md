@@ -4,7 +4,52 @@ Your kit, on you. Quivers climb to **diamond** and **netherite**, take dye like
 leather armour and learn two enchantments of their own, bows get **grip wraps**,
 and a bow you aren't holding is **slung on your back** under your quiver.
 
+And something to use it on: **The Hunt**. **Deer** and **pheasants** roam the
+woods and meadows, wary of you, and give up sinew, antler and feathers for your
+gear. Dress in **hunting garb** to get close, and loose from hiding for an
+**ambush**.
+
 ---
+
+## 🦌 The Hunt
+
+- **Deer** graze in small herds in forests, taiga, meadows and cherry groves.
+  Bucks carry antlers. A deer that notices you raises its head and watches;
+  come closer and it snorts the alarm and bolts, and the whole herd runs with it.
+  Wolves spook them too. Apples and sweet berries tempt and breed them.
+- **Pheasants** (copper cocks, brown hens) live in plains, meadows and open
+  woods. Get too near and one flushes from under your feet: a whirring climb,
+  a long glide, then it runs on from where it lands. Seeds tempt and breed them.
+- **Sneaking** roughly halves how far off game spots you.
+- New drops: **venison** and **pheasant** (cook them), **sinew**, **antler**
+  (bucks only) and **pheasant feathers**. Venison, pheasant and sinew have
+  temporary textures for now.
+- **Sinew string**: casts faster than flax, but slackens in rain or water and
+  your shots fly slower.
+- **Antler head**: ordinary damage, half again as much against game (deer,
+  pheasants, rabbits, goats, hoglins: the `#fletcherstrestle:game` tag). The
+  antler itself is the buck's own, in 3D, in your inventory and in your hand.
+- **Pheasant fletching**: a little truer than a plain feather. Pheasant feathers
+  also hang on garlands.
+- Venison and pheasant are **eagle food**, and wild eagles hunt pheasants.
+- Four advancements: **Game Trail**, **Leaf and Linen**, **Never Saw It
+  Coming** and **On the Wing**.
+- **Feathers redrawn** by hand: every coloured feather now looks like the bird
+  it came from. Parrot feathers are slim and bright, the eagle's is broad and
+  brown, and the pheasant's is long and barred.
+- Deer and pheasants have their own sounds: a deer's alarm snort, bleats (and a
+  fawn calling now and then), the cock pheasant's crow, which he also gives as
+  he flushes, and the whirr of a flush.
+
+## 🧥 Hunting Garb
+
+- **Hunter's Hood** and **Hunter's Cloak**: linen with leaves worked in, as
+  tough as leather and dyed the same way. The leaves keep their green.
+- Each piece makes you harder to notice, for game and hostile mobs alike: a
+  little standing, more sneaking, most of all sneaking and still. Loosing an
+  arrow gives you away for three seconds.
+- **Ambush**: an arrow loosed while sneaking, garbed and unseen hits 25% harder,
+  unless its target was already after you.
 
 ## 🎒 Quivers
 
@@ -46,6 +91,8 @@ and a bow you aren't holding is **slung on your back** under your quiver.
 ## ⚙️ Configuration
 
 - `bow_on_back` (client, default on) turns the slung bow off.
+- `[hunt]` (server): `natural_spawning` (default on) and `ambush_damage`
+  (default 1.25).
 
 ---
 

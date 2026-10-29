@@ -1,0 +1,30 @@
+{
+  "parent": "fletcherstrestle:marksmanship/hunters_garb",
+  "display": {
+    "icon": {
+      "id": "fletcherstrestle:hunters_cloak"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.unseen.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.unseen.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "ambush": {
+      "trigger": "fletcherstrestle:hunt",
+      "conditions": {
+        "event": "ambush"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ambush"
+    ]
+  ]
+}

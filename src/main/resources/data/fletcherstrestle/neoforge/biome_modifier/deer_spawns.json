@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#fletcherstrestle:has_spawn/deer",
+  "spawners": {
+    "type": "fletcherstrestle:deer",
+    "weight": 10,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

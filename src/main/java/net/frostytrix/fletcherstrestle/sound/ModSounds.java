@@ -35,6 +35,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> STRING_FLAX = register("bow.release.flax");
     public static final Supplier<SoundEvent> STRING_SPIDER = register("bow.release.spider");
     public static final Supplier<SoundEvent> STRING_HIGH_TENSION = register("bow.release.high_tension");
+    public static final Supplier<SoundEvent> STRING_SINEW = register("bow.release.sinew");
     public static final Supplier<SoundEvent> STEAM_BOX_HISS = register("steam_box.hiss");
     public static final Supplier<SoundEvent> STEAM_BOX_DONE = register("steam_box.done");
     public static final Supplier<SoundEvent> SHAVING_HORSE_SHAVE = register("shaving_horse.shave");
@@ -51,6 +52,17 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GARRISON_EMPTY = register("garrison_golem.empty");
     public static final Supplier<SoundEvent> GARRISON_REPAIR = register("garrison_golem.repair");
     public static final Supplier<SoundEvent> GARRISON_CRACK = register("garrison_golem.crack");
+
+    // The Hunt. Vanilla stand-ins, pitched, until there are recordings of their own.
+    public static final Supplier<SoundEvent> DEER_AMBIENT = register("deer.ambient");
+    public static final Supplier<SoundEvent> DEER_ALARM = register("deer.alarm");
+    public static final Supplier<SoundEvent> DEER_HURT = register("deer.hurt");
+    public static final Supplier<SoundEvent> DEER_DEATH = register("deer.death");
+    public static final Supplier<SoundEvent> PHEASANT_AMBIENT = register("pheasant.ambient");
+    public static final Supplier<SoundEvent> PHEASANT_FLUSH = register("pheasant.flush");
+    public static final Supplier<SoundEvent> PHEASANT_HURT = register("pheasant.hurt");
+    public static final Supplier<SoundEvent> PHEASANT_DEATH = register("pheasant.death");
+    public static final Supplier<SoundEvent> AMBUSH = register("ambush");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, name);

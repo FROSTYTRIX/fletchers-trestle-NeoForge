@@ -38,6 +38,7 @@ public final class BuiltinArrowHeads {
 
     public static final ResourceKey<ArrowHeadDef> FLINT = key("flint");
     public static final ResourceKey<ArrowHeadDef> BROADHEAD = key("broadhead");
+    public static final ResourceKey<ArrowHeadDef> ANTLER = key("antler");
     public static final ResourceKey<ArrowHeadDef> BODKIN_POINT = key("bodkin_point");
     public static final ResourceKey<ArrowHeadDef> RESONANCE_TIP = key("resonance_tip");
     public static final ResourceKey<ArrowHeadDef> BARBED_TIP = key("barbed_tip");
@@ -50,6 +51,12 @@ public final class BuiltinArrowHeads {
     public static void bootstrap(BootstrapContext<ArrowHeadDef> ctx) {
         // FLINT: vanilla baseline.
         register(ctx, FLINT, Ingredient.of(Items.FLINT), 1.00f, List.of());
+
+        // ANTLER: a hunting point. Plain against most things, half again as hard
+        // against game (#fletcherstrestle:game).
+        register(ctx, ANTLER, itemIng(ModItems.ANTLER::get), 1.00f,
+                List.of(new net.frostytrix.fletcherstrestle.material.effect.DamageMultiplierVsTagEffect(
+                        net.frostytrix.fletcherstrestle.tags.ModTags.EntityTypes.GAME, 1.5f)));
 
         // BROADHEAD: applies the mod's BLEED MobEffect for 60 ticks.
         register(ctx, BROADHEAD, Ingredient.of(Items.IRON_INGOT), 1.15f,

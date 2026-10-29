@@ -1,0 +1,30 @@
+{
+  "parent": "fletcherstrestle:marksmanship/game_trail",
+  "display": {
+    "icon": {
+      "id": "fletcherstrestle:pheasant_feather"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.on_the_wing.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.on_the_wing.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "wing_shot": {
+      "trigger": "fletcherstrestle:hunt",
+      "conditions": {
+        "event": "wing_shot"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wing_shot"
+    ]
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "ingredient": {
+    "item": "fletcherstrestle:sinew"
+  },
+  "release_sound": "fletcherstrestle:bow.release.sinew",
+  "stats": {
+    "damp_sensitive": true,
+    "velocity_multiplier": 1.2
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "parent": "fletcherstrestle:marksmanship/game_trail",
+  "display": {
+    "icon": {
+      "id": "fletcherstrestle:hunters_hood"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.hunters_garb.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.hunters_garb.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "dressed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "head": {
+              "items": "#fletcherstrestle:hunting_garb"
+            },
+            "chest": {
+              "items": "#fletcherstrestle:hunting_garb"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dressed"
+    ]
+  ]
+}

@@ -127,6 +127,31 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "netherite_quiver_smithing"));
 
+        // The Hunt: game cooks like any meat, and an antler grinds down like a bone.
+        cookMeat(recipeOutput, ModItems.VENISON.get(), ModItems.COOKED_VENISON.get(), "cooked_venison");
+        cookMeat(recipeOutput, ModItems.PHEASANT.get(), ModItems.COOKED_PHEASANT.get(), "cooked_pheasant");
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.BONE_MEAL, 3)
+                .requires(ModItems.ANTLER.get())
+                .unlockedBy("has_antler", has(ModItems.ANTLER.get()))
+                .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "bone_meal_from_antler"));
+
+        // Hunting garb: linen with leaves worked into it.
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.HUNTERS_HOOD.get())
+                .pattern("LVL")
+                .pattern("L L")
+                .define('L', ModTags.Items.LINEN)
+                .define('V', ItemTags.LEAVES)
+                .unlockedBy("has_linen", has(ModTags.Items.LINEN))
+                .save(recipeOutput);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.HUNTERS_CLOAK.get())
+                .pattern("L L")
+                .pattern("LVL")
+                .pattern("LLL")
+                .define('L', ModTags.Items.LINEN)
+                .define('V', ItemTags.LEAVES)
+                .unlockedBy("has_linen", has(ModTags.Items.LINEN))
+                .save(recipeOutput);
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.ARCHERY_TARGET.get())
                 .requires(Blocks.WHITE_WOOL).requires(Items.BLACK_DYE).requires(Items.BLUE_DYE).requires(Items.RED_DYE).requires(Items.YELLOW_DYE)
                 .unlockedBy("has_paper", has(Items.PAPER))
@@ -531,6 +556,18 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
     private static Item bannerFor(DyeColor colour) {
         return BuiltInRegistries.ITEM.get(
                 ResourceLocation.withDefaultNamespace(colour.getName() + "_banner"));
+    }
+
+    /** The three cooking recipes vanilla gives raw meat: furnace, smoker and campfire. */
+    private static void cookMeat(RecipeOutput output, Item raw, Item cooked, String name) {
+        Ingredient ingredient = Ingredient.of(raw);
+        var unlocked = has(raw);
+        SimpleCookingRecipeBuilder.smelting(ingredient, RecipeCategory.FOOD, cooked, 0.35f, 200)
+                .unlockedBy("has_raw", unlocked).save(output, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, name));
+        SimpleCookingRecipeBuilder.smoking(ingredient, RecipeCategory.FOOD, cooked, 0.35f, 100)
+                .unlockedBy("has_raw", unlocked).save(output, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, name + "_from_smoking"));
+        SimpleCookingRecipeBuilder.campfireCooking(ingredient, RecipeCategory.FOOD, cooked, 0.35f, 600)
+                .unlockedBy("has_raw", unlocked).save(output, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, name + "_from_campfire_cooking"));
     }
 
     /** Saves shaped recipes as quiver upgrades, which keep the old quiver's contents. */

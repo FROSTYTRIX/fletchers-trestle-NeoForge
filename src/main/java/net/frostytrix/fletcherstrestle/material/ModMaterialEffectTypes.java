@@ -88,6 +88,10 @@ public final class ModMaterialEffectTypes {
             EFFECT_TYPES.register("damage_multiplier_if_target_armored",
                     () -> new MaterialEffectType<>(DamageMultiplierIfTargetArmoredEffect.CODEC));
 
+    public static final Supplier<MaterialEffectType<net.frostytrix.fletcherstrestle.material.effect.DamageMultiplierVsTagEffect>> DAMAGE_MULTIPLIER_VS_TAG =
+            EFFECT_TYPES.register("damage_multiplier_vs_tag",
+                    () -> new MaterialEffectType<>(net.frostytrix.fletcherstrestle.material.effect.DamageMultiplierVsTagEffect.CODEC));
+
     /**
      * {@code fletcherstrestle:heal_shooter}: cherry shaft petal-burst.
      */

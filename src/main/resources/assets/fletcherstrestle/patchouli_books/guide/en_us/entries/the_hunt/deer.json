@@ -1,0 +1,30 @@
+{
+  "name": "Deer",
+  "category": "fletcherstrestle:the_hunt",
+  "icon": "fletcherstrestle:deer_spawn_egg",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "fletcherstrestle:deer{Buck:1b}",
+      "scale": 0.55,
+      "name": "Deer",
+      "text": "Deer graze in small herds through forests, taiga, meadows and cherry groves. Bucks carry antlers; does and fawns don't."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Wary",
+      "text": "A deer that notices you lifts its head and watches, ears forward. Come closer and it snorts the alarm and bolts, tail flagged, and the rest of the herd goes with it. Wolves and anything that hurts them set them off too.$(br2)Sneaking roughly halves how far off they spot you. $(l)Hunting garb$() takes off more, most of all when you keep still."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "What They Give",
+      "text": "$(li)$(l)Venison$(): cook it for a filling meal.$(li)$(l)Leather$().$(li)$(l)Sinew$(): a bowstring.$(li)$(l)Antler$(), from bucks: an arrowhead, or bone meal.$(br2)Apples and sweet berries tempt deer and breed them."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Sinew and Antler",
+      "text": "A $(l)sinew$() string casts fast, faster than flax, but it slackens in the wet: in rain or water your shots fly slower.$(br2)An $(l)antler$() head does ordinary damage, but half again as much to $(l)game$(): deer, pheasants, rabbits, goats and hoglins."
+    }
+  ]
+}

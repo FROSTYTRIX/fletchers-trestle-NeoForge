@@ -132,6 +132,7 @@ public class MaterialTableProcessor implements IComponentProcessor {
         }
         if (def.stats().requiresMetalRiser()) parts.add(tr("trait.fletcherstrestle.needs_metal"));
         if (def.stats().overdrawShake()) parts.add(tr("trait.fletcherstrestle.shaky"));
+        if (def.stats().dampSensitive()) parts.add(tr("trait.fletcherstrestle.damp"));
         traits(def.effects(), parts);
         return row(id, parts);
     }

@@ -160,7 +160,7 @@ public class ModularBowItem extends BowItem {
                     : 1.0f;
 
             // Velocity and spread.
-            finalVelocity = velocity * string.stats().velocityMultiplier();
+            finalVelocity = velocity * string.stats().velocityFor(shooter);
             finalInaccuracy = inaccuracy * riser.stats().inaccuracyMultiplier() * fletchInacc;
         }
 

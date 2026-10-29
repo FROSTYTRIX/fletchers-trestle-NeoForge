@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "type": "fletcherstrestle:damage_multiplier_vs_tag",
+      "multiplier": 1.5,
+      "tag": "#fletcherstrestle:game"
+    }
+  ],
+  "ingredient": {
+    "item": "fletcherstrestle:antler"
+  },
+  "stats": {}
+}

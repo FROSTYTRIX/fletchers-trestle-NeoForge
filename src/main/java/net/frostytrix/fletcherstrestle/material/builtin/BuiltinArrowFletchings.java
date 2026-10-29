@@ -38,6 +38,7 @@ public final class BuiltinArrowFletchings {
     public static final ResourceKey<ArrowFletchingDef> CYAN_FEATHER = key("cyan_feather");
     public static final ResourceKey<ArrowFletchingDef> LIGHT_GRAY_FEATHER = key("light_gray_feather");
     public static final ResourceKey<ArrowFletchingDef> BROWN_FEATHER = key("brown_feather");
+    public static final ResourceKey<ArrowFletchingDef> PHEASANT = key("pheasant");
 
     public static void bootstrap(BootstrapContext<ArrowFletchingDef> ctx) {
         register(ctx, FEATHER, Ingredient.of(Items.FEATHER), 1.00f, List.of());
@@ -58,6 +59,8 @@ public final class BuiltinArrowFletchings {
         register(ctx, CYAN_FEATHER, Ingredient.of(ModItems.CYAN_FEATHER.get()), 1.00f, List.of());
         register(ctx, LIGHT_GRAY_FEATHER, Ingredient.of(ModItems.LIGHT_GRAY_FEATHER.get()), 1.00f, List.of());
         register(ctx, BROWN_FEATHER, Ingredient.of(ModItems.BROWN_FEATHER.get()), 1.00f, List.of());
+        // Pheasant: long, stiff tail feathers fly a little truer than a plain feather.
+        register(ctx, PHEASANT, Ingredient.of(ModItems.PHEASANT_FEATHER.get()), 0.90f, List.of());
     }
 
     private static void register(BootstrapContext<ArrowFletchingDef> ctx,

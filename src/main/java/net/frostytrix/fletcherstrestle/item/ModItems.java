@@ -132,6 +132,38 @@ public class ModItems {
     public static final DeferredItem<Item> BROWN_FEATHER = ITEMS.register("brown_feather",
             () -> new Item(new Item.Properties()));
 
+    // The Hunt: what deer and pheasants give up. Sinew strings bows and garlands,
+    // antler tips arrows or grinds into bone meal, the pheasant's barred tail
+    // feathers fletch arrows and dress garlands, and the meat feeds you or an eagle.
+    public static final DeferredItem<Item> SINEW = ITEMS.register("sinew",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> ANTLER = ITEMS.register("antler",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> PHEASANT_FEATHER = ITEMS.register("pheasant_feather",
+            () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> VENISON = ITEMS.register("venison",
+            () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(3).saturationModifier(0.3f).build())));
+    public static final DeferredItem<Item> COOKED_VENISON = ITEMS.register("cooked_venison",
+            () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(8).saturationModifier(0.8f).build())));
+    public static final DeferredItem<Item> PHEASANT = ITEMS.register("pheasant",
+            () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(2).saturationModifier(0.3f).build())));
+    public static final DeferredItem<Item> COOKED_PHEASANT = ITEMS.register("cooked_pheasant",
+            () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(6).saturationModifier(0.7f).build())));
+
+    // Hunting garb: hides a hunter from mobs and game (see hunt/Concealment).
+    public static final DeferredItem<Item> HUNTERS_HOOD = ITEMS.register("hunters_hood",
+            () -> new net.minecraft.world.item.ArmorItem(ModArmorMaterials.HUNTERS_GARB,
+                    net.minecraft.world.item.ArmorItem.Type.HELMET,
+                    new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.HELMET.getDurability(5))));
+    public static final DeferredItem<Item> HUNTERS_CLOAK = ITEMS.register("hunters_cloak",
+            () -> new net.minecraft.world.item.ArmorItem(ModArmorMaterials.HUNTERS_GARB,
+                    net.minecraft.world.item.ArmorItem.Type.CHESTPLATE,
+                    new Item.Properties().durability(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE.getDurability(5))));
+
     // Arrows
 
     public static final DeferredItem<Item> MODULAR_ARROW = ITEMS.register("modular_arrow",
@@ -174,6 +206,10 @@ public class ModItems {
 
     public static final DeferredItem<Item> GARRISON_GOLEM_SPAWN_EGG = ITEMS.register("garrison_golem_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GARRISON_GOLEM, 0xC9A66B, 0x6E6E6E, new Item.Properties()));
+    public static final DeferredItem<Item> DEER_SPAWN_EGG = ITEMS.register("deer_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.DEER, 0x9A6A40, 0xEAE0CF, new Item.Properties()));
+    public static final DeferredItem<Item> PHEASANT_SPAWN_EGG = ITEMS.register("pheasant_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.PHEASANT, 0xB05A22, 0x1F4D2E, new Item.Properties()));
     public static final DeferredItem<Item> EAGLE_SPAWN_EGG = ITEMS.register("eagle_spawn_egg", () -> new SpawnEggItem(ModEntities.EAGLE.get(), 0x5C4033, 0xF5C842, new Item.Properties()));
 
     public static final DeferredItem<Item> EAGLE_WHISTLE = ITEMS.register("eagle_whistle",

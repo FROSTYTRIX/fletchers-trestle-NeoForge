@@ -58,7 +58,27 @@ public class ModItemTagProvider extends ItemTagsProvider {
 
         tag(ModTags.Items.GARLAND_STRINGS)
                 .add(Items.STRING)
-                .add(ModItems.FLAX_STRING.get());
+                .add(ModItems.FLAX_STRING.get())
+                .add(ModItems.SINEW.get());
+
+        tag(ModTags.Items.BOW_STRINGS)
+                .add(ModItems.SINEW.get());
+
+        tag(ModTags.Items.DEER_FOOD)
+                .add(Items.APPLE)
+                .add(Items.SWEET_BERRIES);
+
+        tag(ModTags.Items.PHEASANT_FOOD)
+                .add(ModItems.FLAX_SEEDS.get())
+                .add(Items.WHEAT_SEEDS);
+
+        // Raw meat and fish: what tames, heals and breeds an eagle.
+        tag(ModTags.Items.EAGLE_FOOD)
+                .add(Items.RABBIT)
+                .add(Items.COD)
+                .add(Items.SALMON)
+                .add(ModItems.VENISON.get())
+                .add(ModItems.PHEASANT.get());
 
         tag(ModTags.Items.MECHANISMS)
                 .add(ModItems.MECHANICAL_TRIGGER.get());
@@ -76,7 +96,18 @@ public class ModItemTagProvider extends ItemTagsProvider {
         // quiver's leather takes the dye; on a bow it wraps the grip.
         tag(ItemTags.DYEABLE)
                 .addTag(ModTags.Items.QUIVERS)
-                .add(ModItems.MODULAR_BOW.get());
+                .add(ModItems.MODULAR_BOW.get())
+                .add(ModItems.HUNTERS_HOOD.get())
+                .add(ModItems.HUNTERS_CLOAK.get());
+
+        tag(ModTags.Items.HUNTING_GARB)
+                .add(ModItems.HUNTERS_HOOD.get())
+                .add(ModItems.HUNTERS_CLOAK.get());
+
+        tag(ItemTags.HEAD_ARMOR)
+                .add(ModItems.HUNTERS_HOOD.get());
+        tag(ItemTags.CHEST_ARMOR)
+                .add(ModItems.HUNTERS_CLOAK.get());
 
         tag(ModTags.Items.BOW_STRINGS)
                 .add(Items.STRING)

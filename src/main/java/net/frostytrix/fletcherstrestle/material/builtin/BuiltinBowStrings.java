@@ -25,6 +25,7 @@ public final class BuiltinBowStrings {
     public static final ResourceKey<BowStringDef> SPIDER = key("spider");
     public static final ResourceKey<BowStringDef> FLAX = key("flax");
     public static final ResourceKey<BowStringDef> HIGH_TENSION = key("high_tension");
+    public static final ResourceKey<BowStringDef> SINEW = key("sinew");
 
     public static void bootstrap(BootstrapContext<BowStringDef> ctx) {
         // Spider: vanilla string. 1× velocity, 1 durability per shot.
@@ -51,6 +52,15 @@ public final class BuiltinBowStrings {
                 Optional.empty(),
                 List.of(),
                 Optional.of(sound("bow.release.high_tension"))
+        ));
+        // Sinew: 1.2x velocity on any riser, the hunter's string. Like real sinew
+        // it slackens when wet, losing a fifth of that in rain or water.
+        ctx.register(SINEW, new BowStringDef(
+                Ingredient.of(ModItems.SINEW.get()),
+                new BowStringStats(1.2f, 1, false, false, true),
+                Optional.empty(),
+                List.of(),
+                Optional.of(sound("bow.release.sinew"))
         ));
     }
 

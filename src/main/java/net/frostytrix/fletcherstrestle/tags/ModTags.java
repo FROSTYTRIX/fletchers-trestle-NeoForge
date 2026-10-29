@@ -20,6 +20,9 @@ public class ModTags {
         /** Never shot by garrisons, hostile or not. */
         public static final TagKey<net.minecraft.world.entity.EntityType<?>> GARRISON_IGNORES = TagKey.create(
                 Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "garrison_ignores"));
+        /** Wild animals worth hunting: the antler head hits these harder. */
+        public static final TagKey<net.minecraft.world.entity.EntityType<?>> GAME = TagKey.create(
+                Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "game"));
     }
 
     public static class Items {
@@ -41,6 +44,15 @@ public class ModTags {
         public static final TagKey<Item> QUIVERS = create("quivers");
         /** What the quiver enchantments (Gathering, Sorting) go on. */
         public static final TagKey<Item> QUIVER_ENCHANTABLE = create("enchantable/quiver");
+
+        /** What deer breed on and eat from your hand. */
+        public static final TagKey<Item> DEER_FOOD = create("deer_food");
+        /** What pheasants breed on. */
+        public static final TagKey<Item> PHEASANT_FOOD = create("pheasant_food");
+        /** Meat a tamed eagle can be healed with, besides rabbit and fish. */
+        public static final TagKey<Item> EAGLE_FOOD = create("eagle_food");
+        /** Head and body pieces that hide a hunter: each one worn counts for half. */
+        public static final TagKey<Item> HUNTING_GARB = create("hunting_garb");
 
         private static TagKey<Item> create(String name) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, name));

@@ -16,6 +16,18 @@ public class ModClientFluidEvents {
 
     @SubscribeEvent
     public static void onClientExtensions(RegisterClientExtensionsEvent event) {
+        // The antler item is drawn from the deer's own antler model.
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            private net.frostytrix.fletcherstrestle.entity.client.AntlerItemRenderer renderer;
+
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new net.frostytrix.fletcherstrestle.entity.client.AntlerItemRenderer();
+                }
+                return renderer;
+            }
+        }, net.frostytrix.fletcherstrestle.item.ModItems.ANTLER.get());
 
         // Register client visual extensions for our liquid-potion fluid type.
         event.registerFluidType(new IClientFluidTypeExtensions() {

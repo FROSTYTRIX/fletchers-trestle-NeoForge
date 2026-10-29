@@ -26,7 +26,7 @@ import java.util.EnumSet;
  * softens and spots it while the kill stays the archer's. If the quarry is under
  * cover there's no dive to be had, so it circles overhead instead, marking it.</p>
  *
- * <p>A wild eagle hunts for itself every few minutes: a rabbit in the open, or a
+ * <p>A wild eagle hunts for itself every few minutes: a rabbit or a pheasant in the open, or a
  * fish just under the surface, taken in one strike and carried off in its
  * talons, home to the nest to feed any eaglets there, or to a lookout to eat.</p>
  */
@@ -230,6 +230,9 @@ public class EagleStoopGoal extends Goal {
         if (prey instanceof net.minecraft.world.entity.animal.Pufferfish) return net.minecraft.world.item.Items.PUFFERFISH;
         if (prey instanceof net.minecraft.world.entity.animal.TropicalFish) return net.minecraft.world.item.Items.TROPICAL_FISH;
         if (prey instanceof AbstractFish) return net.minecraft.world.item.Items.COD;
+        if (prey instanceof net.frostytrix.fletcherstrestle.entity.custom.PheasantEntity) {
+            return net.frostytrix.fletcherstrestle.item.ModItems.PHEASANT.get();
+        }
         return net.minecraft.world.item.Items.RABBIT;
     }
 
@@ -302,7 +305,7 @@ public class EagleStoopGoal extends Goal {
         return hit.getType() == HitResult.Type.MISS;
     }
 
-    /** A rabbit in the open, or a fish right under the surface, somewhere below. */
+    /** A rabbit or a pheasant in the open, or a fish right under the surface, somewhere below. */
     @Nullable
     private LivingEntity findPrey() {
         var area = eagle.getBoundingBox().inflate(PREY_RANGE, 32.0, PREY_RANGE);
@@ -322,6 +325,8 @@ public class EagleStoopGoal extends Goal {
         if (!e.isAlive() || e.getY() > eagle.getY()) return false;
         if (!eagle.level().canSeeSky(e.blockPosition().above())) return false;
         if (e instanceof Rabbit) return !e.isInWater();
+        // A pheasant is fair game on the ground or on the wing.
+        if (e instanceof net.frostytrix.fletcherstrestle.entity.custom.PheasantEntity) return !e.isInWater();
         if (e instanceof AbstractFish) {
             return e.isInWater() && eagle.level().getFluidState(e.blockPosition().above()).isEmpty();
         }

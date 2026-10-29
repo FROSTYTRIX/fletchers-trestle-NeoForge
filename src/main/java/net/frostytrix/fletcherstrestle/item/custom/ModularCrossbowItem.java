@@ -363,7 +363,7 @@ public class ModularCrossbowItem extends CrossbowItem {
 
             // Crossbow damage inherently scales with velocity in vanilla.
             // We multiply by both String Speed AND Limb Damage.
-            finalVelocity = velocity * string.stats().velocityMultiplier();
+            finalVelocity = velocity * string.stats().velocityFor(shooter);
             finalInaccuracy = inaccuracy * riser.stats().inaccuracyMultiplier();
 
             // Shooter-targeting effects (acacia speed buff, …) fire here.

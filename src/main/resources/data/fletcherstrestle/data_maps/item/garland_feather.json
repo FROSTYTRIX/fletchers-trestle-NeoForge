@@ -6,6 +6,7 @@
     "fletcherstrestle:green_feather": { "colour": "#5E7C16" },
     "fletcherstrestle:cyan_feather": { "colour": "#169C9C" },
     "fletcherstrestle:light_gray_feather": { "colour": "#9D9D97" },
-    "fletcherstrestle:brown_feather": { "colour": "#835432" }
+    "fletcherstrestle:brown_feather": { "colour": "#835432" },
+    "fletcherstrestle:pheasant_feather": { "colour": "#B5652B" }
   }
 }

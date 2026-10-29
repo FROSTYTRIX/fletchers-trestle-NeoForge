@@ -1,0 +1,25 @@
+{
+  "name": "Pheasants",
+  "category": "fletcherstrestle:the_hunt",
+  "icon": "fletcherstrestle:pheasant_spawn_egg",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:entity",
+      "entity": "fletcherstrestle:pheasant",
+      "scale": 0.9,
+      "name": "Pheasant",
+      "text": "Pheasants pick through plains, meadows and open woods: the copper cock with his long barred tail, the plainer brown hen."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Flush",
+      "text": "Get too close and a pheasant bursts up from under your feet in a clatter of wings, climbs, then glides a long way off and runs on from where it lands. Foxes, cats and wolves flush them too.$(br2)Seeds tempt and breed them."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "On the Wing",
+      "text": "A flushed bird is a hard shot, and a fair one.$(br2)Pheasants drop $(l)feathers$(), their own $(l)pheasant feather$() for a fletching that flies a little truer than a plain feather, and $(l)pheasant$() to cook.$(br2)Venison and pheasant are eagle food too, and wild eagles take pheasants for themselves."
+    }
+  ]
+}

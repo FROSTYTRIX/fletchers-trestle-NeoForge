@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "tag": "fletcherstrestle:linen"
+    },
+    "V": {
+      "tag": "minecraft:leaves"
+    }
+  },
+  "pattern": [
+    "L L",
+    "LVL",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fletcherstrestle:hunters_cloak"
+  }
+}

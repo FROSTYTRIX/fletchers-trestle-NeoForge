@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_antler": {
+      "conditions": {
+        "items": [
+          {
+            "items": "fletcherstrestle:antler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "fletcherstrestle:bone_meal_from_antler"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_antler"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "fletcherstrestle:bone_meal_from_antler"
+    ]
+  }
+}

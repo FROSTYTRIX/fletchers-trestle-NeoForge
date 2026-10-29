@@ -249,7 +249,7 @@ public class EagleEntity extends TamableAnimal {
         this.goalSelector.addGoal(4, new EagleBreedGoal(this));
         this.goalSelector.addGoal(5, new EaglePerchGoal(this));
         this.goalSelector.addGoal(5, new TemptGoal(this, 1.0,
-                Ingredient.of(Items.RABBIT, Items.COD, Items.SALMON), false));
+                Ingredient.of(net.frostytrix.fletcherstrestle.tags.ModTags.Items.EAGLE_FOOD), false));
         this.goalSelector.addGoal(5, new net.frostytrix.fletcherstrestle.entity.ai.eagle.EagleFishingGoal(this));
         this.goalSelector.addGoal(6, new EagleFollowOwnerGoal(this));
         // Down for the night or out of the weather, then thermals in daylight:
@@ -268,8 +268,8 @@ public class EagleEntity extends TamableAnimal {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!this.isTame()) {
-            // Only raw rabbit or fish can tame
-            if (stack.is(Items.RABBIT) || stack.is(Items.COD) || stack.is(Items.SALMON)) {
+            // Only raw meat or fish can tame
+            if (this.isFood(stack)) {
                 if (!this.level().isClientSide) {
                     stack.consume(1, player);
                     // 30% chance to tame (same as vanilla wolf)
@@ -318,7 +318,7 @@ public class EagleEntity extends TamableAnimal {
         if (this.isFood(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 stack.consume(1, player);
-                this.heal(stack.is(Items.RABBIT) ? 6.0f : 4.0f);
+                this.heal(stack.is(net.minecraft.tags.ItemTags.FISHES) ? 4.0f : 6.0f);
                 this.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT, 0.8f, 1.2f);
                 this.level().broadcastEntityEvent(this, (byte) 7);
                 if (this.isBaby() && player instanceof net.minecraft.server.level.ServerPlayer sp) {
@@ -1029,7 +1029,7 @@ public class EagleEntity extends TamableAnimal {
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(Items.RABBIT) || stack.is(Items.COD) || stack.is(Items.SALMON);
+        return stack.is(net.frostytrix.fletcherstrestle.tags.ModTags.Items.EAGLE_FOOD);
     }
 
     @Override

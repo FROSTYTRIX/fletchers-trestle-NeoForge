@@ -55,6 +55,10 @@ public class ModClientEvents {
                 net.frostytrix.fletcherstrestle.block.entity.renderer.EmplacementRenderer::new);
         event.registerEntityRenderer(ModEntities.GARRISON_GOLEM.get(),
                 net.frostytrix.fletcherstrestle.entity.client.GarrisonGolemRenderer::new);
+        event.registerEntityRenderer(ModEntities.DEER.get(),
+                net.frostytrix.fletcherstrestle.entity.client.DeerRenderer::new);
+        event.registerEntityRenderer(ModEntities.PHEASANT.get(),
+                net.frostytrix.fletcherstrestle.entity.client.PheasantRenderer::new);
     }
 
     /** The quiver and a slung bow on every player's back, both arm models. */
@@ -75,6 +79,12 @@ public class ModClientEvents {
         event.registerLayerDefinition(EagleModel.LAYER_LOCATION, EagleModel::createBodyLayer);
         event.registerLayerDefinition(net.frostytrix.fletcherstrestle.entity.client.GarrisonGolemModel.LAYER_LOCATION,
                 net.frostytrix.fletcherstrestle.entity.client.GarrisonGolemModel::createBodyLayer);
+        event.registerLayerDefinition(net.frostytrix.fletcherstrestle.entity.client.DeerModel.LAYER_LOCATION,
+                net.frostytrix.fletcherstrestle.entity.client.DeerModel::createBodyLayer);
+        event.registerLayerDefinition(net.frostytrix.fletcherstrestle.entity.client.PheasantModel.LAYER_LOCATION,
+                net.frostytrix.fletcherstrestle.entity.client.PheasantModel::createBodyLayer);
+        event.registerLayerDefinition(net.frostytrix.fletcherstrestle.entity.client.AntlerItemModel.LAYER_LOCATION,
+                net.frostytrix.fletcherstrestle.entity.client.AntlerItemModel::createLayer);
     }
 
     @SubscribeEvent
@@ -226,6 +236,10 @@ public class ModClientEvents {
             return arrow.isEmpty() ? 0xFFFFFFFF : colors.getColor(arrow, tintIndex);
         }, ModItems.LEATHER_QUIVER.get(), ModItems.IRON_QUIVER.get(),
                 ModItems.DIAMOND_QUIVER.get(), ModItems.NETHERITE_QUIVER.get());
+
+        // Hunting garb's first layer takes the dye, brown when undyed as leather is.
+        event.register((stack, tintIndex) -> tintIndex == 0 ? DyedItemColor.getOrDefault(stack, DyedItemColor.LEATHER_COLOR) : 0xFFFFFFFF,
+                ModItems.HUNTERS_HOOD.get(), ModItems.HUNTERS_CLOAK.get());
 
         // A dyed bow's grip wrap takes the dye; no other layer of a bow is tinted.
         event.register((stack, tintIndex) ->

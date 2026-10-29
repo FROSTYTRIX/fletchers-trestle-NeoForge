@@ -154,7 +154,8 @@ stats just for the crossbow:
   "velocity_multiplier": 1.0,
   "durability_cost": 1,
   "requires_metal_riser": false,
-  "overdraw_shake": false
+  "overdraw_shake": false,
+  "damp_sensitive": false
 }
 ```
 
@@ -164,6 +165,7 @@ stats just for the crossbow:
 | `durability_cost`      | 1       | Durability consumed per shot.                        |
 | `requires_metal_riser` | false   | Only builds (and only rolls on mobs and loot) with a `metal` riser. |
 | `overdraw_shake`       | false   | Holding past full draw shakes the aim, as flax does. The Aim skill lengthens the grace period. |
+| `damp_sensitive`       | false   | Slackens in rain or water: shots leave at 80% speed while the shooter is wet, as sinew does. |
 
 Strings also take an optional top-level **`release_sound`**: the sound id the
 bow plays when it looses an arrow. It's a plain id, so it can name a sound
@@ -277,6 +279,15 @@ Bonus damage when target has any armor. **Built-in:** bodkin_point.
 ```json
 { "type": "fletcherstrestle:damage_multiplier_if_target_armored", "multiplier": 1.25 }
 ```
+
+#### `fletcherstrestle:damage_multiplier_vs_tag`
+Bonus damage against any entity type in a tag. **Built-in:** antler (×1.5 vs
+`#fletcherstrestle:game`).
+```json
+{ "type": "fletcherstrestle:damage_multiplier_vs_tag", "tag": "#minecraft:undead", "multiplier": 1.5 }
+```
+The tooltip names the tag through `tag.entity_type.<namespace>.<path>`, so give
+your tag a translation.
 
 #### `fletcherstrestle:pierce_level`
 Sets the arrow's pierce level (passes through N entities). **Built-in:** dark_oak.
@@ -810,6 +821,24 @@ pack can repaint them as usual.
 Emplacement range is measured across the ground, so a post up a wall or a
 tower covers as much ground as one at its foot; it engages up to 32 blocks
 above or below itself.
+
+### The Hunt
+| What | Where |
+|------|-------|
+| Where deer and pheasants spawn | biome tags `fletcherstrestle:has_spawn/deer` and `has_spawn/pheasant`, read by the biome modifiers `deer_spawns` and `pheasant_spawns` (weight 10, groups of 2 to 4) |
+| What counts as game (for the antler head) | entity type tag `fletcherstrestle:game` |
+| What tempts and breeds them | item tags `fletcherstrestle:deer_food`, `pheasant_food` |
+| What tames, heals and breeds an eagle | item tag `fletcherstrestle:eagle_food` (rabbit, cod, salmon, venison, pheasant) |
+| What hides a hunter | item tag `fletcherstrestle:hunting_garb`: any helmet or chestplate in it counts, half each |
+| Drops | loot tables `entities/deer` (antler only from bucks, `{Buck:1b}`) and `entities/pheasant` |
+| Natural spawning, ambush damage | server config `[hunt]` |
+
+Concealment scales how far hostile mobs notice a player (through
+`LivingVisibilityEvent`, so it stacks with sneaking and mob heads) and how far
+game does. An arrow loosed while hiding carries the `fletcherstrestle.ambush`
+flag in its persistent data, and the advancement trigger
+`fletcherstrestle:hunt` fires with `event` `ambush` or `wing_shot` (a pheasant
+shot in flight).
 
 ### Structures
 Both structures are plain datapack worldgen and can be overridden or switched

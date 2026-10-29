@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#fletcherstrestle:has_spawn/pheasant",
+  "spawners": {
+    "type": "fletcherstrestle:pheasant",
+    "weight": 10,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

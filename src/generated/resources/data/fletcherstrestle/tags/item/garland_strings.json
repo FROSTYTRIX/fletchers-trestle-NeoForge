@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:string",
-    "fletcherstrestle:flax_string"
+    "fletcherstrestle:flax_string",
+    "fletcherstrestle:sinew"
   ]
 }

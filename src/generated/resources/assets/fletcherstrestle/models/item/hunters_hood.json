@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fletcherstrestle:item/hunters_hood",
+    "layer1": "fletcherstrestle:item/hunters_hood_overlay"
+  }
+}

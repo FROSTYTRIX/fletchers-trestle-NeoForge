@@ -15,6 +15,8 @@ public class FletcherConfig {
      * the eagle model has shipped; players can still turn it off.
      */
     public static final ModConfigSpec.BooleanValue EAGLES_NATURAL_SPAWNING;
+    public static final ModConfigSpec.BooleanValue HUNT_NATURAL_SPAWNING;
+    public static final ModConfigSpec.DoubleValue AMBUSH_DAMAGE;
 
     /**
      * Whether two different woods can be laminated into one composite bow.
@@ -100,6 +102,16 @@ public class FletcherConfig {
                         "Enabled by default. The spawn-egg item still works regardless.",
                         "Set to false to disable natural spawning; no other changes needed.")
                 .define("natural_spawning", true);
+        serverBuilder.pop();
+
+        serverBuilder.push("hunt");
+        HUNT_NATURAL_SPAWNING = serverBuilder
+                .comment("Whether deer and pheasants spawn naturally. Spawn eggs work either way.")
+                .define("natural_spawning", true);
+        AMBUSH_DAMAGE = serverBuilder
+                .comment("Damage multiplier for an ambush: an arrow loosed while hidden in hunting garb,",
+                        "at something that isn't already after the archer.")
+                .defineInRange("ambush_damage", 1.25, 1.0, 4.0);
         serverBuilder.pop();
 
         serverBuilder.push("crafting");

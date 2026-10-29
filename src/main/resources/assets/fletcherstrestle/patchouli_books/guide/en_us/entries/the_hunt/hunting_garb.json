@@ -1,0 +1,24 @@
+{
+  "name": "Hunting Garb",
+  "category": "fletcherstrestle:the_hunt",
+  "icon": "fletcherstrestle:hunters_hood",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "fletcherstrestle:hunters_hood",
+      "recipe2": "fletcherstrestle:hunters_cloak",
+      "text": "Linen with leaves worked in: as tough as leather, and dyed the same way. The leaves keep their green."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Out of Sight",
+      "text": "Each piece makes you harder to notice, for game and for hostile mobs alike: a little standing up, more sneaking, most of all sneaking and still.$(br2)Loosing an arrow gives you away for a few seconds."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ambush",
+      "text": "An arrow loosed while you're sneaking, garbed and unseen hits $(l)a quarter harder$(), as long as its target wasn't already after you.$(br2)Every arrow of a multishot volley counts."
+    }
+  ]
+}

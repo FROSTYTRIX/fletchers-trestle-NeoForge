@@ -83,6 +83,15 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.CYAN_FEATHER.get());
                         output.accept(ModItems.LIGHT_GRAY_FEATHER.get());
                         output.accept(ModItems.BROWN_FEATHER.get());
+                        output.accept(ModItems.PHEASANT_FEATHER.get());
+                        output.accept(ModItems.SINEW.get());
+                        output.accept(ModItems.ANTLER.get());
+                        output.accept(ModItems.VENISON.get());
+                        output.accept(ModItems.COOKED_VENISON.get());
+                        output.accept(ModItems.PHEASANT.get());
+                        output.accept(ModItems.COOKED_PHEASANT.get());
+                        output.accept(ModItems.HUNTERS_HOOD.get());
+                        output.accept(ModItems.HUNTERS_CLOAK.get());
 
                         ItemStack modularBowDisplay = new ItemStack(ModItems.MODULAR_BOW.get());
                         ItemStack modularCrossowDisplay = new ItemStack(ModItems.MODULAR_CROSSBOW.get());
@@ -129,6 +138,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModBlocks.CROSSBOW_BENCH);
                         output.accept(ModBlocks.EMPLACEMENT);
                         output.accept(ModItems.GARRISON_GOLEM_SPAWN_EGG.get());
+                        output.accept(ModItems.DEER_SPAWN_EGG.get());
+                        output.accept(ModItems.PHEASANT_SPAWN_EGG.get());
 
                     })
                     .build());

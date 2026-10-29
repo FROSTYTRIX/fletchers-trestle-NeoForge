@@ -46,6 +46,7 @@ public class FletcherTrestle {
         NeoForge.EVENT_BUS.register(this);
 
         ModCreativeModeTabs.register(modEventBus);
+        net.frostytrix.fletcherstrestle.item.ModArmorMaterials.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModDataComponents.register(modEventBus);
@@ -92,7 +93,8 @@ public class FletcherTrestle {
         event.enqueueWork(() -> {
             var washes = net.minecraft.core.cauldron.CauldronInteraction.WATER.map();
             for (var item : java.util.List.of(ModItems.LEATHER_QUIVER, ModItems.IRON_QUIVER,
-                    ModItems.DIAMOND_QUIVER, ModItems.NETHERITE_QUIVER, ModItems.MODULAR_BOW)) {
+                    ModItems.DIAMOND_QUIVER, ModItems.NETHERITE_QUIVER, ModItems.MODULAR_BOW,
+                    ModItems.HUNTERS_HOOD, ModItems.HUNTERS_CLOAK)) {
                 washes.put(item.get(), net.minecraft.core.cauldron.CauldronInteraction.DYED_ITEM);
             }
         });
@@ -105,6 +107,10 @@ public class FletcherTrestle {
         event.put(ModEntities.HEAVY_DUMMY.get(), HeavyDummyEntity.createAttributes().build());
         event.put(ModEntities.GARRISON_GOLEM.get(),
                 net.frostytrix.fletcherstrestle.entity.custom.GarrisonGolemEntity.createAttributes().build());
+        event.put(ModEntities.DEER.get(),
+                net.frostytrix.fletcherstrestle.entity.custom.DeerEntity.createAttributes().build());
+        event.put(ModEntities.PHEASANT.get(),
+                net.frostytrix.fletcherstrestle.entity.custom.PheasantEntity.createAttributes().build());
     }
 
     // Restrict where wild eagles spawn. The biome modifier narrows them to
@@ -124,6 +130,18 @@ public class FletcherTrestle {
                 net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS,
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 EagleEntity::checkEagleSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(
+                ModEntities.DEER.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.frostytrix.fletcherstrestle.entity.custom.DeerEntity::checkDeerSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(
+                ModEntities.PHEASANT.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.frostytrix.fletcherstrestle.entity.custom.PheasantEntity::checkPheasantSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 

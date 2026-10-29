@@ -120,6 +120,9 @@ Most sounds are cut from free recordings:
 - Clockwork ticks and steam: **bart** on OpenGameArt (CC0).
 - Wood cracking and hammering: **rubberduck** on OpenGameArt (CC0).
 - Wingbeats: **Kenney** (CC0).
+- Deer bleats: **National Park Service**, Yellowstone sound library, *Elk Calf* by Shan Burson (public domain).
+- Pheasant calls: **National Park Service** bird recording, via Wikimedia Commons (public domain).
+- A deer's alarm snort is made from shaped noise by the same script, with no recording behind it.
 
 ---
 
