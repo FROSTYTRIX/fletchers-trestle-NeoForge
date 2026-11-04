@@ -53,6 +53,16 @@ public interface Platform {
     /** Light a block gives off where it stands (NeoForge lets blocks vary it by position). */
     int lightEmission(BlockState state, BlockGetter level, BlockPos pos);
 
+    /** How a mob came to be (natural, a spawner, a command); null if it was never finalized, as /summon with NBT. */
+    @Nullable
+    net.minecraft.world.entity.MobSpawnType spawnType(Mob mob);
+
+    /** Finishes spawning a mob (equipment, variants) the way a spawn egg would, letting other mods join in. */
+    @Nullable
+    net.minecraft.world.entity.SpawnGroupData finalizeSpawn(Mob mob, net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType reason,
+            @Nullable net.minecraft.world.entity.SpawnGroupData data);
+
     /** Tells other mods a crop grew. */
     void cropGrown(ServerLevel level, BlockPos pos, BlockState state);
 

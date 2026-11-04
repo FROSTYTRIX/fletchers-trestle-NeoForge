@@ -1,6 +1,8 @@
 package net.frostytrix.fletcherstrestle.enchantment;
 
-import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.Entity;
 import net.frostytrix.fletcherstrestle.component.BowAssembly;
 import net.frostytrix.fletcherstrestle.item.custom.ModularBowItem;
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
@@ -24,29 +26,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-@EventBusSubscriber(modid = FletcherTrestle.MOD_ID)
 public class ModEvents {
 
-    @SubscribeEvent
-    public static void onArrowSpawn(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof AbstractArrow arrow)) return;
+    public static void onArrowSpawn(Entity entity, Level level, boolean loadedFromDisk) {
+        if (level.isClientSide() || !(entity instanceof AbstractArrow arrow)) return;
 
         if (arrow.getOwner() instanceof Player player) {
             // Arrows track the exact weapon ItemStack that fired them.
             ItemStack bow = arrow.getWeaponItem();
 
             if (bow != null && !bow.isEmpty()) {
-                Registry<Enchantment> registry = event.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+                Registry<Enchantment> registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
 
                 registry.getHolder(ModEnchantments.BIOLUMINESCENCE).ifPresent(enchantHolder -> {
                     // Bioluminescence: consume a torch to make the arrow carry one.
-                    if (bow.getEnchantmentLevel(enchantHolder) > 0 && consumeTorch(player)) {
+                    if (EnchantmentHelper.getItemEnchantmentLevel(enchantHolder, bow) > 0 && consumeTorch(player)) {
                         arrow.addTag("fletcherstrestle:carries_torch");
                     }
                 });
@@ -83,22 +78,21 @@ public class ModEvents {
      * anything other than a target resets the run. The streak lives on the
      * shooter rather than the victim, so it rewards a clean sequence of shots.
      */
-    @SubscribeEvent
-    public static void onFollowThrough(ProjectileImpactEvent event) {
-        if (event.getProjectile().level().isClientSide()) return;
-        if (!(event.getProjectile() instanceof AbstractArrow arrow)) return;
+    public static void onFollowThrough(Projectile projectile, HitResult hit) {
+        if (projectile.level().isClientSide()) return;
+        if (!(projectile instanceof AbstractArrow arrow)) return;
         if (!(arrow.getOwner() instanceof Player shooter)) return;
 
         ItemStack bow = arrow.getWeaponItem();
         if (bow == null || bow.isEmpty()) return;
         Registry<Enchantment> registry = arrow.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         int rank = registry.getHolder(ModEnchantments.FOLLOW_THROUGH)
-                .map(bow::getEnchantmentLevel).orElse(0);
+                .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, bow)).orElse(0);
         if (rank <= 0) return;
 
         var attachment = net.frostytrix.fletcherstrestle.progression.ModAttachments.FOLLOW_THROUGH_STREAK;
 
-        if (event.getRayTraceResult().getType() != HitResult.Type.ENTITY) {
+        if (hit.getType() != HitResult.Type.ENTITY) {
             // Missed: the run is over.
             attachment.set(shooter, 0);
             return;
@@ -111,10 +105,9 @@ public class ModEvents {
         attachment.set(shooter, Math.min(FOLLOW_THROUGH_CAP, streak + 1));
     }
 
-    @SubscribeEvent
-    public static void onArrowImpact(ProjectileImpactEvent event) {
-        if (event.getProjectile().level().isClientSide()) return;
-        if (!(event.getProjectile() instanceof AbstractArrow arrow)) return;
+    public static void onArrowImpact(Projectile projectile, HitResult hit) {
+        if (projectile.level().isClientSide()) return;
+        if (!(projectile instanceof AbstractArrow arrow)) return;
         Level level = arrow.level();
 
         ItemStack weapon = arrow.getWeaponItem();
@@ -122,22 +115,22 @@ public class ModEvents {
             Registry<Enchantment> registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
 
             registry.getHolder(ModEnchantments.GALE_FORCE).ifPresent(enchantHolder -> {
-                int galeLevel = weapon.getEnchantmentLevel(enchantHolder);
+                int galeLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantHolder, weapon);
                 if (galeLevel > 0) {
 
                     double hitX, hitY, hitZ;
 
                     // Burst at the exact ray-trace hit location, not the arrow's body.
-                    if (event.getRayTraceResult().getType() == HitResult.Type.BLOCK) {
-                        BlockHitResult blockHit = (BlockHitResult) event.getRayTraceResult();
+                    if (hit.getType() == HitResult.Type.BLOCK) {
+                        BlockHitResult blockHit = (BlockHitResult) hit;
                         Direction face = blockHit.getDirection();
                         // Nudge out along the hit face to the surface.
                         hitX = blockHit.getLocation().x() + (face.getStepX() * 0.1);
                         hitY = blockHit.getLocation().y() + (face.getStepY() * 0.1);
                         hitZ = blockHit.getLocation().z() + (face.getStepZ() * 0.1);
 
-                    } else if (event.getRayTraceResult().getType() == HitResult.Type.ENTITY) {
-                        EntityHitResult entityHit = (EntityHitResult) event.getRayTraceResult();
+                    } else if (hit.getType() == HitResult.Type.ENTITY) {
+                        EntityHitResult entityHit = (EntityHitResult) hit;
                         hitX = entityHit.getLocation().x();
                         hitY = entityHit.getLocation().y();
                         hitZ = entityHit.getLocation().z();
@@ -173,8 +166,8 @@ public class ModEvents {
         if (arrow.getTags().contains("fletcherstrestle:carries_torch")) {
 
             // Did it hit a block? (Not an entity or the sky)
-            if (event.getRayTraceResult().getType() == HitResult.Type.BLOCK) {
-                BlockHitResult blockHit = (BlockHitResult) event.getRayTraceResult();
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                BlockHitResult blockHit = (BlockHitResult) hit;
 
                 BlockPos hitPos = blockHit.getBlockPos();
                 Direction hitFace = blockHit.getDirection();
@@ -220,9 +213,7 @@ public class ModEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+    public static void onPlayerTick(Player player) {
         Level level = player.level();
 
         if (level.isClientSide()) return;
@@ -243,7 +234,7 @@ public class ModEvents {
                     level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
 
             registry.getHolder(ModEnchantments.PHOTOSYNTHESIS).ifPresent(enchantmentHolder -> {
-                int enchLevel = stack.getEnchantmentLevel(enchantmentHolder);
+                int enchLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantmentHolder, stack);
 
                 if (enchLevel > 0) {
                     // A modular bow only photosynthesises with a wooden riser and non-Nether limbs.

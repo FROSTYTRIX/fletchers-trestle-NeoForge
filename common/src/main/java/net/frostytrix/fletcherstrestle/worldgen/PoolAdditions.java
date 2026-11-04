@@ -1,5 +1,6 @@
 package net.frostytrix.fletcherstrestle.worldgen;
 
+import net.minecraft.server.MinecraftServer;
 import com.mojang.datafixers.util.Pair;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.minecraft.core.Registry;
@@ -8,9 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,16 +24,14 @@ import java.util.Map;
  * <p>A datapack can override an additions pool to change its weights or empty
  * it, or add new ones to put our buildings in other mods' pools.</p>
  */
-@EventBusSubscriber(modid = FletcherTrestle.MOD_ID)
 public final class PoolAdditions {
     private static final String PREFIX = "additions/";
 
     private PoolAdditions() {
     }
 
-    @SubscribeEvent
-    public static void onServerAboutToStart(ServerAboutToStartEvent event) {
-        Registry<StructureTemplatePool> pools = event.getServer().registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
+    public static void onServerAboutToStart(MinecraftServer server) {
+        Registry<StructureTemplatePool> pools = server.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
         for (Map.Entry<ResourceKey<StructureTemplatePool>, StructureTemplatePool> entry : pools.entrySet()) {
             ResourceLocation id = entry.getKey().location();
             if (!id.getNamespace().equals(FletcherTrestle.MOD_ID) || !id.getPath().startsWith(PREFIX)) continue;

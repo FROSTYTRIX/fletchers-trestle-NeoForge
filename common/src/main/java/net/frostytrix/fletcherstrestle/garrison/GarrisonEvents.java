@@ -1,6 +1,12 @@
 package net.frostytrix.fletcherstrestle.garrison;
 
-import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.frostytrix.fletcherstrestle.platform.Services;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.Entity;
 import net.frostytrix.fletcherstrestle.entity.ModEntities;
 import net.frostytrix.fletcherstrestle.entity.custom.GarrisonGolemEntity;
 import net.frostytrix.fletcherstrestle.progression.GarrisonTrigger;
@@ -24,12 +30,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.List;
 
@@ -43,7 +43,6 @@ import java.util.List;
  * log's wood, and drops two of those logs on top of the {@code
  * entities/garrison_golem} loot table.</p>
  */
-@EventBusSubscriber(modid = FletcherTrestle.MOD_ID)
 public final class GarrisonEvents {
     /** How many posts a garrison needs for Field of Fire. */
     private static final int FIELD_OF_FIRE_POSTS = 3;
@@ -51,29 +50,27 @@ public final class GarrisonEvents {
     private GarrisonEvents() {
     }
 
-    @SubscribeEvent
-    public static void onUseTrigger(PlayerInteractEvent.RightClickBlock event) {
-        ItemStack held = event.getItemStack();
-        if (!held.is(ModTags.Items.MECHANISMS)) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) {
+    /** Returns the result to use instead of the block's own, or null to let the block act. */
+    public static @Nullable InteractionResult onUseTrigger(Player player, Level world, InteractionHand hand, BlockPos clicked, ItemStack held) {
+        InteractionResult result = null;
+        if (!held.is(ModTags.Items.MECHANISMS)) return result;
+        if (!(world instanceof ServerLevel level)) {
             // Let the client swing; the server decides.
-            if (isStrippedLog(event.getLevel().getBlockState(event.getPos()))) {
-                event.setCancellationResult(InteractionResult.SUCCESS);
-                event.setCanceled(true);
+            if (isStrippedLog(world.getBlockState(clicked))) {
+                result = InteractionResult.SUCCESS;
             }
-            return;
+            return result;
         }
 
-        BlockPos top = event.getPos();
+        BlockPos top = clicked;
         List<BlockPos> body = golemBody(level, top);
-        if (body.isEmpty()) return;
+        if (body.isEmpty()) return result;
 
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.CONSUME);
+        result = InteractionResult.CONSUME;
         // The warden is made of the log that becomes its chest: that sets its look and its drops.
         BlockState chest = level.getBlockState(top);
         GarrisonGolemEntity golem = ModEntities.GARRISON_GOLEM.get().create(level);
-        if (golem == null) return;
+        if (golem == null) return result;
         golem.setLogs(chest, level, top);
 
         for (BlockPos pos : body) {
@@ -83,13 +80,12 @@ public final class GarrisonEvents {
         }
 
         BlockPos feet = top.below();
-        Player player = event.getEntity();
         golem.setBuilder(player.getUUID());
         golem.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, player.getYRot() + 180.0f, 0.0f);
         golem.setYHeadRot(golem.getYRot());
         golem.yBodyRot = golem.getYRot();
         golem.setHome(feet);
-        EventHooks.finalizeMobSpawn(golem, level, level.getCurrentDifficultyAt(feet), MobSpawnType.MOB_SUMMONED, null);
+        Services.PLATFORM.finalizeSpawn(golem, level, level.getCurrentDifficultyAt(feet), MobSpawnType.MOB_SUMMONED, null);
         level.addFreshEntity(golem);
         level.playSound(null, feet, ModSounds.GARRISON_WIND_UP.get(), SoundSource.NEUTRAL, 1.0f, 1.0f);
 
@@ -102,6 +98,7 @@ public final class GarrisonEvents {
         for (BlockPos pos : body) {
             level.blockUpdated(pos, Blocks.AIR);
         }
+        return result;
     }
 
     /**
@@ -130,10 +127,9 @@ public final class GarrisonEvents {
      * Field of Fire: a captain shot down by a warden whose garrison has at least
      * {@link #FIELD_OF_FIRE_POSTS} posts. It goes to whoever built the warden.
      */
-    @SubscribeEvent
-    public static void onCaptainDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Raider raider) || !raider.isCaptain()) return;
-        if (!(event.getSource().getEntity() instanceof GarrisonGolemEntity golem)) return;
+    public static void onCaptainDeath(LivingEntity entity, DamageSource source) {
+        if (!(entity instanceof Raider raider) || !raider.isCaptain()) return;
+        if (!(source.getEntity() instanceof GarrisonGolemEntity golem)) return;
         if (!(golem.level() instanceof ServerLevel level) || golem.getBuilder() == null) return;
         if (CrewPostGoal.nearbyPosts(golem, level).size() < FIELD_OF_FIRE_POSTS) return;
         if (level.getPlayerByUUID(golem.getBuilder()) instanceof ServerPlayer builder) {
@@ -150,9 +146,8 @@ public final class GarrisonEvents {
      * leaves the post's block instead; the post's sight checks leave that block
      * out the same way.</p>
      */
-    @SubscribeEvent
-    public static void onBoltJoin(EntityJoinLevelEvent event) {
-        if (event.loadedFromDisk() || !(event.getEntity() instanceof AbstractArrow arrow)) return;
+    public static void onBoltJoin(Entity entity, Level level, boolean loadedFromDisk) {
+        if (loadedFromDisk || !(entity instanceof AbstractArrow arrow)) return;
         if (!(arrow.getOwner() instanceof GarrisonGolemEntity golem)) return;
         Vec3 muzzle = golem.muzzle();
         if (muzzle != null) {

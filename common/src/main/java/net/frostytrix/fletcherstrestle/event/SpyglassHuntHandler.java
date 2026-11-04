@@ -1,6 +1,5 @@
 package net.frostytrix.fletcherstrestle.event;
 
-import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.entity.custom.EagleEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,10 +13,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +24,6 @@ import java.util.UUID;
 // looking at the same living entity through a spyglass. Once the threshold
 // is reached, a nearby tamed eagle owned by that player is sent into hunt
 // mode targeting that entity.
-@EventBusSubscriber(modid = FletcherTrestle.MOD_ID)
 public final class SpyglassHuntHandler {
 
     private SpyglassHuntHandler() {
@@ -53,9 +47,7 @@ public final class SpyglassHuntHandler {
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+    public static void onPlayerTick(Player player) {
         // Server side only: we never trust client input for entity targeting.
         if (player.level().isClientSide) return;
         if (!(player instanceof ServerPlayer)) return;
@@ -183,8 +175,7 @@ public final class SpyglassHuntHandler {
     }
 
     // Clear lock-on state when the player leaves so the map doesn't grow forever.
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        LOCK_DATA.remove(event.getEntity().getUUID());
+    public static void onPlayerLogout(Player player) {
+        LOCK_DATA.remove(player.getUUID());
     }
 }

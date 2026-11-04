@@ -1,21 +1,17 @@
 package net.frostytrix.fletcherstrestle.event;
 
+import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
-@EventBusSubscriber(modid = "fletcherstrestle") // Defaults to the GAME bus
 public class ArrowPhysicsEvents {
 
-    @SubscribeEvent
-    public static void onArrowSpawn(EntityJoinLevelEvent event) {
+    public static void onArrowSpawn(Entity entity, Level level, boolean loadedFromDisk) {
 
         // Check if the entity joining the world is an arrow
-        if (event.getEntity() instanceof AbstractArrow arrow) {
+        if (entity instanceof AbstractArrow arrow) {
 
             // Find out who shot it
             Entity shooter = arrow.getOwner();

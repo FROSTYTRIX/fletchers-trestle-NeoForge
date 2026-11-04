@@ -12,6 +12,9 @@
     "client": ["net.frostytrix.fletcherstrestle.fabric.FletcherTrestleFabricClient"]
   },
   "accessWidener": "${mod_id}.accesswidener",
+  "mixins": [
+    "fletcherstrestle.fabric.mixins.json"
+  ],
   "suggests": {
     "patchouli": "*"
   },

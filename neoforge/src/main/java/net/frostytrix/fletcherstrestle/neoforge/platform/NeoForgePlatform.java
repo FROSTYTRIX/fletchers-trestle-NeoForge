@@ -94,6 +94,21 @@ public class NeoForgePlatform implements Platform {
     }
 
     @Override
+    @Nullable
+    public net.minecraft.world.entity.MobSpawnType spawnType(Mob mob) {
+        return mob.getSpawnType();
+    }
+
+    @Override
+    @Nullable
+    @SuppressWarnings("deprecation")
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(Mob mob, net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType reason,
+            @Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        return net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(mob, level, difficulty, reason, data);
+    }
+
+    @Override
     public void cropGrown(ServerLevel level, BlockPos pos, BlockState state) {
         CommonHooks.fireCropGrowPost(level, pos, state);
     }

@@ -1,6 +1,8 @@
 package net.frostytrix.fletcherstrestle.armory;
 
-import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.frostytrix.fletcherstrestle.platform.Services;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.Entity;
 import net.frostytrix.fletcherstrestle.component.BowAssembly;
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
 import net.frostytrix.fletcherstrestle.config.FletcherConfig;
@@ -21,9 +23,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +39,6 @@ import java.util.function.Predicate;
  * cut from its signature wood. Enchantments carry over, so difficulty still scales
  * the way vanilla intends, and the mob's usual hand drop chance applies.</p>
  */
-@EventBusSubscriber(modid = FletcherTrestle.MOD_ID)
 public final class ArmoryEvents {
     private ArmoryEvents() {
     }
@@ -48,16 +46,15 @@ public final class ArmoryEvents {
     /** Marks a mob that already had its roll, so a trip through a portal doesn't reroll it. */
     private static final String ROLLED = "fletcherstrestle:armory_rolled";
 
-    @SubscribeEvent
-    public static void onMobJoin(EntityJoinLevelEvent event) {
-        if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)) return;
-        if (!(event.getEntity() instanceof Mob mob) || !FletcherConfig.ARMED_MOBS.get()) return;
-        if (mob.getPersistentData().getBoolean(ROLLED)) return;
-        mob.getPersistentData().putBoolean(ROLLED, true);
+    public static void onMobJoin(Entity entity, Level world, boolean loadedFromDisk) {
+        if (loadedFromDisk || !(world instanceof ServerLevel level)) return;
+        if (!(entity instanceof Mob mob) || !FletcherConfig.ARMED_MOBS.get()) return;
+        if (Services.PLATFORM.persistentData(mob).getBoolean(ROLLED)) return;
+        Services.PLATFORM.persistentData(mob).putBoolean(ROLLED, true);
         // Only gear the game picked itself. NeoForge records the spawn type in
         // finalizeSpawn, which /summon skips when it's given NBT: whatever that
         // NBT put in the mob's hands is what the player asked for.
-        if (mob.getSpawnType() == null) return;
+        if (Services.PLATFORM.spawnType(mob) == null) return;
 
         var key = BuiltInRegistries.ENTITY_TYPE.getResourceKey(mob.getType());
         if (key.isEmpty()) return;

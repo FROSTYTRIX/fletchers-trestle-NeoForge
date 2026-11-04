@@ -1,5 +1,7 @@
 package net.frostytrix.fletcherstrestle.command;
 
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.world.level.Level;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -32,9 +34,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -58,7 +57,6 @@ import java.util.stream.Collectors;
  *       top-level alias {@code /archery}).</li>
  * </ul>
  */
-@EventBusSubscriber(modid = FletcherTrestle.MOD_ID)
 public final class ModCommands {
     private ModCommands() {
     }
@@ -66,9 +64,8 @@ public final class ModCommands {
     /** Stands in for "no attachment", so the arguments behind it stay reachable. */
     private static final String NO_ATTACHMENT = "none";
 
-    @SubscribeEvent
-    public static void onRegister(RegisterCommandsEvent event) {
-        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+    public static void onRegister(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+        CommandDispatcher<CommandSourceStack> d = dispatcher;
 
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("fletcherstrestle")
                 .requires(s -> s.hasPermission(2))

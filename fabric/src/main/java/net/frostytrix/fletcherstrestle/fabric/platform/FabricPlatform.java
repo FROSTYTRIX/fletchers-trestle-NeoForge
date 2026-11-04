@@ -100,6 +100,21 @@ public class FabricPlatform implements Platform {
     }
 
     @Override
+    @Nullable
+    public net.minecraft.world.entity.MobSpawnType spawnType(Mob mob) {
+        return FabricSpawnTypes.of(mob);
+    }
+
+    @Override
+    @Nullable
+    @SuppressWarnings("deprecation")
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(Mob mob, net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType reason,
+            @Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        return mob.finalizeSpawn(level, difficulty, reason, data);
+    }
+
+    @Override
     public void cropGrown(ServerLevel level, BlockPos pos, BlockState state) {
     }
 
