@@ -9,7 +9,7 @@ or tune everything by writing JSON. No companion mod required.
 This document is the contract: what you can change, where the files go,
 what each field does. The same JSONs the built-in materials ship as are
 your reference — open
-`src/generated/resources/data/fletcherstrestle/fletcherstrestle/` in this
+`common/src/generated/resources/data/fletcherstrestle/fletcherstrestle/` in this
 repo to see real examples.
 
 ---
@@ -805,6 +805,11 @@ item tag (the mod finds a worn quiver in any Curios slot) and give players the
 slot the same way. A worn quiver comes first: bows and crossbows draw from it
 before any in the inventory.
 
+On Fabric the same goes for **Trinkets**: players get Trinkets' own `chest/back`
+slot from `data/trinkets/entities/fletcherstrestle.json`, and
+`#trinkets:chest/back` holds `#fletcherstrestle:quivers` (both in the Fabric
+jar). Any Trinkets slot works the same way.
+
 ### The Hunt's meat
 Venison and pheasant (raw and cooked) are in `minecraft:meat` (wolf food) and
 `c:foods/raw_meat` / `c:foods/cooked_meat`; pheasant is also in
@@ -941,6 +946,31 @@ string, the Bolt Warden's clockwork, the workshop), so a resource pack can
 replace or retune any of them without code. Most play recordings (credits in the
 README); a string's `release_sound` can also name a
 sound of your own.
+
+### Fabric
+The Fabric jar reads the same datapacks: every material and attachment
+registry, the data maps (`mob_armory`, `native_woods`, `garland_feather`), tags,
+recipes, loot tables, structures and pools, and sounds work the same way on
+both loaders. Three things differ:
+
+- **Loot modifiers.** NeoForge applies `data/<ns>/loot_modifiers` (flax and
+  seeds in chests and grass, coloured parrot feathers, Trial Chamber loot) as
+  global loot modifiers. Fabric has none, so the Fabric jar reads the mod's own
+  modifier files and adds each as an extra pool on its loot table. A datapack
+  that overrides those files changes nothing on Fabric; edit the loot tables
+  themselves instead.
+- **Biome modifiers.** On Fabric, deer and pheasant spawns and eagle nests are
+  added in code rather than from `data/fletcherstrestle/neoforge/biome_modifier`.
+  The biome tags `#fletcherstrestle:has_spawn/deer`, `has_spawn/pheasant` and
+  `has_eagle` still decide where, and the `[hunt]` and eagle config switches
+  still apply.
+- **Resource conditions.** Files gated with `neoforge:conditions`
+  (`neoforge:mod_loaded`, like the Farmer's Delight recipes) get a matching
+  `fabric:load_conditions` in the Fabric jar. In your own files, write both if
+  the pack runs on both loaders.
+
+Worn quivers use Trinkets on Fabric (see Quivers above). The One Probe has no
+Fabric version, so its Steam Box tooltip is NeoForge only.
 
 ---
 

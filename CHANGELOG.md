@@ -18,6 +18,9 @@ It also plays well with others: wear your quiver in a **Curios** back slot,
 carve your game on **Farmer's Delight**'s cutting board, and sow flax by the
 **Serene Seasons** calendar.
 
+And for the first time, Fletcher's Trestle runs on **Fabric** too: the same mod,
+the same version, everything above included.
+
 ---
 
 ## 🦌 The Hunt
@@ -136,6 +139,8 @@ carve your game on **Farmer's Delight**'s cutting board, and sow flax by the
   into a chestplate, and a quiver you're holding isn't also drawn on your back.
 - The growing flax plant no longer has an item of its own (it had no model, and
   wheat has none either): Flax Seeds plant it, as before.
+- Eagles from a monster spawner follow the eagle's own spawn rules (high, open
+  ground) instead of an ordinary animal's.
 
 ## ⚙️ Configuration
 
@@ -145,6 +150,13 @@ carve your game on **Farmer's Delight**'s cutting board, and sow flax by the
 
 ## 🧩 Compatibility
 
+- **Fabric**: Fletcher's Trestle now comes for Fabric as well as NeoForge, one
+  jar each, with the same content. On Fabric it needs **Fabric API** and
+  **Forge Config API Port** (the mod's config files are the same on both
+  loaders). JEI, Jade, WTHIT and Patchouli
+  work on both; worn quivers use **Trinkets** on Fabric (the back slot), as
+  they use Curios on NeoForge. The One Probe is NeoForge only. There is no
+  in-game config screen on Fabric yet: edit the files in `config/`.
 - **Curios**: wear a quiver in the back slot. Bows and crossbows draw from a
   worn quiver first, the quiver HUD and scroll key follow it, Gathering fills
   it, and it hangs on your back, where other players can see it too (a quiver

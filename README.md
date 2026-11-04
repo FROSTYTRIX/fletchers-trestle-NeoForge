@@ -1,6 +1,6 @@
 # Fletcher's Trestle
 
-> **Minecraft 1.21.1 · NeoForge 21.1.227 · v1.1.0 · MIT License**
+> **Minecraft 1.21.1 · NeoForge 21.1.227 or Fabric · v2.9.0 · MIT License**
 
 [![CurseForge](https://img.shields.io/curseforge/dt/1228552?logo=curseforge&label=CurseForge&color=F16436)](https://www.curseforge.com/minecraft/mc-mods/fletchers-trestle)
 [![GitHub](https://img.shields.io/github/v/release/FROSTYTRIX/fletchers-trestle-NeoForge?logo=github&label=GitHub)](https://github.com/FROSTYTRIX/fletchers-trestle-NeoForge/releases)
@@ -73,8 +73,9 @@ All options are exposed in `fletcherstrestle-common.toml` (located in your `conf
 
 ## 📦 Installation
 
-1. Install **[NeoForge 21.1.227](https://neoforged.net/)** for Minecraft 1.21.1.
-2. Download the latest `.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/fletchers-trestle) or [GitHub Releases](https://github.com/FROSTYTRIX/fletchers-trestle-NeoForge/releases).
+1. Install **[NeoForge 21.1.227](https://neoforged.net/)** or **[Fabric](https://fabricmc.net/)** for Minecraft 1.21.1.
+   On Fabric, also install **[Fabric API](https://modrinth.com/mod/fabric-api)** and **[Forge Config API Port](https://modrinth.com/mod/forge-config-api-port)**.
+2. Download the latest `.jar` for your loader from [Modrinth](https://modrinth.com/mod/fletchers-trestle), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/fletchers-trestle) or [GitHub Releases](https://github.com/FROSTYTRIX/fletchers-trestle-NeoForge/releases).
 3. Drop the `.jar` into your `mods/` folder.
 4. Launch the game. Configuration is auto-generated on first run.
 
@@ -86,10 +87,12 @@ All options are exposed in `fletcherstrestle-common.toml` (located in your `conf
 git clone https://github.com/FROSTYTRIX/fletchers-trestle-NeoForge.git
 cd fletchers-trestle-NeoForge
 ./gradlew build
-# Output: build/libs/fletcherstrestle-<version>.jar
+# Output: neoforge/build/libs/fletchers-trestle-NeoForge-<version>.jar
+#         fabric/build/libs/fletchers-trestle-Fabric-<version>.jar
 ```
 
-Requires **Java 21** and an internet connection for Gradle to download NeoForge MDK dependencies.
+Requires **Java 21** and an internet connection for Gradle to download its dependencies.
+The code shared by both loaders is in `common/`; `neoforge/` and `fabric/` hold each loader's own part.
 
 ---
 
