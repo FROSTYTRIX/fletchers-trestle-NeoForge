@@ -4,6 +4,9 @@
   "package": "net.frostytrix.fletcherstrestle.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ArrowSlitExplosionMixin",
+    "ArrowSlitLightMixin",
+    "ArrowSlitSyncMixin",
     "ArrowTickMixin",
     "EntityJoinMixin",
     "ItemPickupMixin",

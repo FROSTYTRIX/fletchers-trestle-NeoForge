@@ -46,6 +46,15 @@ import dev.emi.trinkets.api.TrinketsApi;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.frostytrix.fletcherstrestle.item.custom.CarriedQuiver;
 
+import net.frostytrix.fletcherstrestle.block.entity.ArrowSlitBlockEntity;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+
+import net.frostytrix.fletcherstrestle.enchantment.ModEnchantments;
+import net.frostytrix.fletcherstrestle.item.custom.ModularQuiverItem;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -171,6 +180,40 @@ public class FabricGameTests implements FabricGameTest {
         slots.get("chest").get("back").setItem(0, new ItemStack(ModItems.LEATHER_QUIVER.get()));
         CarriedQuiver carried = CarriedQuiver.first(player);
         helper.assertTrue(carried != null && carried.worn(), "the worn quiver isn't the one the archer reaches for: " + carried);
+        helper.succeed();
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void disguisedArrowSlitResistsExplosionsLikeItsDisguise(GameTestHelper helper) {
+        BlockPos tough = new BlockPos(5, 2, 3);
+        helper.setBlock(tough, ModBlocks.ARROW_SLIT.get());
+        ((ArrowSlitBlockEntity) helper.getBlockEntity(tough)).setMimic(Blocks.OBSIDIAN.defaultBlockState());
+        BlockPos toughPos = helper.absolutePos(tough);
+        float resistance = new ExplosionDamageCalculator().getBlockExplosionResistance(null, helper.getLevel(), toughPos,
+                helper.getLevel().getBlockState(toughPos), helper.getLevel().getFluidState(toughPos)).orElse(0f);
+        helper.assertTrue(resistance == Blocks.OBSIDIAN.getExplosionResistance(), "an obsidian slit resists explosions like " + resistance);
+        helper.succeed();
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void gatheringQuiverTakesAStuckArrow(GameTestHelper helper) {
+        FakePlayer player = FakePlayer.get(helper.getLevel());
+        player.moveTo(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
+        ItemStack quiver = new ItemStack(ModItems.LEATHER_QUIVER.get());
+        quiver.enchant(helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(ModEnchantments.GATHERING), 1);
+        player.getInventory().setItem(9, quiver);
+
+        Arrow arrow = new Arrow(helper.getLevel(), player.getX(), player.getY(), player.getZ(),
+                new ItemStack(Items.ARROW), null);
+        arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+        arrow.inGround = true;
+        helper.getLevel().addFreshEntity(arrow);
+        arrow.playerTouch(player);
+
+        int held = ModularQuiverItem.getQuiverContents(player.getInventory().getItem(9)).stream().mapToInt(ItemStack::getCount).sum();
+        helper.assertTrue(held == 1, "the Gathering quiver holds " + held + " arrows");
+        helper.assertTrue(player.getInventory().countItem(Items.ARROW) == 0, "the arrow went to the inventory");
         helper.succeed();
     }
 }
