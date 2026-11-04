@@ -42,6 +42,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 
+import dev.emi.trinkets.api.TrinketsApi;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.frostytrix.fletcherstrestle.item.custom.CarriedQuiver;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -156,6 +160,17 @@ public class FabricGameTests implements FabricGameTest {
         ItemStack bow = new ItemStack(ModItems.MODULAR_BOW.get());
         bow.set(ModDataComponents.BOW_ASSEMBLY.get(), new BowAssembly("oak", "iron", "flax", 1.0f));
         helper.assertTrue(bow.getMaxDamage() == 750, "an iron-riser bow has " + bow.getMaxDamage() + " durability");
+        helper.succeed();
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void quiverWornInTrinketsIsCarried(GameTestHelper helper) {
+        FakePlayer player = FakePlayer.get(helper.getLevel());
+        var slots = TrinketsApi.getTrinketComponent(player).orElseThrow().getInventory();
+        helper.assertTrue(slots.containsKey("chest") && slots.get("chest").containsKey("back"), "players have no back slot: " + slots.keySet());
+        slots.get("chest").get("back").setItem(0, new ItemStack(ModItems.LEATHER_QUIVER.get()));
+        CarriedQuiver carried = CarriedQuiver.first(player);
+        helper.assertTrue(carried != null && carried.worn(), "the worn quiver isn't the one the archer reaches for: " + carried);
         helper.succeed();
     }
 }

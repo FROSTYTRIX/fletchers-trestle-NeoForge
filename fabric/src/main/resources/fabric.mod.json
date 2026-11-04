@@ -25,7 +25,8 @@
   ],
   "suggests": {
     "patchouli": "*",
-    "jei": "*"
+    "jei": "*",
+    "trinkets": "*"
   },
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",

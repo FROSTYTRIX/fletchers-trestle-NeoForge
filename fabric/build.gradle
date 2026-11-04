@@ -11,6 +11,14 @@ configurations.configureEach {
     resolutionStrategy.force 'net.fabricmc.fabric-api:fabric-resource-loader-v0:1.3.1+5b5275af19'
 }
 
+repositories {
+    maven {
+        name = 'Ladysnake' // Cardinal Components, for compiling against Trinkets
+        url = 'https://maven.ladysnake.org/releases'
+        content { includeGroupAndSubgroups 'org.ladysnake' }
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
@@ -30,6 +38,15 @@ dependencies {
     // Tooltip mods: the plugins are common's compat/jade and compat/wthit.
     modCompileOnly "maven.modrinth:jade:${jade_fabric_version}"
     modCompileOnly "maven.modrinth:wthit:${wthit_fabric_version}"
+
+    // Trinkets: Fabric's Curios. A quiver can be worn in its back slot; fabric/compat/trinkets is only
+    // touched when it's installed.
+    modCompileOnly "maven.modrinth:trinkets:${trinkets_version}"
+    // Trinkets' component extends Cardinal Components', which Trinkets bundles; dev doesn't unpack it.
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.0"
+    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.0"
+    modLocalRuntime "org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.0"
+    modLocalRuntime "maven.modrinth:trinkets:${trinkets_version}"
 
     // Patchouli: optional guidebook, loaded in dev.
     modCompileOnly "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
