@@ -22,3 +22,4 @@ accessible method net/minecraft/world/entity/SpawnPlacements register (Lnet/mine
 accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
 accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z
 accessible field net/minecraft/client/Minecraft itemColors Lnet/minecraft/client/color/item/ItemColors;
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides <init> ()V

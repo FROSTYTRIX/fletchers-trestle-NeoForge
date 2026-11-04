@@ -20,6 +20,6 @@ public class ModularUnbakedGeometry implements IUnbakedGeometry<ModularUnbakedGe
 
     @Override
     public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
-        return new ModularBakedModel(baker, modelState, spriteGetter, context, this.basePath);
+        return new ModularBakedModel(baker, modelState, spriteGetter, this.basePath);
     }
 }

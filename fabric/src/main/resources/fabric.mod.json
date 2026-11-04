@@ -14,6 +14,11 @@
   },
   "accessWidener": "${mod_id}.accesswidener",
   "mixins": [
+    "mixins.fletcherstrestle.json",
+    {
+      "config": "mixins.fletcherstrestle.client.json",
+      "environment": "client"
+    },
     "fletcherstrestle.fabric.mixins.json"
   ],
   "suggests": {

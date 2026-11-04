@@ -1,9 +1,8 @@
 package net.frostytrix.fletcherstrestle.client.model;
 
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import com.google.common.collect.ImmutableList;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.component.ArrowAssembly;
 import net.frostytrix.fletcherstrestle.component.BowAssembly;
@@ -29,8 +28,6 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.ItemLayerModel;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -42,7 +39,6 @@ import java.util.function.Function;
 
 public class ModularBakedModel implements BakedModel {
     private final Function<Material, TextureAtlasSprite> spriteGetter;
-    private final IGeometryBakingContext context;
     private final ModelBaker baker;
     private final ModelState modelState;
     private final String basePath;
@@ -57,11 +53,10 @@ public class ModularBakedModel implements BakedModel {
     public static final int BOW_GRIP_LAYER = TintIndices.BOW_GRIP_LAYER;
 
     public ModularBakedModel(ModelBaker baker, ModelState modelState, Function<Material, TextureAtlasSprite> spriteGetter,
-                             IGeometryBakingContext context, String basePath) {
+                             String basePath) {
         this.baker = baker;
         this.modelState = modelState;
         this.spriteGetter = spriteGetter;
-        this.context = context;
         this.basePath = basePath;
         this.overrides = new ModularItemOverrides();
 
@@ -388,6 +383,12 @@ public class ModularBakedModel implements BakedModel {
         public ItemOverrides getOverrides() {
             return ItemOverrides.EMPTY;
         }
+
+        @Override
+        public ItemTransforms getTransforms() {
+            // NeoForge's default; vanilla has none.
+            return ItemTransforms.NO_TRANSFORMS;
+        }
     }
 
 
@@ -419,7 +420,7 @@ public class ModularBakedModel implements BakedModel {
             flipped[out + stride - 1] = reflectPackedNormal(flipped[out + stride - 1]);
         }
         return new BakedQuad(flipped, quad.getTintIndex(), reflect(quad.getDirection()),
-                quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion());
+                quad.getSprite(), quad.isShade());
     }
 
     /**
@@ -437,7 +438,7 @@ public class ModularBakedModel implements BakedModel {
                 moved[out + 2] = Float.floatToRawIntBits(Float.intBitsToFloat(moved[out + 2]) + dz);
             }
             return new BakedQuad(moved, quad.getTintIndex(), quad.getDirection(),
-                    quad.getSprite(), quad.isShade(), quad.hasAmbientOcclusion());
+                    quad.getSprite(), quad.isShade());
         };
     }
 
@@ -468,15 +469,7 @@ public class ModularBakedModel implements BakedModel {
         List<Material> materials = texturePaths.stream()
                 .map(loc -> new Material(InventoryMenu.BLOCK_ATLAS, loc))
                 .toList();
-        try {
-            java.lang.reflect.Constructor<ItemLayerModel> ctor = ItemLayerModel.class.getDeclaredConstructor(
-                    ImmutableList.class, it.unimi.dsi.fastutil.ints.Int2ObjectMap.class, it.unimi.dsi.fastutil.ints.Int2ObjectMap.class);
-            ctor.setAccessible(true);
-            return ctor.newInstance(ImmutableList.copyOf(materials), Int2ObjectMaps.emptyMap(), Int2ObjectMaps.emptyMap())
-                    .bake(context, baker, spriteGetter, state, ItemOverrides.EMPTY);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to bake dynamic modular model", e);
-        }
+        return LayeredItemModels.bake(baker, spriteGetter, state, materials);
     }
 
     private record WrappedBakedModel(BakedModel original, ItemTransforms transforms) implements BakedModel {
@@ -549,7 +542,7 @@ public class ModularBakedModel implements BakedModel {
 
     @Override
     public TextureAtlasSprite getParticleIcon() {
-        return spriteGetter.apply(new Material(InventoryMenu.BLOCK_ATLAS, context.getRenderTypeHint()));
+        return spriteGetter.apply(new Material(InventoryMenu.BLOCK_ATLAS, MissingTextureAtlasSprite.getLocation()));
     }
 
     @Override

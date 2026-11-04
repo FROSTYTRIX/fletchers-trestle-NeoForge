@@ -5,7 +5,6 @@ import com.google.common.cache.CacheBuilder;
 import net.frostytrix.fletcherstrestle.item.custom.ModularQuiverItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -179,10 +178,6 @@ public class QuiverBakedModel implements BakedModel {
             return quads.get(side == null ? Direction.values().length : side.ordinal());
         }
 
-        @Override
-        public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
-            return quiver.getRenderTypes(stack, fabulous);
-        }
 
         @Override
         public boolean useAmbientOcclusion() {
@@ -228,8 +223,7 @@ public class QuiverBakedModel implements BakedModel {
             int at = i * stride + 2;
             vertices[at] = Float.floatToRawIntBits(Float.intBitsToFloat(vertices[at]) + dz);
         }
-        return new BakedQuad(vertices, tint, quad.getDirection(), quad.getSprite(), quad.isShade(),
-                quad.hasAmbientOcclusion());
+        return new BakedQuad(vertices, tint, quad.getDirection(), quad.getSprite(), quad.isShade());
     }
 
     /**
@@ -249,8 +243,7 @@ public class QuiverBakedModel implements BakedModel {
             // The packed normal is the last int of a vertex in the block format.
             vertices[at + stride - 1] = turnPackedNormal(vertices[at + stride - 1]);
         }
-        return new BakedQuad(vertices, quad.getTintIndex(), turn(quad.getDirection()), quad.getSprite(),
-                quad.isShade(), quad.hasAmbientOcclusion());
+        return new BakedQuad(vertices, quad.getTintIndex(), turn(quad.getDirection()), quad.getSprite(), quad.isShade());
     }
 
     /**
@@ -330,8 +323,7 @@ public class QuiverBakedModel implements BakedModel {
             vertices[i * stride + 4] = Float.floatToRawIntBits(u[i] + au * dp + bu * dq);
             vertices[i * stride + 5] = Float.floatToRawIntBits(v[i] + av * dp + bv * dq);
         }
-        return new BakedQuad(vertices, quad.getTintIndex(), direction, quad.getSprite(),
-                quad.isShade(), quad.hasAmbientOcclusion());
+        return new BakedQuad(vertices, quad.getTintIndex(), direction, quad.getSprite(), quad.isShade());
     }
 
     /** Negates x and y of a normal packed as three signed bytes. */
@@ -358,10 +350,6 @@ public class QuiverBakedModel implements BakedModel {
         return empty.getQuads(state, side, random);
     }
 
-    @Override
-    public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
-        return quiver.getRenderTypes(stack, fabulous);
-    }
 
     @Override
     public boolean useAmbientOcclusion() {

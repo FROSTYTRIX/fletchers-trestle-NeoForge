@@ -4,7 +4,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
@@ -21,6 +20,7 @@ import net.frostytrix.fletcherstrestle.client.ClientKeybinds;
 import net.frostytrix.fletcherstrestle.client.ModClient;
 import net.frostytrix.fletcherstrestle.client.QuiverHudOverlay;
 import net.frostytrix.fletcherstrestle.entity.client.AntlerItemRenderer;
+import net.frostytrix.fletcherstrestle.fabric.client.FabricModels;
 import net.frostytrix.fletcherstrestle.fabric.platform.FabricClientNetwork;
 import net.frostytrix.fletcherstrestle.fluid.LiquidStack;
 import net.frostytrix.fletcherstrestle.fluid.ModFluids;
@@ -91,7 +91,7 @@ public class FletcherTrestleFabricClient implements ClientModInitializer {
         AntlerItemRenderer antler = new AntlerItemRenderer();
         BuiltinItemRendererRegistry.INSTANCE.register(ModItems.ANTLER.get(), antler::renderByItem);
 
-        ModelLoadingPlugin.register(context -> ModClient.standaloneModels(context::addModels));
+        FabricModels.register();
 
         // The liquid potion looks like water, tinted the stored potion's colour.
         FluidRenderHandlerRegistry.INSTANCE.register(ModFluids.LIQUID_POTION_SOURCE.get(), ModFluids.LIQUID_POTION_FLOWING.get(),
