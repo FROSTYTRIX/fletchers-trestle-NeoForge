@@ -3,6 +3,9 @@ package net.frostytrix.fletcherstrestle.fabric;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
+import net.fabricmc.fabric.api.util.TriState;
+import net.frostytrix.fletcherstrestle.item.custom.ModularBowItem;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.frostytrix.fletcherstrestle.block.entity.RangePostBlockEntity;
 import net.frostytrix.fletcherstrestle.event.GameEvents;
@@ -30,6 +33,10 @@ public final class FabricGameEvents {
             InteractionResult result = GameEvents.useBlock(player, level, hand, hit.getBlockPos(), player.getItemInHand(hand));
             return result != null ? result : InteractionResult.PASS;
         });
+        // Photosynthesis needs a wooden riser and Overworld limbs: NeoForge asks the bow (supportsEnchantment).
+        EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) ->
+                stack.getItem() instanceof ModularBowItem bow && !bow.supportsEnchantment(stack, enchantment)
+                        ? TriState.FALSE : TriState.DEFAULT);
         // NeoForge calls this as the chunk unloads; a Range Post resets its round then.
         ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, level) -> {
             if (blockEntity instanceof RangePostBlockEntity post) {

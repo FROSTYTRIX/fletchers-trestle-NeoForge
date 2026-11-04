@@ -11,6 +11,11 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.ModSetup;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.frostytrix.fletcherstrestle.block.entity.ModBlockEntities;
+import net.frostytrix.fletcherstrestle.fabric.storage.SlotsStorage;
+import net.frostytrix.fletcherstrestle.fabric.storage.TankStorage;
 import net.frostytrix.fletcherstrestle.command.ModCommands;
 import net.frostytrix.fletcherstrestle.config.FletcherConfig;
 import net.frostytrix.fletcherstrestle.entity.ModEntities;
@@ -68,6 +73,11 @@ public class FletcherTrestleFabric implements ModInitializer {
         }
 
         FabricGameEvents.register();
+        FabricLootModifiers.register();
+        // Pipes, pumps and hoppers: the same access NeoForge gives through capabilities.
+        FluidStorage.SIDED.registerForBlockEntity((vat, side) -> new TankStorage(vat.getFluidTank()), ModBlockEntities.DIPPING_VAT_BE.get());
+        FluidStorage.SIDED.registerForBlockEntity((box, side) -> new TankStorage(box.getFluidTank()), ModBlockEntities.STEAM_BOX_BE.get());
+        ItemStorage.SIDED.registerForBlockEntity((box, side) -> new SlotsStorage(box.getAutomationHandler()), ModBlockEntities.STEAM_BOX_BE.get());
         addBiomeSpawns();
         addTrades();
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) ->

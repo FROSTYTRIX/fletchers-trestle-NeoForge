@@ -18,6 +18,10 @@ public final class ModLootFunctions {
     public static final Supplier<LootItemFunctionType<RandomAssemblyFunction>> RANDOM_ASSEMBLY =
             FUNCTIONS.register("random_assembly", () -> new LootItemFunctionType<>(RandomAssemblyFunction.CODEC));
 
+    /** A parrot's feathers in its own colour: Fabric adds it to the parrot's loot table, NeoForge uses a loot modifier. */
+    public static final Supplier<LootItemFunctionType<ParrotFeatherFunction>> PARROT_FEATHER =
+            FUNCTIONS.register("parrot_feather", () -> new LootItemFunctionType<>(ParrotFeatherFunction.CODEC));
+
     public static void register() {
     }
 }

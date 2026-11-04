@@ -85,6 +85,11 @@ public class SteamBoxBlockEntity extends BlockEntity {
         }
 
         @Override
+        public void setStackInSlot(int slot, ItemStack stack) {
+            itemHandler.setStackInSlot(slot, stack);
+        }
+
+        @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             // Only raw, steamable inputs may be inserted by automation.
             if (stack.isEmpty() || !hasSteamingRecipe(stack)) return stack;

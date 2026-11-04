@@ -35,6 +35,7 @@ public class ItemSlots implements SlottedItems {
         return stacks.get(slot);
     }
 
+    @Override
     public void setStackInSlot(int slot, ItemStack stack) {
         stacks.set(slot, stack);
         onContentsChanged(slot);

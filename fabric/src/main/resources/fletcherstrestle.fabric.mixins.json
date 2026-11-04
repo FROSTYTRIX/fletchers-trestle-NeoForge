@@ -10,12 +10,20 @@
     "LivingEntityMixin",
     "MobSpawnTypeMixin",
     "PlayerTickMixin",
-    "ProjectileImpactMixin"
+    "ProjectileImpactMixin",
+    "weapon.HoldingWeaponMixin",
+    "weapon.IllusionerWeaponMixin",
+    "weapon.ModularDurabilityMixin",
+    "weapon.ProjectileWeaponMixin",
+    "weapon.SkeletonWeaponMixin",
+    "weapon.WeaponHandMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
-    "client.ClientEntityJoinMixin"
+    "client.ClientEntityJoinMixin",
+    "client.CrossbowArmPoseMixin",
+    "client.HeldCrossbowMixin"
   ]
 }

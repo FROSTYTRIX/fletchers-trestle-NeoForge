@@ -12,6 +12,38 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.frostytrix.fletcherstrestle.item.ModItems;
+import net.minecraft.world.entity.animal.Parrot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.phys.Vec3;
+
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.frostytrix.fletcherstrestle.block.ModBlocks;
+import net.frostytrix.fletcherstrestle.block.entity.SteamBoxBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.material.Fluids;
+
+import net.frostytrix.fletcherstrestle.component.BowAssembly;
+import net.frostytrix.fletcherstrestle.component.ModDataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** The same checks as NeoForge's game tests, run on Fabric with ./gradlew :fabric:runGametest. */
 public class FabricGameTests implements FabricGameTest {
@@ -31,5 +63,99 @@ public class FabricGameTests implements FabricGameTest {
         helper.assertTrue(skeleton != null, "the skeleton didn't spawn");
         helper.succeedWhen(() -> helper.assertTrue(skeleton.getMainHandItem().getItem() instanceof ModularBowItem,
                 "the skeleton holds " + skeleton.getMainHandItem()));
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void fletcherChestsHoldFlax(GameTestHelper helper) {
+        LootParams params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                .create(LootContextParamSets.CHEST);
+        List<ItemStack> loot = roll(helper, BuiltInLootTables.VILLAGE_FLETCHER, params, 40);
+        helper.assertTrue(loot.stream().anyMatch(stack -> stack.is(ModItems.FLAX.get())), "40 fletcher chests held no flax");
+        helper.succeed();
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void grassDropsFlaxSeeds(GameTestHelper helper) {
+        LootParams params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                .withParameter(LootContextParams.BLOCK_STATE, Blocks.SHORT_GRASS.defaultBlockState())
+                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                .create(LootContextParamSets.BLOCK);
+        List<ItemStack> loot = roll(helper, Blocks.SHORT_GRASS.getLootTable(), params, 200);
+        helper.assertTrue(loot.stream().anyMatch(stack -> stack.is(ModItems.FLAX_SEEDS.get())), "200 grass tufts dropped no flax seeds");
+        helper.succeed();
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void parrotsDropTheirOwnFeathers(GameTestHelper helper) {
+        Parrot parrot = helper.spawn(EntityType.PARROT, new BlockPos(3, 2, 3));
+        parrot.setVariant(Parrot.Variant.BLUE);
+        LootParams params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.THIS_ENTITY, parrot)
+                .withParameter(LootContextParams.ORIGIN, parrot.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, helper.getLevel().damageSources().generic())
+                .create(LootContextParamSets.ENTITY);
+        List<ItemStack> loot = roll(helper, parrot.getLootTable(), params, 30);
+        helper.assertTrue(loot.stream().anyMatch(stack -> stack.is(ModItems.BLUE_FEATHER.get())), "a blue parrot dropped no blue feathers");
+        helper.assertTrue(loot.stream().noneMatch(stack -> stack.is(Items.FEATHER)), "a blue parrot dropped plain feathers");
+        helper.succeed();
+    }
+
+    private static List<ItemStack> roll(GameTestHelper helper, ResourceKey<LootTable> key, LootParams params, int times) {
+        LootTable table = helper.getLevel().getServer().reloadableRegistries().getLootTable(key);
+        List<ItemStack> loot = new ArrayList<>();
+        for (int i = 0; i < times; i++) {
+            loot.addAll(table.getRandomItems(params));
+        }
+        return loot;
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void steamBoxTakesWaterAndRawLimbsFromPipes(GameTestHelper helper) {
+        BlockPos at = new BlockPos(3, 2, 3);
+        helper.setBlock(at, ModBlocks.STEAM_BOX.get());
+        BlockPos pos = helper.absolutePos(at);
+        var fluids = FluidStorage.SIDED.find(helper.getLevel(), pos, Direction.UP);
+        var items = ItemStorage.SIDED.find(helper.getLevel(), pos, Direction.UP);
+        helper.assertTrue(fluids != null && items != null, "the steam box offers no storage");
+        try (Transaction transaction = Transaction.openOuter()) {
+            helper.assertTrue(fluids.insert(FluidVariant.of(Fluids.LAVA), FluidConstants.BUCKET, transaction) == 0, "the steam box took lava");
+            helper.assertTrue(fluids.insert(FluidVariant.of(Fluids.WATER), FluidConstants.BUCKET, transaction) == FluidConstants.BUCKET,
+                    "the steam box didn't take a bucket of water");
+            helper.assertTrue(items.insert(ItemVariant.of(Items.STICK), 1, transaction) == 0, "the steam box took a stick");
+            helper.assertTrue(items.insert(ItemVariant.of(ModItems.ROUGH_OAK_LIMB.get()), 1, transaction) == 1,
+                    "the steam box didn't take a raw limb");
+            transaction.commit();
+        }
+        SteamBoxBlockEntity box = (SteamBoxBlockEntity) helper.getBlockEntity(at);
+        helper.assertTrue(box.getFluidTank().getFluidAmount() == 1000, "the tank holds " + box.getFluidTank().getFluidAmount() + " mB");
+        try (Transaction transaction = Transaction.openOuter()) {
+            fluids.insert(FluidVariant.of(Fluids.WATER), FluidConstants.BUCKET, transaction);
+            // Not committed: the tank goes back to one bucket.
+        }
+        helper.assertTrue(box.getFluidTank().getFluidAmount() == 1000, "an aborted fill left " + box.getFluidTank().getFluidAmount() + " mB");
+        helper.succeed();
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void modularWeaponsCountAsBowsAndCrossbows(GameTestHelper helper) {
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
+        zombie.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MODULAR_BOW.get()));
+        helper.assertTrue(zombie.isHolding(Items.BOW), "a modular bow doesn't count as holding a bow");
+        helper.assertTrue(ProjectileUtil.getWeaponHoldingHand(zombie, Items.BOW) == InteractionHand.MAIN_HAND,
+                "the modular bow isn't the hand holding the bow");
+        zombie.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MODULAR_CROSSBOW.get()));
+        helper.assertTrue(zombie.isHolding(Items.CROSSBOW), "a modular crossbow doesn't count as holding a crossbow");
+        helper.assertFalse(zombie.isHolding(Items.BOW), "a modular crossbow counts as a bow");
+        helper.succeed();
+    }
+
+    @GameTest(template = "fletcherstrestle:range_test")
+    public void riserSetsDurability(GameTestHelper helper) {
+        ItemStack bow = new ItemStack(ModItems.MODULAR_BOW.get());
+        bow.set(ModDataComponents.BOW_ASSEMBLY.get(), new BowAssembly("oak", "iron", "flax", 1.0f));
+        helper.assertTrue(bow.getMaxDamage() == 750, "an iron-riser bow has " + bow.getMaxDamage() + " durability");
+        helper.succeed();
     }
 }
