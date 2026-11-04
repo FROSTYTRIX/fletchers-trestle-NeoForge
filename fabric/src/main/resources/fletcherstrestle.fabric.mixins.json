@@ -4,9 +4,18 @@
   "package": "net.frostytrix.fletcherstrestle.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "MobSpawnTypeMixin"
+    "ArrowTickMixin",
+    "EntityJoinMixin",
+    "ItemPickupMixin",
+    "LivingEntityMixin",
+    "MobSpawnTypeMixin",
+    "PlayerTickMixin",
+    "ProjectileImpactMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "client.ClientEntityJoinMixin"
+  ]
 }

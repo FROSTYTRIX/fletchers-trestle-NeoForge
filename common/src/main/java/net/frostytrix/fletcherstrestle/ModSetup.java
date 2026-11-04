@@ -17,6 +17,7 @@ import net.frostytrix.fletcherstrestle.entity.custom.PheasantEntity;
 import net.frostytrix.fletcherstrestle.fluid.ModFluids;
 import net.frostytrix.fletcherstrestle.garrison.ModPoiTypes;
 import net.frostytrix.fletcherstrestle.item.ModArmorMaterials;
+import net.frostytrix.fletcherstrestle.item.ModCreativeModeTabs;
 import net.frostytrix.fletcherstrestle.item.ModItems;
 import net.frostytrix.fletcherstrestle.loot.ModLootFunctions;
 import net.frostytrix.fletcherstrestle.material.ModMaterialEffectTypes;
@@ -32,6 +33,11 @@ import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.level.block.DispenserBlock;
 
@@ -74,6 +80,7 @@ public final class ModSetup {
         // Custom advancement triggers.
         ModCriteria.register();
         ModRecipes.register();
+        ModCreativeModeTabs.register();
     }
 
     /** The attributes each of the mod's living entities is made with. */
@@ -83,6 +90,26 @@ public final class ModSetup {
         sink.accept(ModEntities.GARRISON_GOLEM.get(), GarrisonGolemEntity.createAttributes().build());
         sink.accept(ModEntities.DEER.get(), DeerEntity.createAttributes().build());
         sink.accept(ModEntities.PHEASANT.get(), PheasantEntity.createAttributes().build());
+    }
+
+    /**
+     * Where each of the mod's mobs may spawn. Wild eagles keep to high, open ground in daylight; the
+     * {@code eagles.natural_spawning} gate is read inside the predicate, at spawn time, because the
+     * server config isn't loaded yet when placements are registered.
+     */
+    public static void spawnPlacements(SpawnPlacementSink sink) {
+        sink.accept(ModEntities.EAGLE.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EagleEntity::checkEagleSpawnRules);
+        sink.accept(ModEntities.DEER.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DeerEntity::checkDeerSpawnRules);
+        sink.accept(ModEntities.PHEASANT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PheasantEntity::checkPheasantSpawnRules);
+    }
+
+    @FunctionalInterface
+    public interface SpawnPlacementSink {
+        <T extends Mob> void accept(EntityType<T> type, SpawnPlacementType placement, Heightmap.Types heightmap,
+                                    SpawnPlacements.SpawnPredicate<T> predicate);
     }
 
     /** Once everything is registered, on the main thread. */

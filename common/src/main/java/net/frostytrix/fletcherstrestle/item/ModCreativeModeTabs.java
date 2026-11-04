@@ -10,18 +10,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.frostytrix.fletcherstrestle.platform.Services;
+import net.frostytrix.fletcherstrestle.registry.Registrar;
 
 import java.util.function.Supplier;
 
 public class ModCreativeModeTabs {
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FletcherTrestle.MOD_ID);
+    public static final Registrar<CreativeModeTab> CREATIVE_MODE_TAB = Registrar.create(Registries.CREATIVE_MODE_TAB);
 
     public static final Supplier<CreativeModeTab> FLETCHERS_TRESTLE_TAB = CREATIVE_MODE_TAB.register("fletchers_trestle_tab",
-            () -> CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.MODULAR_BOW.get()))
-                    .withTabsBefore(ResourceLocation.fromNamespaceAndPath("minecraft", "spawn_eggs"))
+            () -> Services.PLATFORM.creativeTab(ResourceLocation.fromNamespaceAndPath("minecraft", "spawn_eggs"))
+                    .icon(() -> new ItemStack(ModItems.MODULAR_BOW.get()))
                     .title(Component.translatable("creative_tab.fletcherstrestle.fletchers_trestle_tab"))
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(ModBlocks.STEAM_BOX);
@@ -150,8 +149,8 @@ public class ModCreativeModeTabs {
      * Kept separate so 68 linen blocks don't bury the archery gear.
      */
     public static final Supplier<CreativeModeTab> DECORATIONS_TAB = CREATIVE_MODE_TAB.register("decorations_tab",
-            () -> CreativeModeTab.builder().icon(() -> new ItemStack(ModBlocks.LINEN.block().get()))
-                    .withTabsBefore(ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "fletchers_trestle_tab"))
+            () -> Services.PLATFORM.creativeTab(ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "fletchers_trestle_tab"))
+                    .icon(() -> new ItemStack(ModBlocks.LINEN.block().get()))
                     .title(Component.translatable("creative_tab.fletcherstrestle.decorations_tab"))
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(ModBlocks.WEAPON_RACK);
@@ -169,7 +168,6 @@ public class ModCreativeModeTabs {
                     .build());
 
 
-    public static void register(IEventBus bus) {
-        CREATIVE_MODE_TAB.register(bus);
+    public static void register() {
     }
 }

@@ -18,3 +18,4 @@ accessible class net/minecraft/world/entity/npc/VillagerTrades$EmeraldForItems
 accessible class net/minecraft/world/entity/npc/VillagerTrades$ItemsForEmeralds
 accessible class net/minecraft/world/entity/npc/VillagerTrades$EnchantedItemForEmeralds
 accessible field net/minecraft/world/entity/item/ItemEntity target Ljava/util/UUID;
+accessible method net/minecraft/world/entity/SpawnPlacements register (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V

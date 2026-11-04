@@ -115,6 +115,11 @@ public class FabricPlatform implements Platform {
     }
 
     @Override
+    public net.minecraft.world.item.CreativeModeTab.Builder creativeTab(net.minecraft.resources.ResourceLocation after) {
+        return net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder();
+    }
+
+    @Override
     public void cropGrown(ServerLevel level, BlockPos pos, BlockState state) {
     }
 

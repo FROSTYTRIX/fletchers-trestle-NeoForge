@@ -63,6 +63,9 @@ public interface Platform {
             net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType reason,
             @Nullable net.minecraft.world.entity.SpawnGroupData data);
 
+    /** A creative tab builder; NeoForge places the tab after {@code after}. */
+    net.minecraft.world.item.CreativeModeTab.Builder creativeTab(net.minecraft.resources.ResourceLocation after);
+
     /** Tells other mods a crop grew. */
     void cropGrown(ServerLevel level, BlockPos pos, BlockState state);
 

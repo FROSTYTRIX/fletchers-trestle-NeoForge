@@ -109,6 +109,11 @@ public class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public net.minecraft.world.item.CreativeModeTab.Builder creativeTab(net.minecraft.resources.ResourceLocation after) {
+        return net.minecraft.world.item.CreativeModeTab.builder().withTabsBefore(after);
+    }
+
+    @Override
     public void cropGrown(ServerLevel level, BlockPos pos, BlockState state) {
         CommonHooks.fireCropGrowPost(level, pos, state);
     }

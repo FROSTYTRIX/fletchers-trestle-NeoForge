@@ -36,6 +36,7 @@ bin/
 run/
 run-fabric/
 run-fabric-server/
+run-fabric-gametest/
 !**/src/**/run/
 **/src/generated/**/.cache/
 repo/

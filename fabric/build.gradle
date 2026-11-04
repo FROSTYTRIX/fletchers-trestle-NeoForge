@@ -5,6 +5,12 @@ plugins {
 
 base.archivesName = 'fletchers-trestle-Fabric'
 
+// Fabric API 0.116.17's deprecated loot-api-v2 module asks Gradle for resource-loader-v0 2.0.0, a build for
+// newer Minecraft that crashes 1.21.1 (its Language mixin). The Fabric API jar players install bundles 1.3.1.
+configurations.configureEach {
+    resolutionStrategy.force 'net.fabricmc.fabric-api:fabric-resource-loader-v0:1.3.1+5b5275af19'
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
@@ -40,10 +46,51 @@ loom {
             ideConfigGenerated true
             runDir 'run-fabric-server'
         }
+        // Starts a server, runs the game tests (fabric/.../gametest) and quits: ./gradlew :fabric:runGametest
+        gametest {
+            server()
+            configName = 'Fabric Game Tests'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/gametest/report.xml"
+            runDir 'run-fabric-gametest'
+        }
+    }
+}
+
+// NeoForge's resource conditions mean nothing to Fabric, so a recipe made for another mod (Farmer's
+// Delight, Patchouli) would load without it and fail. This writes Fabric's own condition into a copy
+// of every such file in common's resources; processResources packs the copies over the originals.
+def fabricConditions = tasks.register('fabricLoadConditions') {
+    def sources = [rootProject.file('common/src/main/resources'), rootProject.file('common/src/generated/resources')]
+    def out = layout.buildDirectory.dir('generated/fabricLoadConditions').get().asFile
+    inputs.files(sources.collect { fileTree(it) { include 'data/**/*.json' } })
+    outputs.dir(out)
+    doLast {
+        out.deleteDir()
+        sources.each { root ->
+            def data = new File(root, 'data')
+            if (!data.exists()) return
+            data.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                if (!file.name.endsWith('.json') || !file.text.contains('"neoforge:conditions"')) return
+                def path = root.toPath().relativize(file.toPath()).toString()
+                def json = new groovy.json.JsonSlurper().parse(file)
+                def mods = json['neoforge:conditions'].findAll { it.type == 'neoforge:mod_loaded' }.collect { it.modid }
+                if (mods.size() != json['neoforge:conditions'].size()) {
+                    throw new GradleException("${path}: only neoforge:mod_loaded conditions can be carried over to Fabric")
+                }
+                json['fabric:load_conditions'] = [[condition: 'fabric:all_mods_loaded', values: mods]]
+                def target = new File(out, path)
+                target.parentFile.mkdirs()
+                target.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+            }
+        }
     }
 }
 
 tasks.named('processResources', ProcessResources) {
+    from(fabricConditions)
+    // The copies above replace the originals they were made from.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     var replaceProperties = [
             mod_id                 : mod_id,
             mod_name               : mod_name.trim(),

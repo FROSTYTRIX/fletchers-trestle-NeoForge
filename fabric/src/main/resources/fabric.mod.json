@@ -9,7 +9,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["net.frostytrix.fletcherstrestle.fabric.FletcherTrestleFabric"],
-    "client": ["net.frostytrix.fletcherstrestle.fabric.FletcherTrestleFabricClient"]
+    "client": ["net.frostytrix.fletcherstrestle.fabric.FletcherTrestleFabricClient"],
+    "fabric-gametest": ["net.frostytrix.fletcherstrestle.fabric.gametest.FabricGameTests"]
   },
   "accessWidener": "${mod_id}.accesswidener",
   "mixins": [
