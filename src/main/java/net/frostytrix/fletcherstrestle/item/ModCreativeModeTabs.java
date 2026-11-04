@@ -90,6 +90,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.COOKED_VENISON.get());
                         output.accept(ModItems.PHEASANT.get());
                         output.accept(ModItems.COOKED_PHEASANT.get());
+                        output.accept(net.frostytrix.fletcherstrestle.block.ModBlocks.RANGE_POST.get());
                         output.accept(ModItems.HUNTERS_HOOD.get());
                         output.accept(ModItems.HUNTERS_CLOAK.get());
 

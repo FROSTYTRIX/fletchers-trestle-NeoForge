@@ -61,6 +61,11 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(WeaponRackBlockEntity::new, ModBlocks.WEAPON_RACK.get()).build(null)
             );
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RangePostBlockEntity>> RANGE_POST_BE =
+            BLOCK_ENTITIES.register("range_post_be", () ->
+                    BlockEntityType.Builder.of(RangePostBlockEntity::new, ModBlocks.RANGE_POST.get()).build(null)
+            );
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntlerBlockEntity>> ANTLER_BE =
             BLOCK_ENTITIES.register("antler_be", () ->
                     BlockEntityType.Builder.of(AntlerBlockEntity::new, ModBlocks.ANTLER.get()).build(null)

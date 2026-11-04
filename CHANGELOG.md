@@ -5,10 +5,18 @@ take dye like leather armour and learn two enchantments of their own, bows get
 **grip wraps**, and a bow you aren't holding is **slung on your back** under
 your quiver.
 
-And something to use it on: **The Hunt**. **Deer** and **pheasants** roam the
+And somewhere to use it: **The Hunt**. **Deer** and **pheasants** roam the
 woods and meadows, wary of you, and give up sinew, antler and feathers for your
 gear. Dress in **hunting garb** to get close, and loose from hiding for an
 **ambush**.
+
+And somewhere to show it off: a **Range Post** turns your archery targets into
+**tournaments**, with medals, prizes and a leaderboard, and villages build
+ranges of their own.
+
+It also plays well with others: wear your quiver in a **Curios** back slot,
+carve your game on **Farmer's Delight**'s cutting board, and sow flax by the
+**Serene Seasons** calendar.
 
 ---
 
@@ -45,6 +53,40 @@ gear. Dress in **hunting garb** to get close, and loose from hiding for an
 - Deer and pheasants have their own sounds: a deer's alarm snort, bleats (and a
   fawn calling now and then), the cock pheasant's crow, which he also gives as
   he flushes, and the whirr of a flush.
+
+## 🎯 Tournaments
+
+- **Range Post** (an Archery Target on two sticks, with a slate scoreboard for a
+  face): set it on your shooting line and it runs archery tournaments at the
+  targets in front of it, up to three, at least 10 blocks away.
+- **The board**: use the post with anything but an emerald to open it. The
+  Range tab lists the targets it found, which end each is shot in and why any
+  others don't count, its best rounds, the medal scores, the village record and
+  today's prize, with a button to enter. The Scorecard tab shows your last round
+  there, every arrow's ring and where it struck the face (live during a round).
+- Pay an **emerald** to enter; up to four archers take turns. A round is three
+  ends of three arrows, 30 seconds each, at the near, middle and far targets.
+  Only arrows loosed from behind the post count.
+- Each arrow scores its ring, 10 in the gold down to 1 in the white, doubled past
+  20 blocks and tripled past 35. A boss bar follows the round and every arrow's
+  score pops up.
+- **Bronze, silver and gold** at 50, 70 and 85% of the best possible score. A
+  medal pays a prize once a day per archer, and gold's can be a fine modular bow.
+  The post shows its three best rounds above it.
+- **The village record**: near a village with a Fletcher, the post keeps the
+  village's record, which the Fletcher opens higher the bigger the village. Beat
+  it and every villager about thinks better of you (better prices). The first
+  gold there makes you the village champion, and the Fletcher sets aside its
+  finest bows and crossbows for you.
+- **Village ranges**: about half of all villages now end a street with an archery
+  range in their own style (plains, savanna, taiga, snowy and desert, zombie
+  villages too): a roofed shed with a Range Post, a fletching table and a chest
+  of fletcher's loot, and a fenced lane running out of the village to three
+  targets at 14, 25 and 35 blocks, one for each multiplier. It comes with a
+  villager of its own, who takes the fletching table and keeps the record.
+- With several archers, the standings follow each end.
+- Five advancements: **On the Podium**, **Gold Standard**, **Perfect End**,
+  **Robin Hood** and **Local Hero**.
 
 ## 🧥 Hunting Garb
 
@@ -92,12 +134,27 @@ gear. Dress in **hunting garb** to get close, and loose from hiding for an
 - The quiver on your back faces the right way: its mouth sits over your right
   shoulder and the arrow's shaft shows going into it. It also no longer sinks
   into a chestplate, and a quiver you're holding isn't also drawn on your back.
+- The growing flax plant no longer has an item of its own (it had no model, and
+  wheat has none either): Flax Seeds plant it, as before.
 
 ## ⚙️ Configuration
 
 - `bow_on_back` (client, default on) turns the slung bow off.
 - `[hunt]` (server): `natural_spawning` (default on) and `ambush_damage`
   (default 1.25).
+
+## 🧩 Compatibility
+
+- **Curios**: wear a quiver in the back slot. Bows and crossbows draw from a
+  worn quiver first, the quiver HUD and scroll key follow it, Gathering fills
+  it, and it hangs on your back, where other players can see it too (a quiver
+  in your inventory only shows on your own back). Curios stays optional.
+- **Serene Seasons**: flax is a spring and summer crop.
+- **Farmer's Delight**: on the cutting board, pheasant cuts into chicken cuts
+  and venison minces into minced beef, and its dishes that take chicken or meat
+  take them. With or without it, wolves now eat venison and pheasant.
+- **Apotheosis**: tested. Modular bows and crossbows count as bows for affixes
+  and sockets, and fire as usual once reforged.
 
 ---
 

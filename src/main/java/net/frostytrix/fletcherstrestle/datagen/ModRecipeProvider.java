@@ -135,6 +135,16 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .unlockedBy("has_antler", has(ModItems.ANTLER.get()))
                 .save(recipeOutput, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "bone_meal_from_antler"));
 
+        // Range Post: an archery target on a stake.
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.RANGE_POST.get())
+                .pattern("T")
+                .pattern("S")
+                .pattern("S")
+                .define('T', ModBlocks.ARCHERY_TARGET.get())
+                .define('S', net.minecraft.world.item.Items.STICK)
+                .unlockedBy("has_archery_target", has(ModBlocks.ARCHERY_TARGET.get()))
+                .save(recipeOutput);
+
         // Hunting garb: linen with leaves worked into it.
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.HUNTERS_HOOD.get())
                 .pattern("LVL")

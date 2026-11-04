@@ -1,0 +1,30 @@
+{
+  "parent": "fletcherstrestle:marksmanship/on_the_podium",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.gold_standard.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.gold_standard.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "gold": {
+      "trigger": "fletcherstrestle:tournament",
+      "conditions": {
+        "event": "gold"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "gold"
+    ]
+  ]
+}

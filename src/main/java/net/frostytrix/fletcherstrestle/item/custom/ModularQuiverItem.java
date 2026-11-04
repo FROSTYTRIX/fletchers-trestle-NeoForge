@@ -119,12 +119,11 @@ public class ModularQuiverItem extends Item {
     public static boolean gather(Player player, ItemStack arrows) {
         if (!(arrows.getItem() instanceof ArrowItem)) return false;
         boolean moved = false;
-        var inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize() && !arrows.isEmpty(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (stack.getItem() instanceof ModularQuiverItem
-                    && ModEnchantments.has(stack, ModEnchantments.GATHERING)) {
-                moved |= insert(stack, arrows);
+        for (CarriedQuiver carried : CarriedQuiver.all(player)) {
+            if (arrows.isEmpty()) break;
+            if (ModEnchantments.has(carried.stack(), ModEnchantments.GATHERING) && insert(carried.stack(), arrows)) {
+                carried.changed(player);
+                moved = true;
             }
         }
         return moved;

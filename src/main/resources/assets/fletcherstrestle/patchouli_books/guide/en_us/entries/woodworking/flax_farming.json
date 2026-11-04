@@ -21,6 +21,11 @@
     {
       "type": "patchouli:text",
       "text": "Spin flax into $(l)Flax String$(): a cheap, renewable bowstring, so you never have to hunt spiders just to string a bow.$(br2)It's the weakest string (0.85x velocity) and draws a touch shaky if you overhold, but you can grow it by the stack. The $(l)Aim$() skill smooths the shake out."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Seasons",
+      "text": "With $(l)Serene Seasons$() installed, flax is a spring and summer crop: sow it early in the year, and it grows slowly, or not at all, out of season, as that mod is set up."
     }
   ]
 }

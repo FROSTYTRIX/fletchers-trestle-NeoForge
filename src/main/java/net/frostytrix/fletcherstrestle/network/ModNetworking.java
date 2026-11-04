@@ -70,6 +70,20 @@ public class ModNetworking {
                 SpendSkillPacket.CODEC,
                 SpendSkillPacket::handle
         );
+
+        // Server → Client : a Range Post's board
+        registrar.playToClient(
+                RangeBoardPayload.TYPE,
+                RangeBoardPayload.CODEC,
+                RangeBoardPayload::handle
+        );
+
+        // Client → Server : refresh an open board, or enter its round
+        registrar.playToServer(
+                RangeBoardRequestPacket.TYPE,
+                RangeBoardRequestPacket.CODEC,
+                RangeBoardRequestPacket::handle
+        );
     }
 
     public static void handleMountSync(final MountSyncPayload payload, final IPayloadContext context) {

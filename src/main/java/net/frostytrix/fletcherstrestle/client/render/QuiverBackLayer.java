@@ -3,7 +3,7 @@ package net.frostytrix.fletcherstrestle.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.frostytrix.fletcherstrestle.config.FletcherConfig;
-import net.frostytrix.fletcherstrestle.item.custom.ModularQuiverItem;
+import net.frostytrix.fletcherstrestle.item.custom.CarriedQuiver;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -80,15 +80,17 @@ public class QuiverBackLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         return player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? 0.0f : ARMOUR_DEPTH;
     }
 
-    /** The first quiver in the inventory that isn't in either hand: one being held isn't also on the back. */
+    /**
+     * A quiver worn in a Curios slot, else the first in the inventory that isn't in either
+     * hand: one being held isn't also on the back. Worn quivers reach every client, so other
+     * players' show too; their inventories don't.
+     */
     private static ItemStack findQuiver(AbstractClientPlayer player) {
         ItemStack mainHand = player.getMainHandItem();
         ItemStack offHand = player.getOffhandItem();
-        var inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (stack.getItem() instanceof ModularQuiverItem && stack != mainHand && stack != offHand) {
-                return stack;
+        for (CarriedQuiver carried : CarriedQuiver.all(player)) {
+            if (carried.stack() != mainHand && carried.stack() != offHand) {
+                return carried.stack();
             }
         }
         return ItemStack.EMPTY;

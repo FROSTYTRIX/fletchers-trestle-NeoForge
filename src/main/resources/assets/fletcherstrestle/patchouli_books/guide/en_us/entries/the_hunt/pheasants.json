@@ -20,6 +20,11 @@
       "type": "patchouli:text",
       "title": "On the Wing",
       "text": "A flushed bird is a hard shot, and a fair one.$(br2)Pheasants drop $(l)feathers$(), their own $(l)pheasant feather$() for a fletching that flies a little truer than a plain feather, and $(l)pheasant$() to cook.$(br2)Venison and pheasant are eagle food too, and wild eagles take pheasants for themselves."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "In the Kitchen",
+      "text": "Pheasant is meat to wolves as well as eagles. With $(l)Farmer's Delight$(), it cuts into chicken cuts and cooks into anything that takes chicken."
     }
   ]
 }

@@ -48,26 +48,36 @@ public class RandomModularBowTrade implements VillagerTrades.ItemListing {
     private final int villagerXp;
     private final boolean enchanted;
     private final float priceMultiplier;
+    private final float minTuning;
+    private final float maxTuning;
 
     public RandomModularBowTrade(Supplier<? extends Item> weapon, int baseEmeraldCost,
                                  int maxUses, int villagerXp, boolean enchanted) {
+        // 0.55 to 0.90: a competent village-made weapon, but a well-played
+        // Fletching Table minigame still beats it.
+        this(weapon, baseEmeraldCost, maxUses, villagerXp, enchanted, 0.55f, 0.90f);
+    }
+
+    /** A trade whose weapons are tuned between {@code minTuning} and {@code maxTuning}. */
+    public RandomModularBowTrade(Supplier<? extends Item> weapon, int baseEmeraldCost, int maxUses, int villagerXp,
+                                 boolean enchanted, float minTuning, float maxTuning) {
         this.weapon = weapon;
         this.baseEmeraldCost = baseEmeraldCost;
         this.maxUses = maxUses;
         this.villagerXp = villagerXp;
         this.enchanted = enchanted;
         this.priceMultiplier = 0.05F; // Vanilla standard
+        this.minTuning = minTuning;
+        this.maxTuning = maxTuning;
     }
 
     @Override
     public MerchantOffer getOffer(Entity trader, RandomSource random) {
         RegistryAccess registries = trader.level().registryAccess();
 
-        // 0.55 to 0.90: a competent village-made weapon, but a well-played
-        // Fletching Table minigame still beats it.
         ItemStack stack = new ItemStack(weapon.get());
         stack.set(ModDataComponents.BOW_ASSEMBLY.get(), net.frostytrix.fletcherstrestle.material.RandomWeapon
-                .assemble(registries, random, List.of(), 0.55f, 0.90f));
+                .assemble(registries, random, List.of(), minTuning, maxTuning));
         stack.set(ModDataComponents.CRAFTED_BY.get(), net.frostytrix.fletcherstrestle.component.MakersStamp.VILLAGE);
 
         int cost = baseEmeraldCost;

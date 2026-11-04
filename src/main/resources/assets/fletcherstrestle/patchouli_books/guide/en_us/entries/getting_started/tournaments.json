@@ -1,0 +1,43 @@
+{
+  "name": "Tournaments",
+  "category": "fletcherstrestle:getting_started",
+  "icon": "fletcherstrestle:range_post",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "fletcherstrestle:range_post",
+      "text": "A $(l)Range Post$() runs archery tournaments. Set it on your shooting line while looking down the range: it faces the way you look."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Range",
+      "text": "The post uses up to three $(l)Archery Targets$() in front of it, at least 10 blocks away, with their faces toward it: the nearest, the next and the farthest.$(br2)The farther a target, the more it's worth: points are doubled past 20 blocks and tripled past 35."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Board",
+      "text": "Use the post with anything but an emerald to open its board.$(br2)$(l)Range$() lists the targets it found and which end each is shot in, and says why any others don't count; then its best rounds, the medal scores, the village record and today's prize, with a button to enter.$(br2)$(l)Scorecard$() shows your last round there: every arrow's ring, and where each one struck the face."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "A Round",
+      "text": "Use an $(l)emerald$() on the post to enter. Anyone else who pays during the countdown joins the same round, up to four archers, taking turns.$(br2)A round is three ends of three arrows, 30 seconds per end: the first at the nearest target, the last at the farthest. Only arrows loosed from behind the post count. With several archers, the standings follow each end."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Scoring",
+      "text": "Each arrow scores its ring: 10 and 9 in the gold, 8 and 7 in the red, 6 and 5 in the blue, 4 and 3 in the black, 2 and 1 in the white. A miss scores nothing.$(br2)Half the best possible score earns $(l)bronze$(), 70% $(l)silver$() and 85% $(l)gold$(). A medal pays a prize once a day; gold's can be a fine modular bow or crossbow. The post shows its three best rounds."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "The Village Record",
+      "text": "Set up near a village with a $(l)Fletcher$() and the post keeps the village's record. The Fletcher opens it, higher the bigger the village. Beat it and every villager about thinks better of you, so their prices drop.$(br2)The first $(l)gold$() won there makes you the village champion: the Fletcher sets aside its finest bows and crossbows to sell you."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Village Ranges",
+      "text": "Some village streets end at an archery range: a roofed shed with a Range Post on its line, a fletching table and a chest, and a fenced lane out of the village to three targets at 14, 25 and 35 blocks, one for each multiplier.$(br2)It comes with a villager of its own, who takes the fletching table and keeps the village record."
+    }
+  ]
+}

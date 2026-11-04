@@ -49,6 +49,8 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntities.EAGLE.get(), EagleRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.WEAPON_RACK_BE.get(),
                 net.frostytrix.fletcherstrestle.block.entity.renderer.WeaponRackRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RANGE_POST_BE.get(),
+                net.frostytrix.fletcherstrestle.block.entity.renderer.RangePostRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANTLER_BE.get(),
                 net.frostytrix.fletcherstrestle.block.entity.renderer.AntlerRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NAIL_BE.get(),
@@ -166,14 +168,8 @@ public class ModClientEvents {
         // Check if our modifier key is actively being held down
         if (ClientKeybinds.QUIVER_MODIFIER.isDown()) {
 
-            // Verify the player actually has a quiver in their inventory
-            boolean hasQuiver = false;
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                if (player.getInventory().getItem(i).getItem() instanceof ModularQuiverItem) {
-                    hasQuiver = true;
-                    break;
-                }
-            }
+            // Verify the player actually carries a quiver
+            boolean hasQuiver = net.frostytrix.fletcherstrestle.item.custom.CarriedQuiver.first(player) != null;
 
             if (hasQuiver) {
                 // CANCEL the vanilla event so the hotbar stops scrolling

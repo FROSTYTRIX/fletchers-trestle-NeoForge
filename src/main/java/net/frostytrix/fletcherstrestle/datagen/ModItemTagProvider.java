@@ -7,9 +7,11 @@ import net.frostytrix.fletcherstrestle.tags.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
@@ -80,6 +82,20 @@ public class ModItemTagProvider extends ItemTagsProvider {
                 .add(ModItems.VENISON.get())
                 .add(ModItems.PHEASANT.get());
 
+        // The Hunt's meat in the shared meat tags: wolves eat it (minecraft:meat), and other mods'
+        // recipes take it. A pheasant is poultry, so it also stands in for chicken.
+        tag(ItemTags.MEAT)
+                .add(ModItems.VENISON.get(), ModItems.COOKED_VENISON.get(), ModItems.PHEASANT.get(),
+                        ModItems.COOKED_PHEASANT.get());
+        tag(Tags.Items.FOODS_RAW_MEAT)
+                .add(ModItems.VENISON.get(), ModItems.PHEASANT.get());
+        tag(Tags.Items.FOODS_COOKED_MEAT)
+                .add(ModItems.COOKED_VENISON.get(), ModItems.COOKED_PHEASANT.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/raw_chicken")))
+                .add(ModItems.PHEASANT.get());
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/cooked_chicken")))
+                .add(ModItems.COOKED_PHEASANT.get());
+
         tag(ModTags.Items.MECHANISMS)
                 .add(ModItems.MECHANICAL_TRIGGER.get());
 
@@ -90,6 +106,16 @@ public class ModItemTagProvider extends ItemTagsProvider {
                 .add(ModItems.NETHERITE_QUIVER.get());
 
         tag(ModTags.Items.QUIVER_ENCHANTABLE)
+                .addTag(ModTags.Items.QUIVERS);
+
+        // Serene Seasons shows these seasons on the seeds (the crop's block tags decide growth).
+        for (String season : new String[]{"spring_crops", "summer_crops"}) {
+            tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", season)))
+                    .add(ModItems.FLAX_SEEDS.get());
+        }
+
+        // Curios: quivers can be worn in the back slot (see compat/curios).
+        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "back")))
                 .addTag(ModTags.Items.QUIVERS);
 
         // Vanilla's dye recipe and the cauldron's wash both read this tag. Every

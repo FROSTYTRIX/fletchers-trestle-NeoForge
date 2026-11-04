@@ -46,7 +46,7 @@
     {
       "type": "patchouli:text",
       "title": "On Your Back",
-      "text": "Your first quiver hangs on your back, mouth over the right shoulder, and a modular bow is slung across it, grip wrap and all. Whatever you are holding stays in your hand instead.$(br2)Either can be turned off in the client config."
+      "text": "Your first quiver hangs on your back, mouth over the right shoulder, and a modular bow is slung across it, grip wrap and all. Whatever you are holding stays in your hand instead.$(br2)Either can be turned off in the client config.$(br2)With $(l)Curios$() installed, a quiver can be worn in the back slot instead: bows and crossbows draw from it first, and everyone sees it on your back."
     }
   ]
 }

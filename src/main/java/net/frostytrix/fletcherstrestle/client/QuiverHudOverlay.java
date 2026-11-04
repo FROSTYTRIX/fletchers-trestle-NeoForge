@@ -35,15 +35,10 @@ public class QuiverHudOverlay {
         Player player = mc.player;
         if (player == null) return;
 
-        // The first quiver in the inventory.
-        ItemStack quiver = ItemStack.EMPTY;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (player.getInventory().getItem(i).getItem() instanceof ModularQuiverItem) {
-                quiver = player.getInventory().getItem(i);
-                break;
-            }
-        }
-        if (quiver.isEmpty()) return;
+        // The quiver the bow draws from: a worn one, else the first in the inventory.
+        var carried = net.frostytrix.fletcherstrestle.item.custom.CarriedQuiver.first(player);
+        if (carried == null) return;
+        ItemStack quiver = carried.stack();
 
         int selected = quiver.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
         List<ItemStack> contents = ModularQuiverItem.getQuiverContents(quiver);

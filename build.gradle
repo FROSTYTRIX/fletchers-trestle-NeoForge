@@ -152,6 +152,29 @@ dependencies {
     // Potion Blender, for testing combined potions in the Dipping Vat. Not shipped as a dependency.
     localRuntime "maven.modrinth:potion-blender:${potion_blender_version}"
 
+    // Curios: a quiver can be worn in the back slot. Compiled against, loaded in dev, and optional
+    // for players (neoforge.mods.toml); compat/curios is only touched when it's installed.
+    compileOnly "maven.modrinth:curios:${curios_version}"
+    localRuntime "maven.modrinth:curios:${curios_version}"
+
+    // Mods to test against, loaded in dev only when asked for, as they change the world (seasons;
+    // affixes, bosses and enchanting; wild crops): ./gradlew runClient -Pwith=apotheosis,sereneseasons,farmersdelight
+    def testWith = (findProperty('with') ?: '').toString().split(',')*.trim()
+    if ('sereneseasons' in testWith) {
+        localRuntime "maven.modrinth:serene-seasons:${serene_seasons_version}"
+        localRuntime "maven.modrinth:glitchcore:${glitchcore_version}"
+    }
+    if ('farmersdelight' in testWith) {
+        localRuntime "maven.modrinth:farmers-delight:${farmers_delight_version}"
+    }
+    if ('apotheosis' in testWith) {
+        localRuntime "maven.modrinth:apotheosis:${apotheosis_version}"
+        localRuntime "maven.modrinth:placebo:${placebo_version}"
+        localRuntime "maven.modrinth:apothic-attributes:${apothic_attributes_version}"
+        localRuntime "maven.modrinth:apothic-enchanting:${apothic_enchanting_version}"
+        localRuntime "maven.modrinth:apothic-spawners:${apothic_spawners_version}"
+    }
+
     // Patchouli — optional in-game guidebook. Compile against its API and load it
     // in the dev runClient (same pattern as JEI). The mod stays optional at
     // runtime via the neoforge.mods.toml dependency; this does not bundle it.

@@ -1,0 +1,141 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "post": "minecraft:block/stripped_spruce_log",
+    "top": "minecraft:block/stripped_spruce_log_top",
+    "board": "minecraft:block/spruce_planks",
+    "face": "fletcherstrestle:block/range_post_face",
+    "particle": "minecraft:block/stripped_spruce_log"
+  },
+  "elements": [
+    {
+      "__comment": "the stake",
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#post",
+          "uv": [
+            7,
+            4,
+            9,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#post",
+          "uv": [
+            7,
+            4,
+            9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#post",
+          "uv": [
+            7,
+            4,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#post",
+          "uv": [
+            7,
+            4,
+            9,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#top",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "__comment": "the board, its leaderboard face toward the archer behind the post; two pixels thick so the stake ends inside it instead of sharing its face's plane",
+      "from": [
+        4,
+        8,
+        8
+      ],
+      "to": [
+        12,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#board",
+          "uv": [
+            4,
+            0,
+            12,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#face",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            6,
+            0,
+            8,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            8,
+            0,
+            10,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            4,
+            6,
+            12,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#board",
+          "uv": [
+            4,
+            8,
+            12,
+            10
+          ]
+        }
+      }
+    }
+  ]
+}

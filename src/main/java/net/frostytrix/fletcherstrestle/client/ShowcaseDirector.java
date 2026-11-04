@@ -25,7 +25,10 @@ import java.util.List;
  * <p>Once the player is in a world it works down the list, one instruction a
  * line: {@code cmd <command>} runs a command, {@code wait <ticks>} waits,
  * {@code hud on|off} shows or hides the HUD, {@code camera first|back|front}
- * picks the view, {@code slot <0-8>} picks the held hotbar slot,
+ * picks the view, {@code slot <0-8>} picks the held hotbar slot, {@code use} right-clicks once,
+ * {@code hold <ticks>} holds right-click down that long (to draw a bow),
+ * {@code screens keep|close} leaves open screens up (they're closed by default),
+ * {@code click <dx> <dy>} clicks the open screen that many GUI pixels from its middle,
  * {@code shot <name>} saves the screen to {@code screenshots/<name>.png}, and
  * {@code quit} closes the game. Lines starting with {@code #} are skipped.</p>
  */
@@ -39,6 +42,8 @@ public final class ShowcaseDirector {
     private static Deque<String> script;
     private static int waiting = SETTLE_TICKS;
     private static boolean finished;
+    private static boolean keepScreens;
+    private static int holding;
 
     private ShowcaseDirector() {
     }
@@ -58,8 +63,11 @@ public final class ShowcaseDirector {
             // Unattended: the window won't have focus, and the pause menu must stay out of the shots.
             minecraft.options.pauseOnLostFocus = false;
         }
-        if (minecraft.screen != null) {
+        if (minecraft.screen != null && !keepScreens) {
             minecraft.setScreen(null);
+        }
+        if (holding > 0 && --holding == 0) {
+            minecraft.options.keyUse.setDown(false);
         }
         if (waiting > 0) {
             waiting--;
@@ -84,6 +92,22 @@ public final class ShowcaseDirector {
                     default -> net.minecraft.client.CameraType.FIRST_PERSON;
                 });
                 case "slot" -> minecraft.player.getInventory().selected = Integer.parseInt(rest);
+                // One right-click with whatever is held, on whatever the crosshair is on.
+                case "use" -> net.minecraft.client.KeyMapping.click(minecraft.options.keyUse.getKey());
+                case "screens" -> keepScreens = rest.equals("keep");
+                case "hold" -> {
+                    holding = Integer.parseInt(rest);
+                    minecraft.options.keyUse.setDown(true);
+                }
+                case "click" -> {
+                    if (minecraft.screen != null) {
+                        String[] offset = rest.split(" ");
+                        double x = minecraft.getWindow().getGuiScaledWidth() / 2.0 + Double.parseDouble(offset[0]);
+                        double y = minecraft.getWindow().getGuiScaledHeight() / 2.0 + Double.parseDouble(offset[1]);
+                        minecraft.screen.mouseClicked(x, y, 0);
+                        minecraft.screen.mouseReleased(x, y, 0);
+                    }
+                }
                 case "shot" -> {
                     Screenshot.grab(minecraft.gameDirectory, rest + ".png", minecraft.getMainRenderTarget(),
                             message -> FletcherTrestle.LOGGER.info("[showcase] {}", message.getString()));

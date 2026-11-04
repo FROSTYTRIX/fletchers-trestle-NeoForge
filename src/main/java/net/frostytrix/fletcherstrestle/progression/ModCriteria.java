@@ -32,6 +32,8 @@ public final class ModCriteria {
             TRIGGERS.register("garrison", GarrisonTrigger::new);
     public static final Supplier<HuntTrigger> HUNT =
             TRIGGERS.register("hunt", HuntTrigger::new);
+    public static final Supplier<TournamentTrigger> TOURNAMENT =
+            TRIGGERS.register("tournament", TournamentTrigger::new);
 
     public static void register(IEventBus bus) {
         TRIGGERS.register(bus);

@@ -168,33 +168,9 @@ public class ModServerEvents {
         double localX = blockHit.getLocation().x - hitPos.getX();
         double localY = blockHit.getLocation().y - hitPos.getY();
         double localZ = blockHit.getLocation().z - hitPos.getZ();
-
-        float u;
-        float v;
-        switch (state.getValue(net.frostytrix.fletcherstrestle.block.custom.ArcheryTargetBlock.FACING)) {
-            case NORTH -> {
-                u = (float) (1.0D - localX);
-                v = (float) (1.0D - localY);
-            }
-            case SOUTH -> {
-                u = (float) localX;
-                v = (float) (1.0D - localY);
-            }
-            case EAST -> {
-                u = (float) (1.0D - localZ);
-                v = (float) (1.0D - localY);
-            }
-            case WEST -> {
-                u = (float) localZ;
-                v = (float) (1.0D - localY);
-            }
-            default -> {
-                u = 0.5F;
-                v = 0.5F;
-            }
-        }
-        u = Math.max(0.0F, Math.min(1.0F, u));
-        v = Math.max(0.0F, Math.min(1.0F, v));
+        float[] face = net.frostytrix.fletcherstrestle.tournament.TargetFace.uv(state, blockHit);
+        float u = face[0];
+        float v = face[1];
 
         float speed = (float) arrow.getDeltaMovement().length();
         float estimatedDamage = (float) (arrow.getBaseDamage() * Math.max(0.25D, speed));

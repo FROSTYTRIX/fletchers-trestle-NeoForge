@@ -154,42 +154,35 @@ public class ModularCrossbowItem extends CrossbowItem {
         }
 
         // Quiver swap: put the selected arrows where vanilla looks for ammo.
-        int quiverInvSlot = -1;
-        ItemStack quiverStack = ItemStack.EMPTY;
+        CarriedQuiver quiver = null;
         int quiverSelectedIdx = -1;
         ItemStack extractedArrow = ItemStack.EMPTY;
 
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack invStack = player.getInventory().getItem(i);
-            if (invStack.getItem() instanceof ModularQuiverItem) {
-                int selected = invStack.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
-                List<ItemStack> list = ModularQuiverItem.getQuiverContents(invStack);
+        for (CarriedQuiver carried : CarriedQuiver.all(player)) {
+            int selected = carried.stack().getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
+            List<ItemStack> list = ModularQuiverItem.getQuiverContents(carried.stack());
 
-                if (selected >= 0 && selected < list.size() && !list.get(selected).isEmpty() && list.get(selected).getItem() instanceof net.minecraft.world.item.ArrowItem) {
-                    quiverInvSlot = i;
-                    quiverStack = invStack;
-                    quiverSelectedIdx = selected;
-                    extractedArrow = list.get(selected).copy();
-                    break;
-                }
+            if (selected >= 0 && selected < list.size() && !list.get(selected).isEmpty() && list.get(selected).getItem() instanceof net.minecraft.world.item.ArrowItem) {
+                quiver = carried;
+                quiverSelectedIdx = selected;
+                extractedArrow = list.get(selected).copy();
+                break;
             }
         }
 
         // SWAP IN
-        if (quiverInvSlot != -1) {
-            player.getInventory().setItem(quiverInvSlot, extractedArrow);
-        }
+        ItemStack displaced = quiver != null ? quiver.lend(player, stack, extractedArrow) : ItemStack.EMPTY;
 
         // Vanilla loading.
         super.releaseUsing(stack, level, entityLiving, timeLeft);
 
         // Put the quiver back.
-        if (quiverInvSlot != -1) {
-            ItemStack modifiedArrow = player.getInventory().getItem(quiverInvSlot);
-            List<ItemStack> list = ModularQuiverItem.getQuiverContents(quiverStack);
+        if (quiver != null) {
+            ItemStack modifiedArrow = quiver.takeBack(player, stack, displaced);
+            List<ItemStack> list = ModularQuiverItem.getQuiverContents(quiver.stack());
             list.set(quiverSelectedIdx, modifiedArrow.isEmpty() ? ItemStack.EMPTY : modifiedArrow);
-            ModularQuiverItem.saveQuiverContents(quiverStack, list);
-            player.getInventory().setItem(quiverInvSlot, quiverStack);
+            ModularQuiverItem.saveQuiverContents(quiver.stack(), list);
+            quiver.changed(player);
         }
 
         // MAGAZINE: top up the charge to magazine_size, consuming one extra
@@ -258,21 +251,20 @@ public class ModularCrossbowItem extends CrossbowItem {
 
     /** Pulls a single arrow from the selected quiver slot, else plain inventory. */
     private static ItemStack tryConsumeOneArrow(Player player) {
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack inv = player.getInventory().getItem(i);
-            if (inv.getItem() instanceof ModularQuiverItem) {
-                int sel = inv.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
-                List<ItemStack> list = ModularQuiverItem.getQuiverContents(inv);
-                if (sel >= 0 && sel < list.size() && !list.get(sel).isEmpty()
-                        && list.get(sel).getItem() instanceof ArrowItem) {
-                    ItemStack one = list.get(sel).copy();
-                    one.setCount(1);
-                    ItemStack remaining = list.get(sel).copy();
-                    remaining.shrink(1);
-                    list.set(sel, remaining.isEmpty() ? ItemStack.EMPTY : remaining);
-                    ModularQuiverItem.saveQuiverContents(inv, list);
-                    return one;
-                }
+        for (CarriedQuiver carried : CarriedQuiver.all(player)) {
+            ItemStack inv = carried.stack();
+            int sel = inv.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
+            List<ItemStack> list = ModularQuiverItem.getQuiverContents(inv);
+            if (sel >= 0 && sel < list.size() && !list.get(sel).isEmpty()
+                    && list.get(sel).getItem() instanceof ArrowItem) {
+                ItemStack one = list.get(sel).copy();
+                one.setCount(1);
+                ItemStack remaining = list.get(sel).copy();
+                remaining.shrink(1);
+                list.set(sel, remaining.isEmpty() ? ItemStack.EMPTY : remaining);
+                ModularQuiverItem.saveQuiverContents(inv, list);
+                carried.changed(player);
+                return one;
             }
         }
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -461,16 +453,13 @@ public class ModularCrossbowItem extends CrossbowItem {
         boolean hasNormalArrow = !player.getProjectile(stack).isEmpty();
         boolean hasQuiverArrow = false;
 
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack invStack = player.getInventory().getItem(i);
-            if (invStack.getItem() instanceof ModularQuiverItem) {
-                int selected = invStack.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
-                List<ItemStack> list = ModularQuiverItem.getQuiverContents(invStack);
+        for (CarriedQuiver carried : CarriedQuiver.all(player)) {
+            int selected = carried.stack().getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
+            List<ItemStack> list = ModularQuiverItem.getQuiverContents(carried.stack());
 
-                if (selected >= 0 && selected < list.size() && !list.get(selected).isEmpty() && list.get(selected).getItem() instanceof net.minecraft.world.item.ArrowItem) {
-                    hasQuiverArrow = true;
-                    break;
-                }
+            if (selected >= 0 && selected < list.size() && !list.get(selected).isEmpty() && list.get(selected).getItem() instanceof net.minecraft.world.item.ArrowItem) {
+                hasQuiverArrow = true;
+                break;
             }
         }
 

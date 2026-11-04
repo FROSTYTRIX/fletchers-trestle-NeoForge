@@ -4,6 +4,7 @@ import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -25,6 +26,12 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .add(ModBlocks.ARROW_SLIT.get())
                 .add(ModBlocks.EMPLACEMENT.get())
         ;
+
+        // Serene Seasons: flax is sown in spring and grows on through summer.
+        for (String season : new String[]{"spring_crops", "summer_crops"}) {
+            this.tag(BlockTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", season)))
+                    .add(ModBlocks.FLAX_CROP.get());
+        }
 
         this.tag(net.frostytrix.fletcherstrestle.tags.ModTags.Blocks.GARRISON_GOLEM_BODY)
                 .addTag(net.neoforged.neoforge.common.Tags.Blocks.STRIPPED_LOGS)

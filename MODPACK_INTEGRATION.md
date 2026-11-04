@@ -798,6 +798,28 @@ dyed quiver draws `<quiver>_back_dye` and `<quiver>_front_dye` (greyscale,
 tinted) and `<quiver>_detail` (its metal, untinted) in place of its painted
 sprites; a dyed bow adds `modular_bow/extras/grip_wrap` over its riser.
 
+With **Curios**, quivers go in the `back` slot: `#curios:back` holds
+`#fletcherstrestle:quivers`, and `data/fletcherstrestle/curios/entities/quiver.json`
+gives players that slot. To use another slot, put the quivers in that slot's
+item tag (the mod finds a worn quiver in any Curios slot) and give players the
+slot the same way. A worn quiver comes first: bows and crossbows draw from it
+before any in the inventory.
+
+### The Hunt's meat
+Venison and pheasant (raw and cooked) are in `minecraft:meat` (wolf food) and
+`c:foods/raw_meat` / `c:foods/cooked_meat`; pheasant is also in
+`c:foods/raw_chicken` / `c:foods/cooked_chicken`. With Farmer's Delight,
+`data/fletcherstrestle/recipe/compat/farmersdelight/cutting/` holds the cutting
+board recipes (pheasant → chicken cuts, venison → minced beef), loaded only when
+it's installed.
+
+### Crops and seasons
+With **Serene Seasons**, flax grows in spring and summer: the block
+`fletcherstrestle:flax_crop` is in `#sereneseasons:spring_crops` and
+`#sereneseasons:summer_crops`, and `fletcherstrestle:flax_seeds` in the item
+tags of the same names (for the seasons shown on the seeds). Change them with
+ordinary tag files.
+
 ### The Garrison
 | What | Where |
 |------|-------|
@@ -839,6 +861,47 @@ game does. An arrow loosed while hiding carries the `fletcherstrestle.ambush`
 flag in its persistent data, and the advancement trigger
 `fletcherstrestle:hunt` fires with `event` `ambush` or `wing_shot` (a pheasant
 shot in flight).
+
+### Tournaments
+| What | Where |
+|------|-------|
+| Prizes | loot tables `fletcherstrestle:tournament/bronze`, `silver`, `gold` (type `gift`, rolled for the archer) |
+| Advancements | trigger `fletcherstrestle:tournament`, `event` one of `bronze`, `silver`, `gold`, `perfect_end`, `robin_hood`, `village_record` |
+| The champion's wares | `tournament/ChampionTrades` (in code): a fine modular bow and crossbow added to a nearby Fletcher's offers on the first gold |
+
+A Range Post uses up to three Archery Targets in front of it (10 to 64 blocks,
+within 35 degrees, facing it). Medals are 50/70/85% of the best possible score;
+a medal pays once per archer per in-game day.
+
+#### Village ranges
+Villages can end a street with an archery range, one template per style:
+`fletcherstrestle:village/<style>/archery_range` for `plains`, `savanna`,
+`taiga`, `snowy` and `desert`,
+plus `archery_range_zombie` for desert and savanna. Each template holds its
+villager (unemployed, so it takes the fletching table and becomes the Fletcher;
+a zombie fletcher in the zombie ones). It joins vanilla's street caps (the `terminators` pools a street falls back to
+when no further street fits, or when the village is as deep as it goes), weight
+1 against four caps of weight 1, so about half of all villages have one:
+
+| Pool | Added to |
+|------|----------|
+| `fletcherstrestle:additions/minecraft/village/<style>/terminators` | `minecraft:village/<style>/terminators` |
+| `fletcherstrestle:additions/minecraft/village/<style>/zombie/terminators` (desert, savanna) | `minecraft:village/<style>/zombie/terminators` |
+
+Desert streets have only two caps, so the desert pools also add a second copy
+of each. To change how often ranges appear, override those pools with other
+weights; to stop them, override them with an empty `elements` list (keep the
+two desert caps if you want desert villages exactly as vanilla has them, or
+drop them too).
+
+**Adding to any pool.** When the server starts, every template pool named
+`fletcherstrestle:additions/<namespace>/<path>` has its elements appended, with
+their weights, to the pool `<namespace>:<path>`. A datapack can use this to put
+the range (or anything else) into another mod's village pools without
+replacing them, e.g. `data/fletcherstrestle/worldgen/template_pool/additions/somemod/village/terminators.json`.
+Mind the size: a village house must fit inside the bounding box of the street
+piece it hangs off (at most 17 blocks deep), while a street's own connectors
+point out of its box, so a big building belongs at a street's end.
 
 ### Structures
 Both structures are plain datapack worldgen and can be overridden or switched

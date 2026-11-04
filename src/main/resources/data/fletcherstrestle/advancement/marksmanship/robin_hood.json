@@ -1,0 +1,30 @@
+{
+  "parent": "fletcherstrestle:marksmanship/on_the_podium",
+  "display": {
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.robin_hood.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.robin_hood.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "robin_hood": {
+      "trigger": "fletcherstrestle:tournament",
+      "conditions": {
+        "event": "robin_hood"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "robin_hood"
+    ]
+  ]
+}

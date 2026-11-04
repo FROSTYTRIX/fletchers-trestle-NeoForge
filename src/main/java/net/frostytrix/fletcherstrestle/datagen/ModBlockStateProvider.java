@@ -22,6 +22,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        // Range Post: a stake with a little leaderboard, facing down the range. Hand-written model.
+        horizontalBlock(ModBlocks.RANGE_POST.get(), models().getExistingFile(modLoc("block/range_post")));
+        itemModels().withExistingParent("range_post", modLoc("block/range_post"));
+
         // Antlers: drawn by AntlerRenderer, so the block model is only a particle texture.
         simpleBlock(ModBlocks.ANTLER.get(), models().getBuilder("antler").texture("particle", modLoc("item/antler")));
 

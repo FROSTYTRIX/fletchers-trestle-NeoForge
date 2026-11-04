@@ -39,7 +39,8 @@ public class ModBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()));
 
-    public static final DeferredBlock<Block> FLAX_CROP = registerBlock("flax_crop",
+    // No item of its own, as wheat has none: Flax Seeds plant it.
+    public static final DeferredBlock<Block> FLAX_CROP = BLOCKS.register("flax_crop",
             () -> new FlaxCropBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).noOcclusion().noCollission()));
 
     public static final DeferredBlock<Block> ARCHERY_TARGET = registerBlock("archery_target",
@@ -99,6 +100,11 @@ public class ModBlocks {
                     .sound(net.minecraft.world.level.block.SoundType.BONE_BLOCK).strength(0.5f)
                     .noCollission().noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
+    // A stake on the shooting line that runs archery tournaments; see RangePostBlock.
+    public static final DeferredBlock<Block> RANGE_POST = registerBlock("range_post",
+            () -> new net.frostytrix.fletcherstrestle.block.custom.RangePostBlock(
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE).noOcclusion().strength(1.5f)));
 
     // A nail driven into a block face. Anchors a garland; see NailBlock.
     public static final DeferredBlock<Block> NAIL = registerBlock("nail",

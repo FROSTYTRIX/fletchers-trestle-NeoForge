@@ -1,0 +1,44 @@
+{
+  "parent": "fletcherstrestle:marksmanship/first_bow",
+  "display": {
+    "icon": {
+      "id": "fletcherstrestle:range_post"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.on_the_podium.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.on_the_podium.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "bronze": {
+      "trigger": "fletcherstrestle:tournament",
+      "conditions": {
+        "event": "bronze"
+      }
+    },
+    "silver": {
+      "trigger": "fletcherstrestle:tournament",
+      "conditions": {
+        "event": "silver"
+      }
+    },
+    "gold": {
+      "trigger": "fletcherstrestle:tournament",
+      "conditions": {
+        "event": "gold"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bronze",
+      "silver",
+      "gold"
+    ]
+  ]
+}

@@ -221,39 +221,35 @@ public class ModularBowItem extends BowItem {
         BowAssembly assembly = stack.get(ModDataComponents.BOW_ASSEMBLY.get());
 
         // Quiver swap: put the selected arrows where vanilla looks for ammo.
-        int quiverInvSlot = -1;
+        CarriedQuiver quiver = null;
         ItemStack quiverStack = ItemStack.EMPTY;
         int quiverSelectedIdx = -1;
         ItemStack extractedArrow = ItemStack.EMPTY;
 
-        // Search the inventory for a quiver
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack invStack = player.getInventory().getItem(i);
-            if (invStack.getItem() instanceof ModularQuiverItem) {
-                int selected = invStack.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
-                List<ItemStack> list = ModularQuiverItem.getQuiverContents(invStack);
+        // The quivers carried, a worn one first
+        for (CarriedQuiver carried : CarriedQuiver.all(player)) {
+            ItemStack invStack = carried.stack();
+            int selected = invStack.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
+            List<ItemStack> list = ModularQuiverItem.getQuiverContents(invStack);
 
-                // Take from the selected slot, or the next one that still has
-                // arrows. Without this fallback a quiver goes dead the moment
-                // the selected slot empties, even with arrows in other slots.
-                int usable = firstUsableSlot(list, selected);
-                if (usable >= 0) {
-                    if (usable != selected) {
-                        invStack.set(ModDataComponents.QUIVER_SELECTED_SLOT.get(), usable);
-                    }
-                    quiverInvSlot = i;
-                    quiverStack = invStack;
-                    quiverSelectedIdx = usable;
-                    extractedArrow = list.get(usable).copy();
-                    break;
+            // Take from the selected slot, or the next one that still has
+            // arrows. Without this fallback a quiver goes dead the moment
+            // the selected slot empties, even with arrows in other slots.
+            int usable = firstUsableSlot(list, selected);
+            if (usable >= 0) {
+                if (usable != selected) {
+                    invStack.set(ModDataComponents.QUIVER_SELECTED_SLOT.get(), usable);
                 }
+                quiver = carried;
+                quiverStack = invStack;
+                quiverSelectedIdx = usable;
+                extractedArrow = list.get(usable).copy();
+                break;
             }
         }
 
-        // SWAP: Temporarily place the selected arrow directly into the player's inventory
-        if (quiverInvSlot != -1) {
-            player.getInventory().setItem(quiverInvSlot, extractedArrow);
-        }
+        // SWAP: lend the selected arrows to vanilla's ammo search
+        ItemStack displaced = quiver != null ? quiver.lend(player, stack, extractedArrow) : ItemStack.EMPTY;
 
         // Vanilla firing.
         // Vanilla finds the arrow we just placed, shoots it, and consumes it.
@@ -282,9 +278,9 @@ public class ModularBowItem extends BowItem {
         }
 
         // Put the quiver back.
-        if (quiverInvSlot != -1) {
+        if (quiver != null) {
             // Get the arrow back (it might be shrunken by 1 now)
-            ItemStack modifiedArrow = player.getInventory().getItem(quiverInvSlot);
+            ItemStack modifiedArrow = quiver.takeBack(player, stack, displaced);
 
             // Put it back inside the Quiver's container
             List<ItemStack> list = ModularQuiverItem.getQuiverContents(quiverStack);
@@ -302,8 +298,7 @@ public class ModularBowItem extends BowItem {
             // and carries the selection along with the arrow it points at.
             ModularQuiverItem.saveQuiverContents(quiverStack, list);
 
-            // SWAP: Put the Quiver back into the player's inventory
-            player.getInventory().setItem(quiverInvSlot, quiverStack);
+            quiver.changed(player);
         }
 
         // Release effects on the shooter.
@@ -461,17 +456,15 @@ public class ModularBowItem extends BowItem {
 
         // Check if the player has a Quiver with an arrow selected
         boolean hasQuiverArrow = false;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack invStack = player.getInventory().getItem(i);
-            if (invStack.getItem() instanceof ModularQuiverItem) {
-                int selected = invStack.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
-                List<ItemStack> list = ModularQuiverItem.getQuiverContents(invStack);
+        for (CarriedQuiver carried : CarriedQuiver.all(player)) {
+            ItemStack invStack = carried.stack();
+            int selected = invStack.getOrDefault(ModDataComponents.QUIVER_SELECTED_SLOT.get(), 0);
+            List<ItemStack> list = ModularQuiverItem.getQuiverContents(invStack);
 
-                // The selected slot has an arrow.
-                if (selected >= 0 && selected < list.size() && !list.get(selected).isEmpty() && list.get(selected).getItem() instanceof net.minecraft.world.item.ArrowItem) {
-                    hasQuiverArrow = true;
-                    break;
-                }
+            // The selected slot has an arrow.
+            if (selected >= 0 && selected < list.size() && !list.get(selected).isEmpty() && list.get(selected).getItem() instanceof net.minecraft.world.item.ArrowItem) {
+                hasQuiverArrow = true;
+                break;
             }
         }
 

@@ -30,6 +30,11 @@
       "type": "patchouli:text",
       "title": "Trophies",
       "text": "Set an $(l)antler$() down and it lies on the ground like a shed, or shows on a wall. Use a second on it and the pair becomes a $(l)rack$() on a felt skull cap: standing out from the wall like a mounted buck, or set on the ground like a rack on a shelf.$(br2)Use $(l)planks$() on a wall mount to back it with a plaque in that wood; an $(l)axe$() takes the plaque off again."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "In the Kitchen",
+      "text": "Venison is meat to wolves as well as eagles. With $(l)Farmer's Delight$(), a knife on the cutting board minces it, and it goes into any of its dishes that take meat."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "parent": "fletcherstrestle:marksmanship/on_the_podium",
+  "display": {
+    "icon": {
+      "id": "fletcherstrestle:archery_target"
+    },
+    "title": {
+      "translate": "advancement.fletcherstrestle.perfect_end.title"
+    },
+    "description": {
+      "translate": "advancement.fletcherstrestle.perfect_end.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "perfect_end": {
+      "trigger": "fletcherstrestle:tournament",
+      "conditions": {
+        "event": "perfect_end"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "perfect_end"
+    ]
+  ]
+}
