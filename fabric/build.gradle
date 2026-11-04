@@ -1,0 +1,57 @@
+plugins {
+    id 'multiloader-loader'
+    id 'fabric-loom'
+}
+
+base.archivesName = 'fletchers-trestle-Fabric'
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_mappings_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+loom {
+    accessWidenerPath = rootProject.file("common/src/main/resources/${mod_id}.accesswidener")
+    mixin {
+        defaultRefmapName = "${mod_id}.refmap.json"
+    }
+    runs {
+        client {
+            client()
+            configName = 'Fabric Client'
+            ideConfigGenerated true
+            runDir 'run-fabric'
+        }
+        server {
+            server()
+            configName = 'Fabric Server'
+            ideConfigGenerated true
+            runDir 'run-fabric-server'
+        }
+    }
+}
+
+tasks.named('processResources', ProcessResources) {
+    var replaceProperties = [
+            mod_id                 : mod_id,
+            mod_name               : mod_name.trim(),
+            mod_version            : mod_version,
+            mod_license            : mod_license,
+            mod_authors            : mod_authors,
+            // fabric.mod.json is JSON: keep the description's line break escaped
+            mod_description        : mod_description.trim().replace('\n', '\\n').replace('"', '\\"'),
+            minecraft_version      : minecraft_version,
+            fabric_loader_version  : fabric_loader_min_version,
+    ]
+    inputs.properties replaceProperties
+    // NeoForge's access transformer rides along in common's resources; Fabric uses the access widener.
+    exclude 'META-INF/accesstransformer.cfg'
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}

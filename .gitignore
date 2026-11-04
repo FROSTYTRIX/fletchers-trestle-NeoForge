@@ -34,6 +34,8 @@ bin/
 
 ### Minecraft Modding ###
 run/
+run-fabric/
+run-fabric-server/
 !**/src/**/run/
 **/src/generated/**/.cache/
 repo/

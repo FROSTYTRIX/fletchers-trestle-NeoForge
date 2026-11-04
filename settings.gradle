@@ -1,9 +1,19 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
     }
 }
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+rootProject.name = 'fletchers-trestle-NeoForge'
+
+// common: code and resources that only touch vanilla Minecraft, compiled into both jars.
+// neoforge, fabric: each loader's glue, and the jar that ships for it.
+include 'common', 'neoforge', 'fabric'

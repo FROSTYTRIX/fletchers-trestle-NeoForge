@@ -1,0 +1,40 @@
+// Loader-neutral code, compiled here against plain Minecraft (NeoForm) so nothing from a loader
+// can creep in. Its sources and resources are built into the neoforge and fabric jars.
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    neoFormVersion = neo_form_version
+    accessTransformers.from file('src/main/resources/META-INF/accesstransformer.cfg')
+    parchment {
+        mappingsVersion = parchment_mappings_version
+        minecraftVersion = parchment_minecraft_version
+    }
+}
+
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+dependencies {
+    // Both loaders bundle Mixin and MixinExtras, so common's mixins can use them.
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava file('src/main/java')
+    commonResources file('src/main/resources')
+    commonResources file('src/generated/resources')
+}

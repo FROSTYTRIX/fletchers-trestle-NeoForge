@@ -1,0 +1,26 @@
+package net.frostytrix.fletcherstrestle.garrison;
+
+import net.frostytrix.fletcherstrestle.registry.Registrar;
+import net.frostytrix.fletcherstrestle.registry.RegistryEntry;
+import com.google.common.collect.ImmutableSet;
+import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.frostytrix.fletcherstrestle.block.ModBlocks;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+
+/** Points of interest: how a golem finds the emplacements around it without scanning blocks. */
+public final class ModPoiTypes {
+    private ModPoiTypes() {
+    }
+
+    public static final Registrar<PoiType> POI_TYPES =
+            Registrar.create(Registries.POINT_OF_INTEREST_TYPE);
+
+    // No tickets: golems share posts, and the block entity's crew claim keeps two
+    // from manning the same one.
+    public static final RegistryEntry<PoiType, PoiType> EMPLACEMENT = POI_TYPES.register("emplacement",
+            () -> new PoiType(ImmutableSet.copyOf(ModBlocks.EMPLACEMENT.get().getStateDefinition().getPossibleStates()), 0, 1));
+
+    public static void register() {
+    }
+}

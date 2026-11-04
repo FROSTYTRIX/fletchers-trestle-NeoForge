@@ -1,0 +1,50 @@
+// Applied to every module: Java 21, the mod's version and group, and the shared repositories.
+plugins {
+    id 'java-library'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+// Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven {
+        name = "Jared's maven"
+        url = 'https://maven.blamejared.com/'
+    }
+    maven {
+        name = 'ModMaven' // Fallback mirror
+        url = 'https://modmaven.dev'
+    }
+    maven {
+        name = 'Modrinth' // Jade / TheOneProbe / WTHIT / Curios and the mods we test against
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'ParchmentMC'
+        url = 'https://maven.parchmentmc.org/'
+        content { includeGroup 'org.parchmentmc.data' }
+    }
+    maven {
+        name = 'Sponge' // Mixin, for common's compile classpath
+        url = 'https://repo.spongepowered.org/repository/maven-public/'
+        content { includeGroupAndSubgroups 'org.spongepowered' }
+    }
+    mavenCentral()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
