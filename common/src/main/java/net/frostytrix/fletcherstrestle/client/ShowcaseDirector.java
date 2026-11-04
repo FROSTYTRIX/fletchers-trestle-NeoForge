@@ -43,12 +43,21 @@ public final class ShowcaseDirector {
     private ShowcaseDirector() {
     }
 
-    /** Called at the end of every client tick by each loader; does nothing outside development. */
+    private static int idle;
+
     public static void onClientTick() {
         if (finished || !Services.PLATFORM.isDevelopment()) return;
         String path = System.getProperty(PROPERTY);
         Minecraft minecraft = Minecraft.getInstance();
-        if (path == null || minecraft.player == null || minecraft.level == null) return;
+        if (path == null) return;
+        if (minecraft.player == null || minecraft.level == null) {
+            // Waiting for the world: say what's in the way, in case a prompt is holding it up.
+            if (++idle % 200 == 0) {
+                FletcherTrestle.LOGGER.info("[showcase] waiting for the world, on screen: {}",
+                        minecraft.screen == null ? "none" : minecraft.screen.getClass().getName() + " " + minecraft.screen.getTitle().getString());
+            }
+            return;
+        }
         if (script == null) {
             script = load(Path.of(path));
             if (script == null) {
