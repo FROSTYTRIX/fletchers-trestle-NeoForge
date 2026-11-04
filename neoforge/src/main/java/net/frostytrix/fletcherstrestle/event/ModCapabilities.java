@@ -4,6 +4,8 @@ import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.block.entity.ModBlockEntities;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.frostytrix.fletcherstrestle.neoforge.storage.SlotsHandler;
+import net.frostytrix.fletcherstrestle.neoforge.storage.TankHandler;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -16,21 +18,21 @@ public class ModCapabilities {
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 ModBlockEntities.DIPPING_VAT_BE.get(),
-                (blockEntity, direction) -> blockEntity.getFluidTank()
+                (blockEntity, direction) -> new TankHandler(blockEntity.getFluidTank())
         );
 
         // Steam Box: water-only tank exposed to pipes/pumps from other mods.
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 ModBlockEntities.STEAM_BOX_BE.get(),
-                (blockEntity, direction) -> blockEntity.getFluidTank()
+                (blockEntity, direction) -> new TankHandler(blockEntity.getFluidTank())
         );
 
         // Steam Box: hopper/pipe automation: insert raw limbs, extract finished ones.
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntities.STEAM_BOX_BE.get(),
-                (blockEntity, direction) -> blockEntity.getAutomationHandler()
+                (blockEntity, direction) -> new SlotsHandler(blockEntity.getAutomationHandler())
         );
     }
 }

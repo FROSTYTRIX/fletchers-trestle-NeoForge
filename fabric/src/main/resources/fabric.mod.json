@@ -12,9 +12,13 @@
     "client": ["net.frostytrix.fletcherstrestle.fabric.FletcherTrestleFabricClient"]
   },
   "accessWidener": "${mod_id}.accesswidener",
+  "suggests": {
+    "patchouli": "*"
+  },
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": "*",
+    "forgeconfigapiport": ">=${forge_config_api_port_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=21"
   }

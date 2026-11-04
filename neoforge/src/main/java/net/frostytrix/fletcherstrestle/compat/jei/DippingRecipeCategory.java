@@ -117,7 +117,8 @@ public class DippingRecipeCategory implements IRecipeCategory<DippingRecipe> {
                 .setFluidRenderer(recipe.fluidAmount(), false, 16, 16)
                 .addTooltipCallback((recipeSlotView, tooltip) -> {
                     recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fluidStack -> {
-                        PotionContents contents = net.frostytrix.fletcherstrestle.fluid.PotionFluid.contents(fluidStack);
+                        PotionContents contents = net.frostytrix.fletcherstrestle.fluid.PotionFluid.contents(
+                                net.frostytrix.fletcherstrestle.neoforge.storage.NeoForgeFluids.fromNeo(fluidStack));
                         if (!contents.equals(PotionContents.EMPTY)) {
                             tooltip.clear(); // drop the default "Water" line
                             ItemStack dummyPotion = new ItemStack(Items.POTION);

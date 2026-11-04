@@ -289,8 +289,8 @@ public final class ModCommands {
                                 })))
                 .then(Commands.literal("reset").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
-                    p.setData(ModAttachments.ARCHERY_XP.get(), 0);
-                    p.setData(ModAttachments.ARCHERY_SKILLS.get(), ArcherySkills.EMPTY);
+                    ModAttachments.ARCHERY_XP.set(p, 0);
+                    ModAttachments.ARCHERY_SKILLS.set(p, ArcherySkills.EMPTY);
                     ArcheryProgression.syncToClient(p);
                     c.getSource().sendSuccess(() -> Component.literal("Archery progress reset."), false);
                     return 1;
@@ -298,10 +298,8 @@ public final class ModCommands {
                 .then(Commands.literal("max").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     int maxRanks = ArcherySkill.MAX_RANK;
-                    p.setData(ModAttachments.ARCHERY_XP.get(),
-                            ArcheryProgression.xpForLevel(maxRanks * ArcherySkill.values().length));
-                    p.setData(ModAttachments.ARCHERY_SKILLS.get(),
-                            new ArcherySkills(maxRanks, maxRanks, maxRanks));
+                    ModAttachments.ARCHERY_XP.set(p, ArcheryProgression.xpForLevel(maxRanks * ArcherySkill.values().length));
+                    ModAttachments.ARCHERY_SKILLS.set(p, new ArcherySkills(maxRanks, maxRanks, maxRanks));
                     ArcheryProgression.syncToClient(p);
                     c.getSource().sendSuccess(() -> Component.literal("Maxed all archery skills."), false);
                     return 1;

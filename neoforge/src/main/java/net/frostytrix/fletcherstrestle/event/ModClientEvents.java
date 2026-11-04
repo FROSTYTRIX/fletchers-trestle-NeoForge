@@ -1,5 +1,6 @@
 package net.frostytrix.fletcherstrestle.event;
 
+import net.frostytrix.fletcherstrestle.platform.Services;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.frostytrix.fletcherstrestle.block.entity.ModBlockEntities;
@@ -33,7 +34,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import static net.frostytrix.fletcherstrestle.FletcherTrestle.MOD_ID;
 
@@ -180,7 +180,7 @@ public class ModClientEvents {
                 if (delta != 0) {
                     // Scroll down cycles right, scroll up cycles left.
                     boolean cycleRight = delta < 0;
-                    PacketDistributor.sendToServer(new QuiverSlotPacket(cycleRight));
+                    Services.NETWORK.sendToServer(new QuiverSlotPacket(cycleRight));
                     // Pop the Quiver HUD open so the change is visible.
                     QuiverHudOverlay.displayTicks = 60; // 3 seconds
                 }

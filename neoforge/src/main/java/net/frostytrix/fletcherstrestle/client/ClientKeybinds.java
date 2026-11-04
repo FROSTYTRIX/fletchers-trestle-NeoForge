@@ -1,5 +1,6 @@
 package net.frostytrix.fletcherstrestle.client;
 
+import net.frostytrix.fletcherstrestle.platform.Services;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.network.QuiverSlotPacket;
@@ -63,13 +64,13 @@ public class ClientKeybinds {
 
         // Handle Keybinds
         while (CYCLE_LEFT.consumeClick()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new QuiverSlotPacket(false));
+            Services.NETWORK.sendToServer(new QuiverSlotPacket(false));
             // Only resets the timer, so the slide-in doesn't replay while it's already open.
             QuiverHudOverlay.displayTicks = 60;
         }
 
         while (CYCLE_RIGHT.consumeClick()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new QuiverSlotPacket(true));
+            Services.NETWORK.sendToServer(new QuiverSlotPacket(true));
             QuiverHudOverlay.displayTicks = 60;
         }
 

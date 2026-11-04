@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "net.frostytrix.fletcherstrestle.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ArrowSlitModelDataMixin",
+    "ModularArrowSpawnDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

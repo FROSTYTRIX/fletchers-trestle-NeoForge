@@ -96,19 +96,19 @@ public class ModEvents {
                 .map(bow::getEnchantmentLevel).orElse(0);
         if (rank <= 0) return;
 
-        var attachment = net.frostytrix.fletcherstrestle.progression.ModAttachments.FOLLOW_THROUGH_STREAK.get();
+        var attachment = net.frostytrix.fletcherstrestle.progression.ModAttachments.FOLLOW_THROUGH_STREAK;
 
         if (event.getRayTraceResult().getType() != HitResult.Type.ENTITY) {
             // Missed: the run is over.
-            shooter.setData(attachment, 0);
+            attachment.set(shooter, 0);
             return;
         }
 
-        int streak = Math.min(FOLLOW_THROUGH_CAP, shooter.getData(attachment));
+        int streak = Math.min(FOLLOW_THROUGH_CAP, attachment.get(shooter));
         if (streak > 0) {
             arrow.setBaseDamage(arrow.getBaseDamage() * (1.0 + FOLLOW_THROUGH_STEP * rank * streak));
         }
-        shooter.setData(attachment, Math.min(FOLLOW_THROUGH_CAP, streak + 1));
+        attachment.set(shooter, Math.min(FOLLOW_THROUGH_CAP, streak + 1));
     }
 
     @SubscribeEvent

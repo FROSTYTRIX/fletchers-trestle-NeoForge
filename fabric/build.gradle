@@ -13,6 +13,13 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // The server and client configs are NeoForge ModConfigSpecs, run on Fabric by Forge Config API Port.
+    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+
+    // Patchouli: optional guidebook, loaded in dev.
+    modCompileOnly "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
+    modLocalRuntime "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
 }
 
 loom {
@@ -47,6 +54,7 @@ tasks.named('processResources', ProcessResources) {
             mod_description        : mod_description.trim().replace('\n', '\\n').replace('"', '\\"'),
             minecraft_version      : minecraft_version,
             fabric_loader_version  : fabric_loader_min_version,
+            forge_config_api_port_version: forge_config_api_port_version,
     ]
     inputs.properties replaceProperties
     // NeoForge's access transformer rides along in common's resources; Fabric uses the access widener.

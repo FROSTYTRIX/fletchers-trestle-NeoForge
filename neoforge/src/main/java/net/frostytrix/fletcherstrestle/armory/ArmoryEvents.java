@@ -24,7 +24,6 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,13 +49,6 @@ public final class ArmoryEvents {
     private static final String ROLLED = "fletcherstrestle:armory_rolled";
 
     @SubscribeEvent
-    public static void registerDataMaps(RegisterDataMapTypesEvent event) {
-        event.register(MobArmory.DATA_MAP);
-        event.register(NativeWoods.DATA_MAP);
-        event.register(net.frostytrix.fletcherstrestle.component.GarlandFeather.DATA_MAP);
-    }
-
-    @SubscribeEvent
     public static void onMobJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)) return;
         if (!(event.getEntity() instanceof Mob mob) || !FletcherConfig.ARMED_MOBS.get()) return;
@@ -69,7 +61,7 @@ public final class ArmoryEvents {
 
         var key = BuiltInRegistries.ENTITY_TYPE.getResourceKey(mob.getType());
         if (key.isEmpty()) return;
-        MobArmory armory = BuiltInRegistries.ENTITY_TYPE.getData(MobArmory.DATA_MAP, key.get());
+        MobArmory armory = MobArmory.DATA_MAP.get(BuiltInRegistries.ENTITY_TYPE.getHolderOrThrow(key.get()));
         if (armory == null) return;
 
         ItemStack held = mob.getItemInHand(InteractionHand.MAIN_HAND);
@@ -182,7 +174,7 @@ public final class ArmoryEvents {
     private static List<String> signatureWoods(MobArmory armory, ServerLevel level, Mob mob, List<String> common) {
         List<String> woods = new ArrayList<>(armory.woods());
         if (armory.nativeWoods()) {
-            NativeWoods growsHere = level.getBiome(mob.blockPosition()).getData(NativeWoods.DATA_MAP);
+            NativeWoods growsHere = NativeWoods.DATA_MAP.get(level.getBiome(mob.blockPosition()));
             if (growsHere != null) {
                 woods.addAll(growsHere.woods());
             }

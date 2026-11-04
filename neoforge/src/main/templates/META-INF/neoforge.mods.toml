@@ -115,3 +115,6 @@ config = "mixins.fletcherstrestle.client.json"
 
 [[mixins]]
 config = "mixins.fletcherstrestle.json"
+
+[[mixins]]
+config = "mixins.fletcherstrestle.neoforge.json"

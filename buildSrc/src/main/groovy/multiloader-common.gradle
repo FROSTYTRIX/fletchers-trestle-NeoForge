@@ -30,6 +30,11 @@ repositories {
         content { includeGroup 'org.parchmentmc.data' }
     }
     maven {
+        name = 'Fuzs' // Forge Config API Port: NeoForge's config classes on Fabric and in common
+        url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+        content { includeGroup 'fuzs.forgeconfigapiport' }
+    }
+    maven {
         name = 'Sponge' // Mixin, for common's compile classpath
         url = 'https://repo.spongepowered.org/repository/maven-public/'
         content { includeGroupAndSubgroups 'org.spongepowered' }

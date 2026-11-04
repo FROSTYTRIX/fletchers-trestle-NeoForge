@@ -47,7 +47,8 @@ public class ModClientFluidEvents {
             // Dynamic colour: tint to the stored potion's colour.
             @Override
             public int getTintColor(FluidStack stack) {
-                PotionContents contents = net.frostytrix.fletcherstrestle.fluid.PotionFluid.contents(stack);
+                PotionContents contents = net.frostytrix.fletcherstrestle.fluid.PotionFluid.contents(
+                        net.frostytrix.fletcherstrestle.neoforge.storage.NeoForgeFluids.fromNeo(stack));
                 if (!contents.equals(PotionContents.EMPTY)) {
                     return contents.getColor() | 0xFF000000;
                 }

@@ -1,0 +1,68 @@
+package net.frostytrix.fletcherstrestle.platform;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Supplier;
+
+/** Loader hooks that don't fit anywhere else. */
+public interface Platform {
+    boolean isModLoaded(String modId);
+
+    /** True in the game client (singleplayer included), false on a dedicated server. */
+    boolean isClient();
+
+    /** The running server, if this side has one. */
+    @Nullable
+    MinecraftServer currentServer();
+
+    /** Saved flags of the mod's own on an entity: NeoForge's persistent data, a Fabric data attachment. */
+    CompoundTag persistentData(Entity entity);
+
+    /** A player another mod is faking (machines and the like), not a person. */
+    boolean isFakePlayer(Player player);
+
+    SpawnEggItem spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight,
+                          Item.Properties properties);
+
+    /** Lets other mods change a bow's charge as it looses, or cancel the shot with a negative charge. */
+    int onArrowLoose(ItemStack bow, Level level, Player player, int charge, boolean hasAmmo);
+
+    /** Lets other mods (seasons, say) stop a crop growing. {@code grow} is the crop's own roll. */
+    boolean canCropGrow(ServerLevel level, BlockPos pos, BlockState state, boolean grow);
+
+    /** How fast a crop grows here, from its farmland and neighbours (NeoForge lets modded farmland count). */
+    float cropGrowthSpeed(BlockState state, BlockGetter level, BlockPos pos);
+
+    /** Light a block gives off where it stands (NeoForge lets blocks vary it by position). */
+    int lightEmission(BlockState state, BlockGetter level, BlockPos pos);
+
+    /** Tells other mods a crop grew. */
+    void cropGrown(ServerLevel level, BlockPos pos, BlockState state);
+
+    /**
+     * A value kept on entities. Saved with the entity when it has a codec, and carried over to a
+     * respawned player when {@code copyOnDeath}. Create attachments while the mod loads.
+     */
+    <T> DataAttachment<T> attachment(String name, Supplier<T> defaultValue, @Nullable Codec<T> codec, boolean copyOnDeath);
+
+    /** A data map of the mod's on a registry; {@code synced} sends it to clients too. Create while the mod loads. */
+    <R, T> DataMap<R, T> dataMap(ResourceKey<Registry<R>> registry, String name, Codec<T> codec,
+                                 boolean synced);
+}

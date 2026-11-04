@@ -1,6 +1,5 @@
 package net.frostytrix.fletcherstrestle.client.model;
 
-import net.frostytrix.fletcherstrestle.block.entity.ArrowSlitBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -12,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -31,6 +31,9 @@ import java.util.List;
  * </ul>
  */
 public class ArrowSlitBakedModel extends BakedModelWrapper<BakedModel> {
+    /** Model-data key: the block an arrow slit is disguised as (see ArrowSlitModelDataMixin). */
+    public static final ModelProperty<BlockState> MIMIC = new ModelProperty<>();
+
 
     public ArrowSlitBakedModel(BakedModel original) {
         super(original);
@@ -38,7 +41,7 @@ public class ArrowSlitBakedModel extends BakedModelWrapper<BakedModel> {
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
-        BlockState mimic = data.get(ArrowSlitBlockEntity.MIMIC);
+        BlockState mimic = data.get(MIMIC);
         if (mimic != null && !mimic.isAir()) {
             return mimicModel(mimic).getRenderTypes(mimic, rand, ModelData.EMPTY);
         }
@@ -48,7 +51,7 @@ public class ArrowSlitBakedModel extends BakedModelWrapper<BakedModel> {
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
                                     ModelData data, @Nullable RenderType renderType) {
-        BlockState mimic = data.get(ArrowSlitBlockEntity.MIMIC);
+        BlockState mimic = data.get(MIMIC);
         List<BakedQuad> slitQuads = super.getQuads(state, side, rand, data, renderType);
         if (mimic == null || mimic.isAir()) {
             // No disguise: still box-UV the placeholder onto its own texture so it
@@ -82,7 +85,7 @@ public class ArrowSlitBakedModel extends BakedModelWrapper<BakedModel> {
 
     @Override
     public TextureAtlasSprite getParticleIcon(ModelData data) {
-        BlockState mimic = data.get(ArrowSlitBlockEntity.MIMIC);
+        BlockState mimic = data.get(MIMIC);
         if (mimic != null && !mimic.isAir()) {
             return mimicModel(mimic).getParticleIcon(ModelData.EMPTY);
         }

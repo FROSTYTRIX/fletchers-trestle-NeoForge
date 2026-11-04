@@ -55,7 +55,7 @@ public class FletcherTrestleNeoForge {
         ModLootModifiers.register(modEventBus);
         net.frostytrix.fletcherstrestle.loot.ModLootFunctions.register();
         ModFluidTypes.FLUID_TYPES.register(modEventBus);
-        ModFluids.FLUIDS.register(modEventBus);
+        ModFluids.register();
         ModSounds.register();
         ModFeatures.register();
         net.frostytrix.fletcherstrestle.worldgen.ModStructureTypes.register();
@@ -66,7 +66,11 @@ public class FletcherTrestleNeoForge {
         // Data-driven crossbow attachments (crossbow_attachment/<id>.json, synced to clients).
         ModCrossbowAttachments.register();
         // Per-player archery XP data attachment.
-        ModAttachments.register(modEventBus);
+        ModAttachments.register();
+        // Data maps (mob armory, native woods, garland feathers) are made as their classes load.
+        net.frostytrix.fletcherstrestle.armory.MobArmory.register();
+        net.frostytrix.fletcherstrestle.armory.NativeWoods.register();
+        net.frostytrix.fletcherstrestle.component.GarlandFeather.register();
         // Custom advancement triggers.
         ModCriteria.register();
 

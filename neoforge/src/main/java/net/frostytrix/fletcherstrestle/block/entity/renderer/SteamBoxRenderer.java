@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.frostytrix.fletcherstrestle.neoforge.storage.NeoForgeFluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Matrix4f;
 
@@ -34,7 +35,7 @@ public class SteamBoxRenderer implements BlockEntityRenderer<SteamBoxBlockEntity
 
     @Override
     public void render(SteamBoxBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        FluidStack fluidStack = blockEntity.fluidTank.getFluid();
+        FluidStack fluidStack = NeoForgeFluids.toNeo(blockEntity.fluidTank.getFluid());
         if (fluidStack.isEmpty()) return;
 
         IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluidStack.getFluid());
