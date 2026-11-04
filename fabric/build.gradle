@@ -23,6 +23,14 @@ dependencies {
     // The server and client configs are NeoForge ModConfigSpecs, run on Fabric by Forge Config API Port.
     modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
 
+    // JEI: optional recipe viewer, loaded in dev (the plugin is common's compat/jei).
+    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    modLocalRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+
+    // Tooltip mods: the plugins are common's compat/jade and compat/wthit.
+    modCompileOnly "maven.modrinth:jade:${jade_fabric_version}"
+    modCompileOnly "maven.modrinth:wthit:${wthit_fabric_version}"
+
     // Patchouli: optional guidebook, loaded in dev.
     modCompileOnly "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
     modLocalRuntime "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"

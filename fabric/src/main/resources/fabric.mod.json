@@ -10,7 +10,9 @@
   "entrypoints": {
     "main": ["net.frostytrix.fletcherstrestle.fabric.FletcherTrestleFabric"],
     "client": ["net.frostytrix.fletcherstrestle.fabric.FletcherTrestleFabricClient"],
-    "fabric-gametest": ["net.frostytrix.fletcherstrestle.fabric.gametest.FabricGameTests"]
+    "fabric-gametest": ["net.frostytrix.fletcherstrestle.fabric.gametest.FabricGameTests"],
+    "jei_mod_plugin": ["net.frostytrix.fletcherstrestle.compat.jei.FletchersTrestleJeiPlugin"],
+    "jade": ["net.frostytrix.fletcherstrestle.compat.jade.FletcherJadePlugin"]
   },
   "accessWidener": "${mod_id}.accesswidener",
   "mixins": [
@@ -22,7 +24,8 @@
     "fletcherstrestle.fabric.mixins.json"
   ],
   "suggests": {
-    "patchouli": "*"
+    "patchouli": "*",
+    "jei": "*"
   },
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",

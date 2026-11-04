@@ -32,6 +32,7 @@ public class FletchersTrestleJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        JeiFluids.bucket = registration.getJeiHelpers().getPlatformFluidHelper().bucketVolume();
         registration.addRecipeCategories(
                 new FletchingRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new ArrowRecipeCategory(registration.getJeiHelpers().getGuiHelper()),

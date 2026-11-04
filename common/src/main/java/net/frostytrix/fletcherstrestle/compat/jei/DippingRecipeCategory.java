@@ -6,7 +6,6 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -20,6 +19,7 @@ import net.frostytrix.fletcherstrestle.item.ModItems;
 import net.frostytrix.fletcherstrestle.recipe.DippingRecipe;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -27,7 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,35 +104,32 @@ public class DippingRecipeCategory implements IRecipeCategory<DippingRecipe> {
         String fluidPotionId = recipe.requiredPotion().orElse(
                 isModularPotion ? "minecraft:strong_regeneration" : null);
 
-        FluidStack fluidToDisplay = new FluidStack(
-                ModFluids.LIQUID_POTION_SOURCE.get(), recipe.fluidAmount());
-        if (fluidPotionId != null) {
-            BuiltInRegistries.POTION.getHolder(ResourceLocation.parse(fluidPotionId)).ifPresent(potion ->
-                    fluidToDisplay.set(DataComponents.POTION_CONTENTS, new PotionContents(potion)));
-        }
+        PotionContents shown = fluidPotionId == null ? PotionContents.EMPTY
+                : BuiltInRegistries.POTION.getHolder(ResourceLocation.parse(fluidPotionId))
+                        .map(PotionContents::new).orElse(PotionContents.EMPTY);
+        DataComponentPatch fluidComponents = shown.equals(PotionContents.EMPTY) ? DataComponentPatch.EMPTY
+                : DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, shown).build();
 
         builder.addSlot(RecipeIngredientRole.INPUT, 43, 22)
-                .addIngredient(NeoForgeTypes.FLUID_STACK, fluidToDisplay)
-                .setFluidRenderer(recipe.fluidAmount(), false, 16, 16)
+                .addFluidStack(ModFluids.LIQUID_POTION_SOURCE.get(), JeiFluids.units(recipe.fluidAmount()), fluidComponents)
+                .setFluidRenderer(JeiFluids.units(recipe.fluidAmount()), false, 16, 16)
                 .addTooltipCallback((recipeSlotView, tooltip) -> {
-                    recipeSlotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fluidStack -> {
-                        PotionContents contents = net.frostytrix.fletcherstrestle.fluid.PotionFluid.contents(
-                                net.frostytrix.fletcherstrestle.neoforge.storage.NeoForgeFluids.fromNeo(fluidStack));
-                        if (!contents.equals(PotionContents.EMPTY)) {
-                            tooltip.clear(); // drop the default "Water" line
-                            ItemStack dummyPotion = new ItemStack(Items.POTION);
-                            dummyPotion.set(DataComponents.POTION_CONTENTS, contents);
-                            // For modular arrows, the fluid is just an example,
-                            // any potion works. Make that clear in the tooltip.
-                            if (recipe.requiredPotion().isEmpty()) {
-                                tooltip.add(0, Component.translatable("jei.fletcherstrestle.any_potion", dummyPotion.getHoverName())
-                                        .withStyle(ChatFormatting.AQUA));
-                            } else {
-                                tooltip.add(0, Component.translatable("jei.fletcherstrestle.fluid", dummyPotion.getHoverName()));
-                            }
-                            tooltip.add(Component.literal(fluidStack.getAmount() + " mB").withStyle(ChatFormatting.GRAY));
+                    // The slot only ever holds the fluid set above.
+                    PotionContents contents = shown;
+                    if (!contents.equals(PotionContents.EMPTY)) {
+                        tooltip.clear(); // drop the default "Water" line
+                        ItemStack dummyPotion = new ItemStack(Items.POTION);
+                        dummyPotion.set(DataComponents.POTION_CONTENTS, contents);
+                        // For modular arrows, the fluid is just an example,
+                        // any potion works. Make that clear in the tooltip.
+                        if (recipe.requiredPotion().isEmpty()) {
+                            tooltip.add(0, Component.translatable("jei.fletcherstrestle.any_potion", dummyPotion.getHoverName())
+                                    .withStyle(ChatFormatting.AQUA));
+                        } else {
+                            tooltip.add(0, Component.translatable("jei.fletcherstrestle.fluid", dummyPotion.getHoverName()));
                         }
-                    });
+                        tooltip.add(Component.literal(recipe.fluidAmount() + " mB").withStyle(ChatFormatting.GRAY));
+                    }
                 });
 
         // Output slot

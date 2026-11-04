@@ -67,8 +67,8 @@ public class SteamingRecipeCategory implements IRecipeCategory<SteamingRecipe> {
     public void setRecipe(IRecipeLayoutBuilder builder, SteamingRecipe recipe, IFocusGroup focuses) {
         // Fluid Slot (Hovering above the input)
         builder.addSlot(RecipeIngredientRole.CATALYST, 15, 2)
-                .addFluidStack(Fluids.WATER, recipe.getWaterAmount())
-                .setFluidRenderer(recipe.getWaterAmount(), false, 16, 16);
+                .addFluidStack(Fluids.WATER, JeiFluids.units(recipe.getWaterAmount()))
+                .setFluidRenderer(JeiFluids.units(recipe.getWaterAmount()), false, 16, 16);
 
         // Input Slot (Middle Left)
         builder.addSlot(RecipeIngredientRole.INPUT, 15, 22)
