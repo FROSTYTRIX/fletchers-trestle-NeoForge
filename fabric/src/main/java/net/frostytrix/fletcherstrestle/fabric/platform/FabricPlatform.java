@@ -53,6 +53,11 @@ public class FabricPlatform implements Platform {
     }
 
     @Override
+    public boolean isDevelopment() {
+        return FabricLoader.getInstance().isDevelopmentEnvironment();
+    }
+
+    @Override
     public boolean isClient() {
         return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
     }
@@ -117,6 +122,11 @@ public class FabricPlatform implements Platform {
     @Override
     public net.minecraft.world.item.CreativeModeTab.Builder creativeTab(net.minecraft.resources.ResourceLocation after) {
         return net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder();
+    }
+
+    @Override
+    public boolean sendsEntitySpawnData() {
+        return false;
     }
 
     @Override

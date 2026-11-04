@@ -85,8 +85,7 @@ public class QuiverBakedModel implements BakedModel {
     private static final int FRONT_DYE = 3;
     private static final int DETAIL = 4;
 
-    /** The tint index the dyed leather is drawn with: clear of the arrow's own, 0 to 3. */
-    public static final int DYE_TINT = 16;
+    public static final int DYE_TINT = TintIndices.QUIVER_DYE;
 
     private final BakedModel quiver;
     private final BakedModel empty;

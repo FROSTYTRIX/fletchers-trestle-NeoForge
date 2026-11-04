@@ -71,6 +71,12 @@ public class ModNetworking {
         );
 
         // Client → Server : refresh an open board, or enter its round
+        registrar.toClient(
+                ArrowVelocityPayload.TYPE,
+                ArrowVelocityPayload.CODEC,
+                ArrowVelocityPayload::handle
+        );
+
         registrar.toServer(
                 RangeBoardRequestPacket.TYPE,
                 RangeBoardRequestPacket.CODEC,

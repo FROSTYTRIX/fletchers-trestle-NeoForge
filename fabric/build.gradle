@@ -46,6 +46,15 @@ loom {
             ideConfigGenerated true
             runDir 'run-fabric-server'
         }
+        // Like NeoForge's runShowcase: plays the "Showcase" world in run-fabric/ and follows a shot list
+        // (-Pshots=<file>). See client/ShowcaseDirector.
+        showcase {
+            client()
+            configName = 'Fabric Showcase'
+            runDir 'run-fabric'
+            programArgs '--quickPlaySingleplayer', 'Showcase', '--width', '1920', '--height', '1080'
+            vmArg "-Dfletcherstrestle.showcase=${rootProject.file(project.findProperty('shots') ?: 'run/showcase/shots.txt').absolutePath}"
+        }
         // Starts a server, runs the game tests (fabric/.../gametest) and quits: ./gradlew :fabric:runGametest
         gametest {
             server()

@@ -84,4 +84,13 @@ public final class PotionFluid {
                 .map(key -> key.location().toString())
                 .orElse("");
     }
+
+    /** The colour the liquid is drawn in: its potion's, or water blue when it holds none. ARGB. */
+    public static int tint(LiquidStack stack) {
+        PotionContents contents = contents(stack);
+        if (!contents.equals(PotionContents.EMPTY)) {
+            return contents.getColor() | 0xFF000000;
+        }
+        return 0xFF385DC6;
+    }
 }

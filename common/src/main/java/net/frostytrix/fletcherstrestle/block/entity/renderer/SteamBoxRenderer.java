@@ -1,9 +1,10 @@
 package net.frostytrix.fletcherstrestle.block.entity.renderer;
 
+import net.frostytrix.fletcherstrestle.fluid.LiquidStack;
+import net.frostytrix.fletcherstrestle.client.ClientPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.frostytrix.fletcherstrestle.block.entity.SteamBoxBlockEntity;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -11,9 +12,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.frostytrix.fletcherstrestle.neoforge.storage.NeoForgeFluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Matrix4f;
 
 /**
@@ -35,12 +33,10 @@ public class SteamBoxRenderer implements BlockEntityRenderer<SteamBoxBlockEntity
 
     @Override
     public void render(SteamBoxBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        FluidStack fluidStack = NeoForgeFluids.toNeo(blockEntity.fluidTank.getFluid());
+        LiquidStack fluidStack = blockEntity.fluidTank.getFluid();
         if (fluidStack.isEmpty()) return;
 
-        IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluidStack.getFluid());
-        TextureAtlasSprite waterSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(clientFluid.getStillTexture(fluidStack));
+        TextureAtlasSprite waterSprite = ClientPlatform.INSTANCE.fluidSprite(fluidStack);
 
         float fillRatio = (float) fluidStack.getAmount() / (float) blockEntity.fluidTank.getCapacity();
         float currentHeight = MIN_HEIGHT + ((MAX_HEIGHT - MIN_HEIGHT) * fillRatio);

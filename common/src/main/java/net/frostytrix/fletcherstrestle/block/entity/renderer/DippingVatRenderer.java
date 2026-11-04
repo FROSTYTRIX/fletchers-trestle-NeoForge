@@ -1,5 +1,7 @@
 package net.frostytrix.fletcherstrestle.block.entity.renderer;
 
+import net.frostytrix.fletcherstrestle.fluid.LiquidStack;
+import net.frostytrix.fletcherstrestle.client.ClientPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
@@ -11,9 +13,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.frostytrix.fletcherstrestle.neoforge.storage.NeoForgeFluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Matrix4f;
 
 public class DippingVatRenderer implements BlockEntityRenderer<DippingVatBlockEntity> {
@@ -23,13 +22,11 @@ public class DippingVatRenderer implements BlockEntityRenderer<DippingVatBlockEn
 
     @Override
     public void render(DippingVatBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        FluidStack fluidStack = NeoForgeFluids.toNeo(blockEntity.fluidTank.getFluid());
+        LiquidStack fluidStack = blockEntity.fluidTank.getFluid();
         if (fluidStack.isEmpty()) return;
 
         // Default still texture for the fluid.
-        IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluidStack.getFluid());
-        TextureAtlasSprite waterSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                .apply(clientFluid.getStillTexture(fluidStack));
+        TextureAtlasSprite waterSprite = ClientPlatform.INSTANCE.fluidSprite(fluidStack);
 
         // Flat white mask sprite for the opaque coloured base.
         TextureAtlasSprite whiteSprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
@@ -45,7 +42,7 @@ public class DippingVatRenderer implements BlockEntityRenderer<DippingVatBlockEn
         Matrix4f matrix = poseStack.last().pose();
 
         // The fluid supplies its own tint (see ModClientFluidEvents); force full alpha for the base.
-        int tintColor = clientFluid.getTintColor(fluidStack) | 0xFF000000;
+        int tintColor = ClientPlatform.INSTANCE.fluidTint(fluidStack) | 0xFF000000;
 
         float r = ((tintColor >> 16) & 0xFF) / 255f;
         float g = ((tintColor >> 8) & 0xFF) / 255f;

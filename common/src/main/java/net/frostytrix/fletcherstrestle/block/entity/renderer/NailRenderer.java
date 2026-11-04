@@ -180,7 +180,7 @@ public class NailRenderer implements BlockEntityRenderer<NailBlockEntity> {
      * every garland this nail holds, end to end, with room below for the sag and
      * the pennants.
      */
-    @Override
+    // Overrides NeoForge's IBlockEntityRendererExtension.getRenderBoundingBox (no @Override: vanilla has no such method).
     public AABB getRenderBoundingBox(NailBlockEntity nail) {
         AABB box = new AABB(nail.getBlockPos());
         for (NailBlockEntity.Span span : nail.getSpans()) {

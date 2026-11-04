@@ -1,5 +1,6 @@
 package net.frostytrix.fletcherstrestle.block.entity.renderer;
 
+import net.frostytrix.fletcherstrestle.client.ClientPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
@@ -10,7 +11,6 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -32,10 +32,8 @@ import java.util.WeakHashMap;
  */
 public class EmplacementRenderer implements BlockEntityRenderer<EmplacementBlockEntity> {
 
-    public static final ModelResourceLocation YOKE = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "block/emplacement_yoke"));
-    public static final ModelResourceLocation CRADLE = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "block/emplacement_cradle"));
+    public static final ResourceLocation YOKE = ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "block/emplacement_yoke");
+    public static final ResourceLocation CRADLE = ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "block/emplacement_cradle");
 
     /** How quickly the drawn aim catches up with the synced one, per frame. */
     private static final float SLEW = 0.25f;
@@ -120,16 +118,16 @@ public class EmplacementRenderer implements BlockEntityRenderer<EmplacementBlock
         }
     }
 
-    private static void renderPart(ModelResourceLocation id, PoseStack poseStack, MultiBufferSource buffer,
+    private static void renderPart(ResourceLocation id, PoseStack poseStack, MultiBufferSource buffer,
                                    int light, int overlay) {
         Minecraft minecraft = Minecraft.getInstance();
-        BakedModel model = minecraft.getModelManager().getModel(id);
+        BakedModel model = ClientPlatform.INSTANCE.standaloneModel(id);
         minecraft.getBlockRenderer().getModelRenderer().renderModel(poseStack.last(),
                 buffer.getBuffer(Sheets.cutoutBlockSheet()), null, model, 1.0f, 1.0f, 1.0f, light, overlay);
     }
 
     /** The yoke and crossbow stand above the block, so the culling box has to reach them. */
-    @Override
+    // Overrides NeoForge's IBlockEntityRendererExtension.getRenderBoundingBox (no @Override: vanilla has no such method).
     public AABB getRenderBoundingBox(EmplacementBlockEntity post) {
         return new AABB(post.getBlockPos()).inflate(0.5, 0.0, 0.5).expandTowards(0.0, 1.0, 0.0);
     }

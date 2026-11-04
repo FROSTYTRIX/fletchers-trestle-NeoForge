@@ -24,6 +24,9 @@
   "client": [
     "client.ClientEntityJoinMixin",
     "client.CrossbowArmPoseMixin",
-    "client.HeldCrossbowMixin"
+    "client.FieldOfViewMixin",
+    "client.HeldCrossbowMixin",
+    "client.MouseScrollMixin",
+    "client.MovementInputMixin"
   ]
 }

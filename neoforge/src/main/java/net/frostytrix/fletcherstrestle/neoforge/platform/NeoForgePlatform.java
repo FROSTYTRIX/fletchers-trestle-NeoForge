@@ -47,6 +47,11 @@ public class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public boolean isDevelopment() {
+        return !FMLEnvironment.production;
+    }
+
+    @Override
     public boolean isClient() {
         return FMLEnvironment.dist == Dist.CLIENT;
     }
@@ -111,6 +116,11 @@ public class NeoForgePlatform implements Platform {
     @Override
     public net.minecraft.world.item.CreativeModeTab.Builder creativeTab(net.minecraft.resources.ResourceLocation after) {
         return net.minecraft.world.item.CreativeModeTab.builder().withTabsBefore(after);
+    }
+
+    @Override
+    public boolean sendsEntitySpawnData() {
+        return true;
     }
 
     @Override

@@ -54,11 +54,7 @@ public class ModularBakedModel implements BakedModel {
             .expireAfterWrite(5, TimeUnit.MINUTES)
             .build();
 
-    /**
-     * The layer a dyed bow's grip wrap is drawn on, which is also its tint index:
-     * limb, riser, then the wrap, so the string and a nocked arrow still go over it.
-     */
-    public static final int BOW_GRIP_LAYER = 2;
+    public static final int BOW_GRIP_LAYER = TintIndices.BOW_GRIP_LAYER;
 
     public ModularBakedModel(ModelBaker baker, ModelState modelState, Function<Material, TextureAtlasSprite> spriteGetter,
                              IGeometryBakingContext context, String basePath) {

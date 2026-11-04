@@ -25,6 +25,9 @@ import java.util.function.Supplier;
 public interface Platform {
     boolean isModLoaded(String modId);
 
+    /** True when running from the development workspace, not an installed jar. */
+    boolean isDevelopment();
+
     /** True in the game client (singleplayer included), false on a dedicated server. */
     boolean isClient();
 
@@ -65,6 +68,9 @@ public interface Platform {
 
     /** A creative tab builder; NeoForge places the tab after {@code after}. */
     net.minecraft.world.item.CreativeModeTab.Builder creativeTab(net.minecraft.resources.ResourceLocation after);
+
+    /** Whether entities can send extra data with their spawn packet (NeoForge's IEntityWithComplexSpawn). */
+    boolean sendsEntitySpawnData();
 
     /** Tells other mods a crop grew. */
     void cropGrown(ServerLevel level, BlockPos pos, BlockState state);

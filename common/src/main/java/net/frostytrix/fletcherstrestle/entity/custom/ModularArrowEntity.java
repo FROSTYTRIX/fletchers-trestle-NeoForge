@@ -1,5 +1,7 @@
 package net.frostytrix.fletcherstrestle.entity.custom;
 
+import net.frostytrix.fletcherstrestle.network.ArrowVelocityPayload;
+import net.frostytrix.fletcherstrestle.platform.Services;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.frostytrix.fletcherstrestle.block.custom.RopeBlock;
 import net.frostytrix.fletcherstrestle.component.ArrowAssembly;
@@ -621,8 +623,18 @@ public class ModularArrowEntity extends AbstractArrow {
     //
     // Sending the true velocity ourselves and applying it on the client fixes
     // the rendered trajectory for any speed. On NeoForge these two ride along
-    // with the spawn packet (neoforge's ModularArrowSpawnDataMixin).
+    // with the spawn packet (neoforge's ModularArrowSpawnDataMixin); on Fabric
+    // startSeenByPlayer sends an ArrowVelocityPayload right behind it.
     // ---------------------------------------------------------------
+    @Override
+    public void startSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        if (!Services.PLATFORM.sendsEntitySpawnData()) {
+            Vec3 v = this.getDeltaMovement();
+            Services.NETWORK.sendToPlayer(player, new ArrowVelocityPayload(getId(), v.x, v.y, v.z));
+        }
+    }
+
     public void writeSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         Vec3 v = this.getDeltaMovement();
         buffer.writeDouble(v.x);

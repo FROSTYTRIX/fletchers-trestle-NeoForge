@@ -1,13 +1,9 @@
 package net.frostytrix.fletcherstrestle.client;
 
+import net.frostytrix.fletcherstrestle.platform.Services;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -32,7 +28,6 @@ import java.util.List;
  * {@code shot <name>} saves the screen to {@code screenshots/<name>.png}, and
  * {@code quit} closes the game. Lines starting with {@code #} are skipped.</p>
  */
-@EventBusSubscriber(modid = FletcherTrestle.MOD_ID, value = Dist.CLIENT)
 public final class ShowcaseDirector {
 
     private static final String PROPERTY = "fletcherstrestle.showcase";
@@ -48,9 +43,9 @@ public final class ShowcaseDirector {
     private ShowcaseDirector() {
     }
 
-    @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
-        if (finished || FMLEnvironment.production) return;
+    /** Called at the end of every client tick by each loader; does nothing outside development. */
+    public static void onClientTick() {
+        if (finished || !Services.PLATFORM.isDevelopment()) return;
         String path = System.getProperty(PROPERTY);
         Minecraft minecraft = Minecraft.getInstance();
         if (path == null || minecraft.player == null || minecraft.level == null) return;
@@ -93,7 +88,8 @@ public final class ShowcaseDirector {
                 });
                 case "slot" -> minecraft.player.getInventory().selected = Integer.parseInt(rest);
                 // One right-click with whatever is held, on whatever the crosshair is on.
-                case "use" -> net.minecraft.client.KeyMapping.click(minecraft.options.keyUse.getKey());
+                case "use" -> net.minecraft.client.KeyMapping.click(
+                        com.mojang.blaze3d.platform.InputConstants.getKey(minecraft.options.keyUse.saveString()));
                 case "screens" -> keepScreens = rest.equals("keep");
                 case "hold" -> {
                     holding = Integer.parseInt(rest);
