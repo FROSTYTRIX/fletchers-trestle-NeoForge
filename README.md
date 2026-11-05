@@ -74,7 +74,8 @@ All options are exposed in `fletcherstrestle-common.toml` (located in your `conf
 ## 📦 Installation
 
 1. Install **[NeoForge 21.1.227](https://neoforged.net/)** or **[Fabric](https://fabricmc.net/)** for Minecraft 1.21.1.
-   On Fabric, also install **[Fabric API](https://modrinth.com/mod/fabric-api)** and **[Forge Config API Port](https://modrinth.com/mod/forge-config-api-port)**.
+   On Fabric, also install **[Fabric API](https://modrinth.com/mod/fabric-api)** and **[Forge Config API Port](https://modrinth.com/mod/forge-config-api-port)**
+   (and **[Mod Menu](https://modrinth.com/mod/modmenu)** if you want the config screen in game).
 2. Download the latest `.jar` for your loader from [Modrinth](https://modrinth.com/mod/fletchers-trestle), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/fletchers-trestle) or [GitHub Releases](https://github.com/FROSTYTRIX/fletchers-trestle-NeoForge/releases).
 3. Drop the `.jar` into your `mods/` folder.
 4. Launch the game. Configuration is auto-generated on first run.
@@ -93,6 +94,8 @@ cd fletchers-trestle-NeoForge
 
 Requires **Java 21** and an internet connection for Gradle to download its dependencies.
 The code shared by both loaders is in `common/`; `neoforge/` and `fabric/` hold each loader's own part.
+Game tests: `./gradlew :neoforge:runGameTestServer` and `./gradlew :fabric:runGametest`; `./gradlew :fabric:prodGametest`
+runs the Fabric ones on a real Fabric server against the release jar.
 
 ---
 

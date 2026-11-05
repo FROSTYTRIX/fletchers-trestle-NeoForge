@@ -44,6 +44,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 
 import dev.emi.trinkets.api.TrinketsApi;
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.frostytrix.fletcherstrestle.item.custom.CarriedQuiver;
 
 import net.frostytrix.fletcherstrestle.block.entity.ArrowSlitBlockEntity;
@@ -174,6 +175,10 @@ public class FabricGameTests implements FabricGameTest {
 
     @GameTest(template = "fletcherstrestle:range_test")
     public void quiverWornInTrinketsIsCarried(GameTestHelper helper) {
+        if (!FabricLoader.getInstance().isModLoaded("trinkets")) {
+            helper.succeed(); // nothing to test without Trinkets (the bare production run)
+            return;
+        }
         FakePlayer player = FakePlayer.get(helper.getLevel());
         var slots = TrinketsApi.getTrinketComponent(player).orElseThrow().getInventory();
         helper.assertTrue(slots.containsKey("chest") && slots.get("chest").containsKey("back"), "players have no back slot: " + slots.keySet());

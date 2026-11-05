@@ -49,6 +49,8 @@ dependencies {
     modLocalRuntime "maven.modrinth:trinkets:${trinkets_version}"
 
     // Patchouli: optional guidebook, loaded in dev.
+    modLocalRuntime "maven.modrinth:modmenu:${modmenu_version}" // dev only: the config screen's button
+
     modCompileOnly "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
     modLocalRuntime "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
 }
@@ -140,4 +142,45 @@ tasks.named('processResources', ProcessResources) {
     filesMatching('fabric.mod.json') {
         expand replaceProperties
     }
+}
+
+// The release jar in a real Fabric install (intermediary names, no dev-only mods). Dev runs can't catch a missed
+// remap, a stale access widener entry or client code reached from the server.
+//   ./gradlew :fabric:prodGametest   the game tests above on a server, with only what a player must install
+//   ./gradlew :fabric:prodClient     the client, quick-playing a copy of run-fabric's Showcase world
+// -Pwith=trinkets,patchouli,modmenu,jei adds those mods.
+def prodWith = (findProperty('with') ?: '').toString().split(',')*.trim()
+configurations.create('productionMods') { transitive = false }
+configurations.create('productionTestMods') { transitive = false }
+dependencies {
+    productionMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    productionMods "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+    if ('trinkets' in prodWith) productionMods "maven.modrinth:trinkets:${trinkets_version}"
+    if ('patchouli' in prodWith) productionMods "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
+    if ('modmenu' in prodWith) productionMods "maven.modrinth:modmenu:${modmenu_version}"
+    if ('jei' in prodWith) productionMods "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+    productionTestMods fabricApi.module('fabric-gametest-api-v1', fabric_api_version) // not in the Fabric API jar
+}
+tasks.register('prodGametest', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    group = 'fabric'
+    mods.from(tasks.named('remapJar'), configurations.productionMods, configurations.productionTestMods)
+    loaderVersion = fabric_loader_version
+    runDir = layout.buildDirectory.dir('prod-gametest')
+    def report = layout.buildDirectory.file('prod-gametest/report.xml').get().asFile
+    jvmArgs.addAll('-Dfabric-api.gametest', "-Dfabric-api.gametest.report-file=${report}")
+}
+def prepareProdClient = tasks.register('prepareProdClient', Sync) {
+    from(file('run-fabric/saves/Showcase')) { into 'saves/Showcase'; exclude 'session.lock' }
+    from(file('run-fabric/options.txt')) // a fresh game directory opens on the accessibility screen
+    into layout.buildDirectory.dir('prod-client')
+    preserve { include '**' }
+}
+tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    group = 'fabric'
+    dependsOn prepareProdClient
+    mods.from(tasks.named('remapJar'), configurations.productionMods)
+    runDir = layout.buildDirectory.dir('prod-client')
+    // require = 0 hooks fail silently when a refmap entry is wrong: count every injection.
+    jvmArgs.add('-Dmixin.debug.countInjections=true')
+    programArgs.addAll('--quickPlaySingleplayer', 'Showcase')
 }

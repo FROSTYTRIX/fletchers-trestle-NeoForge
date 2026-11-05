@@ -15,8 +15,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRe
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRenderHandler;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
+import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.frostytrix.fletcherstrestle.client.ClientKeybinds;
+import net.frostytrix.fletcherstrestle.client.ClientPlatform;
 import net.frostytrix.fletcherstrestle.client.ModClient;
 import net.frostytrix.fletcherstrestle.client.QuiverHudOverlay;
 import net.frostytrix.fletcherstrestle.entity.client.AntlerItemRenderer;
@@ -105,5 +108,8 @@ public class FletcherTrestleFabricClient implements ClientModInitializer {
         };
         FluidVariantRendering.register(ModFluids.LIQUID_POTION_SOURCE.get(), potion);
         FluidVariantRendering.register(ModFluids.LIQUID_POTION_FLOWING.get(), potion);
+
+        // Mod Menu's config button (through Forge Config API Port) opens the same screen as NeoForge's Mods screen.
+        ConfigScreenFactoryRegistry.INSTANCE.register(FletcherTrestle.MOD_ID, (id, parent) -> ClientPlatform.INSTANCE.configScreen(parent));
     }
 }

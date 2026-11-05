@@ -5,6 +5,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.frostytrix.fletcherstrestle.component.ArrowAssembly;
@@ -24,6 +25,25 @@ import java.util.List;
 
 @JeiPlugin
 public class FletchersTrestleJeiPlugin implements IModPlugin {
+    private static IJeiRuntime runtime;
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        runtime = jeiRuntime;
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        runtime = null;
+    }
+
+    /** Opens JEI on one of the mod's recipe categories, by id path (the showcase director's {@code jei}). */
+    public static void showCategory(String path) {
+        if (runtime != null) {
+            runtime.getRecipeManager().getRecipeType(FletcherTrestle.id(path))
+                    .ifPresent(type -> runtime.getRecipesGui().showTypes(List.of(type)));
+        }
+    }
 
     @Override
     public ResourceLocation getPluginUid() {

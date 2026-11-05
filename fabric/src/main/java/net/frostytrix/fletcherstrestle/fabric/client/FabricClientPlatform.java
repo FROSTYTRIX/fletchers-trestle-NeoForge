@@ -6,7 +6,10 @@ import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.frostytrix.fletcherstrestle.client.ClientPlatform;
 import net.frostytrix.fletcherstrestle.fluid.LiquidStack;
+import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -15,6 +18,11 @@ import net.minecraft.world.inventory.InventoryMenu;
 
 public class FabricClientPlatform implements ClientPlatform {
     private static final ResourceLocation WATER_STILL = ResourceLocation.withDefaultNamespace("block/water_still");
+
+    @Override
+    public Screen configScreen(Screen parent) {
+        return new ConfigurationScreen(FletcherTrestle.MOD_ID, parent); // Forge Config API Port's copy of NeoForge's
+    }
 
     @Override
     public KeyMapping inGameKey(String name, InputConstants.Type type, int key, String category) {

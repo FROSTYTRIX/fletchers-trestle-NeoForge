@@ -3,6 +3,7 @@ package net.frostytrix.fletcherstrestle.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.frostytrix.fletcherstrestle.fluid.LiquidStack;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
@@ -25,4 +26,7 @@ public interface ClientPlatform {
 
     /** A model baked on its own (not a block or item's), registered as an extra model by each loader. */
     BakedModel standaloneModel(ResourceLocation id);
+
+    /** The mod's config screen, the one NeoForge's Mods screen or Fabric's Mod Menu opens. */
+    Screen configScreen(Screen parent);
 }

@@ -25,6 +25,7 @@ import java.util.List;
  * {@code hold <ticks>} holds right-click down that long (to draw a bow),
  * {@code screens keep|close} leaves open screens up (they're closed by default),
  * {@code click <dx> <dy>} clicks the open screen that many GUI pixels from its middle,
+ * {@code config} opens the mod's config screen, {@code jei <category>} opens JEI on one of the mod's categories,
  * {@code shot <name>} saves the screen to {@code screenshots/<name>.png}, and
  * {@code quit} closes the game. Lines starting with {@code #} are skipped.</p>
  */
@@ -100,6 +101,12 @@ public final class ShowcaseDirector {
                 case "use" -> net.minecraft.client.KeyMapping.click(
                         com.mojang.blaze3d.platform.InputConstants.getKey(minecraft.options.keyUse.saveString()));
                 case "screens" -> keepScreens = rest.equals("keep");
+                case "config" -> minecraft.setScreen(ClientPlatform.INSTANCE.configScreen(minecraft.screen));
+                case "jei" -> {
+                    if (Services.PLATFORM.isModLoaded("jei")) {
+                        net.frostytrix.fletcherstrestle.compat.jei.FletchersTrestleJeiPlugin.showCategory(rest);
+                    }
+                }
                 case "hold" -> {
                     holding = Integer.parseInt(rest);
                     minecraft.options.keyUse.setDown(true);

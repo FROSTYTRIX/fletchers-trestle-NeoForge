@@ -155,8 +155,9 @@ the same version, everything above included.
   **Forge Config API Port** (the mod's config files are the same on both
   loaders). JEI, Jade, WTHIT and Patchouli
   work on both; worn quivers use **Trinkets** on Fabric (the back slot), as
-  they use Curios on NeoForge. The One Probe is NeoForge only. There is no
-  in-game config screen on Fabric yet: edit the files in `config/`.
+  they use Curios on NeoForge. The One Probe is NeoForge only. With
+  **Mod Menu** installed, its config button opens the same config screen as
+  NeoForge's Mods screen.
 - **Curios**: wear a quiver in the back slot. Bows and crossbows draw from a
   worn quiver first, the quiver HUD and scroll key follow it, Gathering fills
   it, and it hangs on your back, where other players can see it too (a quiver
