@@ -29,6 +29,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
         // Antlers: drawn by AntlerRenderer, so the block model is only a particle texture.
         simpleBlock(ModBlocks.ANTLER.get(), models().getBuilder("antler").texture("particle", modLoc("item/antler")));
 
+        // Warden statues: drawn by WardenStatueRenderer, so the model is only a particle texture.
+        simpleBlock(ModBlocks.WARDEN_STATUE.get(), models().getBuilder("warden_statue")
+                .texture("particle", mcLoc("block/stripped_oak_log")));
+
         makeFlaxCrop((CropBlock) (ModBlocks.FLAX_CROP.get()), "flax_stage_", "flax_stage_");
 
         // Weapon rack: a wall fixture that faces out of the wall it's on. The

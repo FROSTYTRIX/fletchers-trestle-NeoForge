@@ -1,0 +1,22 @@
+{
+  "name": "Horseback Archery",
+  "category": "fletcherstrestle:equipment",
+  "icon": "minecraft:saddle",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A horse turns to face wherever you look, so shooting to the side at a gallop means steering into your target. Two keys fix that, on any horse, donkey, mule or camel.$(br2)Both can be rebound in Controls, under Fletcher's Trestle."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Free Look",
+      "text": "Hold $(k:fletcherstrestle.free_look) to look and aim anywhere while your mount keeps its heading. $(k:left) and $(k:right) still turn it, and the camera rides steadier.$(br2)Let go and your mount swings round to face where you look, as it always does."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Gallop Lock",
+      "text": "Press $(k:fletcherstrestle.gallop_lock_key) and your mount runs forward on its own, leaving your hands free for the bow. Press it again, press $(k:back) or get off to stop.$(br2)Lock the gallop, hold free look, and you can ride past a target loosing arrows to the side, or even behind you."
+    }
+  ]
+}

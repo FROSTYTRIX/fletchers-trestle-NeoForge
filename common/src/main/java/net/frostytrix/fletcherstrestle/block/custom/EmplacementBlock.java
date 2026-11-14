@@ -2,6 +2,7 @@ package net.frostytrix.fletcherstrestle.block.custom;
 
 import com.mojang.serialization.MapCodec;
 import net.frostytrix.fletcherstrestle.block.entity.EmplacementBlockEntity;
+import net.frostytrix.fletcherstrestle.garrison.WardenTargeting;
 import net.frostytrix.fletcherstrestle.item.custom.ModularQuiverItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,6 +37,9 @@ import org.jetbrains.annotations.Nullable;
  * mount it, with a quiver to fit the ammunition, or with arrows to top the quiver
  * up. Empty-handed, it gives back the quiver first, then the crossbow (sneak to
  * take the crossbow straight away). A redstone signal holds its fire.</p>
+ *
+ * <p>Taking from a post or starting to break it is a slight its crew remember
+ * ({@link WardenTargeting}), unless it's done by a friend of theirs.</p>
  */
 public class EmplacementBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -124,6 +128,7 @@ public class EmplacementBlock extends HorizontalDirectionalBlock implements Enti
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             player.setItemInHand(hand, taken);
+            WardenTargeting.onPostDisturbed(level, pos, player);
             if (takeQuiver) {
                 post.setQuiver(ItemStack.EMPTY);
             } else {
@@ -132,6 +137,13 @@ public class EmplacementBlock extends HorizontalDirectionalBlock implements Enti
             return ItemInteractionResult.CONSUME;
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    /** Starting to break a post: its crew hold it against whoever does, unless they're friends. */
+    @Override
+    protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+        WardenTargeting.onPostDisturbed(level, pos, player);
+        super.attack(state, level, pos, player);
     }
 
     @Override

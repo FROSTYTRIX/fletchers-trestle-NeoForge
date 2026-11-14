@@ -114,6 +114,22 @@ public class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.VAR_INT)
                             .build());
 
+    /** A Bolt Warden statue's warden: its wood, logs, health and owner. */
+    public static final Supplier<DataComponentType<WardenData>> WARDEN =
+            DATA_COMPONENT_TYPES.register("warden", () ->
+                    DataComponentType.<WardenData>builder()
+                            .persistent(WardenData.CODEC)
+                            .networkSynchronized(WardenData.STREAM_CODEC)
+                            .build());
+
+    /** Garrison Orders: on the sheet, and on a statue's item once a warden has been given them. */
+    public static final Supplier<DataComponentType<GarrisonOrders>> ORDERS =
+            DATA_COMPONENT_TYPES.register("orders", () ->
+                    DataComponentType.<GarrisonOrders>builder()
+                            .persistent(GarrisonOrders.CODEC)
+                            .networkSynchronized(GarrisonOrders.STREAM_CODEC)
+                            .build());
+
     public static void register() {
     }
 }

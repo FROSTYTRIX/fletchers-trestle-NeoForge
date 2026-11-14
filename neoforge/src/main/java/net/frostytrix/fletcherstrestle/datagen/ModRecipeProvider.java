@@ -5,9 +5,12 @@ import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.frostytrix.fletcherstrestle.datagen.recipeBuilders.DippingRecipeBuilder;
 import net.frostytrix.fletcherstrestle.datagen.recipeBuilders.ShavingRecipeBuilder;
 import net.frostytrix.fletcherstrestle.datagen.recipeBuilders.SteamingRecipeBuilder;
+import net.frostytrix.fletcherstrestle.entity.ModEntities;
 import net.frostytrix.fletcherstrestle.item.ModItems;
 import net.frostytrix.fletcherstrestle.recipe.QuiverUpgradeRecipe;
 import net.frostytrix.fletcherstrestle.tags.ModTags;
+import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.SummonedEntityTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -188,6 +191,14 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .define('I', Items.IRON_INGOT)
                 .define('L', ItemTags.LOGS)
                 .unlockedBy("has_crossbow", has(Items.CROSSBOW))
+                .save(recipeOutput);
+
+        // Garrison Orders: paper, ink, and a gold nugget for the seal. Known once you've woken a Bolt Warden.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, ModItems.GARRISON_ORDERS.get())
+                .requires(Items.PAPER).requires(Items.INK_SAC).requires(Items.GOLD_NUGGET)
+                .unlockedBy("has_warden_statue", has(ModItems.WARDEN_STATUE.get()))
+                .unlockedBy("woke_a_warden", SummonedEntityTrigger.TriggerInstance.summonedEntity(
+                        EntityPredicate.Builder.entity().of(ModEntities.GARRISON_GOLEM.get())))
                 .save(recipeOutput);
 
         // Weapon rack: a plank backboard with two pegs.

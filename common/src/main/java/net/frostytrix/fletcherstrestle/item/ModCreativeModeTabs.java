@@ -137,6 +137,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.MAGAZINE.get());
                         output.accept(ModBlocks.CROSSBOW_BENCH);
                         output.accept(ModBlocks.EMPLACEMENT);
+                        output.accept(ModItems.WARDEN_STATUE.get());
+                        output.accept(ModItems.GARRISON_ORDERS.get());
                         output.accept(ModItems.GARRISON_GOLEM_SPAWN_EGG.get());
                         output.accept(ModItems.DEER_SPAWN_EGG.get());
                         output.accept(ModItems.PHEASANT_SPAWN_EGG.get());

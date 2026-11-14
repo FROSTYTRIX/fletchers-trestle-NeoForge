@@ -53,6 +53,13 @@ dependencies {
 
     modCompileOnly "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
     modLocalRuntime "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
+
+    // Sodium, to check the blocks under its chunk renderer: ./gradlew :fabric:runShowcase -Pwith=sodium
+    // Iris can't join it in a dev run: its mixin targets are remapped ahead of time and some have no descriptor,
+    // which the loader's dev remapper fails on. Shaders are checked on the release jar instead (prodClient below).
+    if ('sodium' in (findProperty('with') ?: '').toString().split(',')*.trim()) {
+        modLocalRuntime "maven.modrinth:sodium:${sodium_fabric_version}"
+    }
 }
 
 loom {
@@ -148,7 +155,8 @@ tasks.named('processResources', ProcessResources) {
 // remap, a stale access widener entry or client code reached from the server.
 //   ./gradlew :fabric:prodGametest   the game tests above on a server, with only what a player must install
 //   ./gradlew :fabric:prodClient     the client, quick-playing a copy of run-fabric's Showcase world
-// -Pwith=trinkets,patchouli,modmenu,jei adds those mods.
+// -Pwith=trinkets,patchouli,modmenu,jei adds those mods; -Pwith=shaders adds Iris and Sodium, with run-fabric's
+// shader packs and Iris config.
 def prodWith = (findProperty('with') ?: '').toString().split(',')*.trim()
 configurations.create('productionMods') { transitive = false }
 configurations.create('productionTestMods') { transitive = false }
@@ -159,6 +167,10 @@ dependencies {
     if ('patchouli' in prodWith) productionMods "vazkii.patchouli:Patchouli:${patchouli_fabric_version}"
     if ('modmenu' in prodWith) productionMods "maven.modrinth:modmenu:${modmenu_version}"
     if ('jei' in prodWith) productionMods "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+    if ('shaders' in prodWith) {
+        productionMods "maven.modrinth:sodium:${sodium_fabric_version}"
+        productionMods "maven.modrinth:iris:${iris_fabric_version}"
+    }
     productionTestMods fabricApi.module('fabric-gametest-api-v1', fabric_api_version) // not in the Fabric API jar
 }
 tasks.register('prodGametest', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
@@ -172,6 +184,10 @@ tasks.register('prodGametest', net.fabricmc.loom.task.prod.ServerProductionRunTa
 def prepareProdClient = tasks.register('prepareProdClient', Sync) {
     from(file('run-fabric/saves/Showcase')) { into 'saves/Showcase'; exclude 'session.lock' }
     from(file('run-fabric/options.txt')) // a fresh game directory opens on the accessibility screen
+    if ('shaders' in prodWith) {
+        from(file('run-fabric/shaderpacks')) { into 'shaderpacks' }
+        from(file('run-fabric/config/iris.properties')) { into 'config' }
+    }
     into layout.buildDirectory.dir('prod-client')
     preserve { include '**' }
 }

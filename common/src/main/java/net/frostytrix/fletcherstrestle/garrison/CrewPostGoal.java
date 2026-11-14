@@ -23,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ChargedProjectiles;
@@ -234,7 +235,8 @@ public class CrewPostGoal extends Goal {
             if (charge % CRANK_SOUND_INTERVAL == 0) {
                 golem.playSound(ModSounds.GARRISON_CRANK.get(), 0.6f, 0.9f + golem.getRandom().nextFloat() * 0.2f);
             }
-            if (++charge >= chargeTicks(weapon)) {
+            // Low on spring, it cranks slower.
+            if (++charge >= Math.ceil(chargeTicks(weapon) / golem.workSpeed())) {
                 load(post, weapon);
                 charge = 0;
             }
@@ -362,13 +364,13 @@ public class CrewPostGoal extends Goal {
         return golem.level().getBlockEntity(postPos) instanceof EmplacementBlockEntity post ? post : null;
     }
 
-    /** The nearest hostile mob the post covers and can see. */
+    /** The nearest target the post covers and can see. */
     @Nullable
     private LivingEntity findTarget(EmplacementBlockEntity post) {
         return firstVisible(post, targetsInCone(post));
     }
 
-    /** Hostile mobs in the post's cone and range, nearest first. */
+    /** Targets in the post's cone and range, nearest first. */
     private List<LivingEntity> targetsInCone(EmplacementBlockEntity post) {
         Vec3 muzzle = post.muzzle();
         AABB area = new AABB(post.getBlockPos()).inflate(post.range(), EmplacementBlockEntity.VERTICAL_REACH, post.range());
@@ -392,7 +394,7 @@ public class CrewPostGoal extends Goal {
     private boolean tracked(EmplacementBlockEntity post, LivingEntity entity) {
         double reach = post.range() + TRACK_MARGIN;
         Vec3 to = entity.position().subtract(post.muzzle());
-        return entity.isAlive() && !entity.isRemoved() && to.x * to.x + to.z * to.z < reach * reach
+        return entity.isAlive() && !entity.isRemoved() && isTarget(entity) && to.x * to.x + to.z * to.z < reach * reach
                 && Math.abs(to.y) <= EmplacementBlockEntity.VERTICAL_REACH && canSee(post, entity);
     }
 
@@ -434,9 +436,11 @@ public class CrewPostGoal extends Goal {
 
     /**
      * Hostile mobs, plus anything in {@code #fletcherstrestle:garrison_targets},
-     * minus anything in {@code #fletcherstrestle:garrison_ignores}.
+     * minus anything in {@code #fletcherstrestle:garrison_ignores}; and players
+     * only as {@link WardenTargeting} allows.
      */
-    private static boolean isTarget(LivingEntity entity) {
+    private boolean isTarget(LivingEntity entity) {
+        if (entity instanceof Player player) return WardenTargeting.shouldShoot(golem, player);
         if (entity.getType().is(ModTags.EntityTypes.GARRISON_IGNORES)) return false;
         return entity instanceof Enemy || entity.getType().is(ModTags.EntityTypes.GARRISON_TARGETS);
     }
@@ -484,6 +488,7 @@ public class CrewPostGoal extends Goal {
             golem.setFiring(ItemStack.EMPTY);
             golem.setMuzzle(null, null);
         }
+        golem.spendBolt();
         if (weapon.isEmpty()) {
             post.setCrossbow(ItemStack.EMPTY);
         } else {

@@ -6,6 +6,7 @@ import net.frostytrix.fletcherstrestle.recipe.ArrowRecipeInput;
 import net.frostytrix.fletcherstrestle.recipe.FletchingRecipeInput;
 import net.frostytrix.fletcherstrestle.recipe.ModRecipes;
 import net.frostytrix.fletcherstrestle.material.MaterialResolver;
+import net.frostytrix.fletcherstrestle.sound.WorkshopSounds;
 import net.frostytrix.fletcherstrestle.tags.ModTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -17,6 +18,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Predicate;
 
 public class FletchingMenu extends AbstractContainerMenu {
     public int activeTab = 0;
@@ -103,90 +106,15 @@ public class FletchingMenu extends AbstractContainerMenu {
             }
         });
 
-        // ==========================================
-        // Tab 0: bow slots (indices 0, 1, 2, 3)
-        // ==========================================
-        this.addSlot(new Slot(craftSlots, 0, 45, 17) { // Top Limb
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return isLimb(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return FletchingMenu.this.activeTab == 0;
-            }
-        });
-        this.addSlot(new Slot(craftSlots, 1, 45, 53) { // Bottom Limb
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return isLimb(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return FletchingMenu.this.activeTab == 0;
-            }
-        });
-        this.addSlot(new Slot(craftSlots, 2, 21, 35) { // Riser, or a finished weapon for bench work
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return isRiser(stack) || BenchWork.isFinishedWeapon(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return FletchingMenu.this.activeTab == 0;
-            }
-        });
-        this.addSlot(new Slot(craftSlots, 3, 69, 35) { // String
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return isString(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return FletchingMenu.this.activeTab == 0;
-            }
-        });
-
-        // ==========================================
-        // Tab 1: arrow slots (indices 4, 5, 6)
-        // ==========================================
-        this.addSlot(new Slot(craftSlots, 4, 66, 17) { // Arrow Head
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return isHead(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return FletchingMenu.this.activeTab == 1;
-            }
-        });
-        this.addSlot(new Slot(craftSlots, 5, 48, 35) { // Arrow Shaft
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return isShaft(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return FletchingMenu.this.activeTab == 1;
-            }
-        });
-        this.addSlot(new Slot(craftSlots, 6, 30, 53) { // Arrow Fletching
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack) {
-                return isFletching(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return FletchingMenu.this.activeTab == 1;
-            }
-        });
+        // Tab 0: the bow (top limb, bottom limb, riser or a finished weapon for bench work, string)
+        this.addSlot(new PartSlot(0, 45, 17, 0, this::isLimb));
+        this.addSlot(new PartSlot(1, 45, 53, 0, this::isLimb));
+        this.addSlot(new PartSlot(2, 21, 35, 0, stack -> isRiser(stack) || BenchWork.isFinishedWeapon(stack)));
+        this.addSlot(new PartSlot(3, 69, 35, 0, this::isString));
+        // Tab 1: the arrow (head, shaft, fletching)
+        this.addSlot(new PartSlot(4, 66, 17, 1, this::isHead));
+        this.addSlot(new PartSlot(5, 48, 35, 1, this::isShaft));
+        this.addSlot(new PartSlot(6, 30, 53, 1, this::isFletching));
 
         // Player Inventory
         for (int i = 0; i < 3; ++i) {
@@ -196,6 +124,36 @@ public class FletchingMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < 9; ++i) {
             this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+        }
+    }
+
+    /** A part slot on one of the table's tabs. A part the player sets in clunks into place. */
+    private class PartSlot extends Slot {
+        private final int tab;
+        private final Predicate<ItemStack> accepts;
+
+        PartSlot(int index, int x, int y, int tab, Predicate<ItemStack> accepts) {
+            super(FletchingMenu.this.craftSlots, index, x, y);
+            this.tab = tab;
+            this.accepts = accepts;
+        }
+
+        @Override
+        public boolean mayPlace(@NotNull ItemStack stack) {
+            return accepts.test(stack);
+        }
+
+        @Override
+        public boolean isActive() {
+            return FletchingMenu.this.activeTab == tab;
+        }
+
+        @Override
+        public void setByPlayer(@NotNull ItemStack newStack, @NotNull ItemStack oldStack) {
+            super.setByPlayer(newStack, oldStack);
+            if (!newStack.isEmpty() && !ItemStack.isSameItemSameComponents(newStack, oldStack)) {
+                WorkshopSounds.playPartPlaced(level, player);
+            }
         }
     }
 

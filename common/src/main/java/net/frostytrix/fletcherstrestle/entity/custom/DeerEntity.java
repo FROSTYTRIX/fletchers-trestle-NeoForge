@@ -70,7 +70,7 @@ public class DeerEntity extends Animal {
     /** How far the alarm carries to the rest of the herd. */
     private static final double HERD_RADIUS = 16.0;
     /** How long being hurt, or the herd's alarm, keeps it running from something. */
-    private static final int THREAT_MEMORY = 100;
+    public static final int THREAT_MEMORY = 100;
 
     /** Blocks covered in one stride, walking and at a full gallop: the legs keep pace with the ground. */
     private static final float WALK_STRIDE = 1.4f;
@@ -223,6 +223,15 @@ public class DeerEntity extends Animal {
         for (DeerEntity other : this.level().getEntitiesOfClass(DeerEntity.class,
                 getBoundingBox().inflate(HERD_RADIUS), deer -> deer != this)) {
             other.alarm(threat);
+        }
+    }
+
+    /** A deer killed outright never gets to run, so the herd takes the alarm from its fall. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (!this.level().isClientSide() && source.getEntity() instanceof LivingEntity killer && killer != this) {
+            alarmHerd(killer);
         }
     }
 

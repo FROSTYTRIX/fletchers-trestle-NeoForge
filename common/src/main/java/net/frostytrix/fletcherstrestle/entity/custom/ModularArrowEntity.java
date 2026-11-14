@@ -598,6 +598,13 @@ public class ModularArrowEntity extends AbstractArrow {
         return this.entityData.get(SYNCED_ITEM);
     }
 
+    /** Vanilla calls this when the arrow is read back from a save or summoned with an item: keep its parts. */
+    @Override
+    protected void setPickupItemStack(ItemStack stack) {
+        super.setPickupItemStack(stack);
+        this.entityData.set(SYNCED_ITEM, getPickupItemStackOrigin().copyWithCount(1));
+    }
+
     @Override
     protected ItemStack getPickupItem() {
         return getSyncedItemStack();

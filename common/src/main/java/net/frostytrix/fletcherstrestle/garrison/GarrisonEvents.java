@@ -1,47 +1,23 @@
 package net.frostytrix.fletcherstrestle.garrison;
 
-import net.frostytrix.fletcherstrestle.platform.Services;
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.entity.Entity;
-import net.frostytrix.fletcherstrestle.entity.ModEntities;
 import net.frostytrix.fletcherstrestle.entity.custom.GarrisonGolemEntity;
 import net.frostytrix.fletcherstrestle.progression.GarrisonTrigger;
 import net.frostytrix.fletcherstrestle.progression.ModCriteria;
-import net.frostytrix.fletcherstrestle.sound.ModSounds;
-import net.frostytrix.fletcherstrestle.tags.ModTags;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.raid.Raider;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
-
 /**
- * Winding up a golem, the hand-off of its bolts, and Field of Fire.
- *
- * <p>A golem is four blocks of {@code #fletcherstrestle:garrison_golem_body}
- * (stripped logs and woods) in a T: one with another on either side of it,
- * standing on a fourth. Using a {@code #fletcherstrestle:mechanisms} item (the
- * Mechanical Trigger) on the middle of the top row winds it up. It takes that
- * log's wood, and drops two of those logs on top of the {@code
- * entities/garrison_golem} loot table.</p>
+ * The hand-off of a warden's bolts, and Field of Fire. Building and winding a
+ * warden are in {@link WardenStatues} and {@link WardenWinding}.
  */
 public final class GarrisonEvents {
     /** How many posts a garrison needs for Field of Fire. */
@@ -50,90 +26,17 @@ public final class GarrisonEvents {
     private GarrisonEvents() {
     }
 
-    /** Returns the result to use instead of the block's own, or null to let the block act. */
-    public static @Nullable InteractionResult onUseTrigger(Player player, Level world, InteractionHand hand, BlockPos clicked, ItemStack held) {
-        InteractionResult result = null;
-        if (!held.is(ModTags.Items.MECHANISMS)) return result;
-        if (!(world instanceof ServerLevel level)) {
-            // Let the client swing; the server decides.
-            if (isStrippedLog(world.getBlockState(clicked))) {
-                result = InteractionResult.SUCCESS;
-            }
-            return result;
-        }
-
-        BlockPos top = clicked;
-        List<BlockPos> body = golemBody(level, top);
-        if (body.isEmpty()) return result;
-
-        result = InteractionResult.CONSUME;
-        // The warden is made of the log that becomes its chest: that sets its look and its drops.
-        BlockState chest = level.getBlockState(top);
-        GarrisonGolemEntity golem = ModEntities.GARRISON_GOLEM.get().create(level);
-        if (golem == null) return result;
-        golem.setLogs(chest, level, top);
-
-        for (BlockPos pos : body) {
-            BlockState state = level.getBlockState(pos);
-            level.levelEvent(2001, pos, Block.getId(state));
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        }
-
-        BlockPos feet = top.below();
-        golem.setBuilder(player.getUUID());
-        golem.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, player.getYRot() + 180.0f, 0.0f);
-        golem.setYHeadRot(golem.getYRot());
-        golem.yBodyRot = golem.getYRot();
-        golem.setHome(feet);
-        Services.PLATFORM.finalizeSpawn(golem, level, level.getCurrentDifficultyAt(feet), MobSpawnType.MOB_SUMMONED, null);
-        level.addFreshEntity(golem);
-        level.playSound(null, feet, ModSounds.GARRISON_WIND_UP.get(), SoundSource.NEUTRAL, 1.0f, 1.0f);
-
-        for (ServerPlayer nearby : level.getEntitiesOfClass(ServerPlayer.class, golem.getBoundingBox().inflate(5.0))) {
-            CriteriaTriggers.SUMMONED_ENTITY.trigger(nearby, golem);
-        }
-        if (!player.getAbilities().instabuild) {
-            held.shrink(1);
-        }
-        for (BlockPos pos : body) {
-            level.blockUpdated(pos, Blocks.AIR);
-        }
-        return result;
-    }
-
-    /**
-     * The four logs of a golem whose top-middle log is {@code top}, or an empty
-     * list. The arms may run east-west or north-south.
-     */
-    private static List<BlockPos> golemBody(ServerLevel level, BlockPos top) {
-        if (!isStrippedLog(level.getBlockState(top)) || !isStrippedLog(level.getBlockState(top.below()))) {
-            return List.of();
-        }
-        for (Direction side : new Direction[]{Direction.EAST, Direction.SOUTH}) {
-            BlockPos a = top.relative(side);
-            BlockPos b = top.relative(side.getOpposite());
-            if (isStrippedLog(level.getBlockState(a)) && isStrippedLog(level.getBlockState(b))) {
-                return List.of(top, top.below(), a, b);
-            }
-        }
-        return List.of();
-    }
-
-    private static boolean isStrippedLog(BlockState state) {
-        return state.is(ModTags.Blocks.GARRISON_GOLEM_BODY);
-    }
-
     /**
      * Field of Fire: a captain shot down by a warden whose garrison has at least
-     * {@link #FIELD_OF_FIRE_POSTS} posts. It goes to whoever built the warden.
+     * {@link #FIELD_OF_FIRE_POSTS} posts. It goes to the warden's owner.
      */
     public static void onCaptainDeath(LivingEntity entity, DamageSource source) {
         if (!(entity instanceof Raider raider) || !raider.isCaptain()) return;
         if (!(source.getEntity() instanceof GarrisonGolemEntity golem)) return;
-        if (!(golem.level() instanceof ServerLevel level) || golem.getBuilder() == null) return;
+        if (!(golem.level() instanceof ServerLevel level) || golem.getOwner() == null) return;
         if (CrewPostGoal.nearbyPosts(golem, level).size() < FIELD_OF_FIRE_POSTS) return;
-        if (level.getPlayerByUUID(golem.getBuilder()) instanceof ServerPlayer builder) {
-            ModCriteria.GARRISON.get().trigger(builder, GarrisonTrigger.FIELD_OF_FIRE);
+        if (level.getPlayerByUUID(golem.getOwner()) instanceof ServerPlayer owner) {
+            ModCriteria.GARRISON.get().trigger(owner, GarrisonTrigger.FIELD_OF_FIRE);
         }
     }
 

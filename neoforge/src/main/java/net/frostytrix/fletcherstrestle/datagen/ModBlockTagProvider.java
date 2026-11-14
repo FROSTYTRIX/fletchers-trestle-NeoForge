@@ -25,6 +25,7 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .add(ModBlocks.DIPPING_VAT.get())
                 .add(ModBlocks.ARROW_SLIT.get())
                 .add(ModBlocks.EMPLACEMENT.get())
+                .add(ModBlocks.WARDEN_STATUE.get())
         ;
 
         // Serene Seasons: flax is sown in spring and grows on through summer.
@@ -36,6 +37,11 @@ public class ModBlockTagProvider extends BlockTagsProvider {
         this.tag(net.frostytrix.fletcherstrestle.tags.ModTags.Blocks.GARRISON_GOLEM_BODY)
                 .addTag(net.neoforged.neoforge.common.Tags.Blocks.STRIPPED_LOGS)
                 .addTag(net.neoforged.neoforge.common.Tags.Blocks.STRIPPED_WOODS);
+
+        // A warden's clockwork: gold, or brass where a mod (Create) has it.
+        this.tag(net.frostytrix.fletcherstrestle.tags.ModTags.Blocks.GARRISON_GOLEM_CORE)
+                .add(net.minecraft.world.level.block.Blocks.GOLD_BLOCK)
+                .addOptionalTag(ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/brass"));
 
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 ;

@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "fletcherstrestle:garrison_orders"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_warden_statue": {
+      "conditions": {
+        "items": [
+          {
+            "items": "fletcherstrestle:warden_statue"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "woke_a_warden": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "fletcherstrestle:garrison_golem"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:summoned_entity"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_warden_statue",
+      "woke_a_warden"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "fletcherstrestle:garrison_orders"
+    ]
+  }
+}

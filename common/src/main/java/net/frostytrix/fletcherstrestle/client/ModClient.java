@@ -6,6 +6,7 @@ import net.frostytrix.fletcherstrestle.block.entity.ModBlockEntities;
 import net.frostytrix.fletcherstrestle.block.entity.renderer.AntlerRenderer;
 import net.frostytrix.fletcherstrestle.block.entity.renderer.DippingVatRenderer;
 import net.frostytrix.fletcherstrestle.block.entity.renderer.EmplacementRenderer;
+import net.frostytrix.fletcherstrestle.block.entity.renderer.WardenStatueRenderer;
 import net.frostytrix.fletcherstrestle.block.entity.renderer.NailRenderer;
 import net.frostytrix.fletcherstrestle.block.entity.renderer.RangePostRenderer;
 import net.frostytrix.fletcherstrestle.block.entity.renderer.ShavingHorseRenderer;
@@ -100,6 +101,7 @@ public final class ModClient {
         sink.blockEntity(ModBlockEntities.ANTLER_BE.get(), AntlerRenderer::new);
         sink.blockEntity(ModBlockEntities.NAIL_BE.get(), NailRenderer::new);
         sink.blockEntity(ModBlockEntities.EMPLACEMENT_BE.get(), EmplacementRenderer::new);
+        sink.blockEntity(ModBlockEntities.WARDEN_STATUE_BE.get(), WardenStatueRenderer::new);
         sink.entity(ModEntities.GARRISON_GOLEM.get(), GarrisonGolemRenderer::new);
         sink.entity(ModEntities.DEER.get(), DeerRenderer::new);
         sink.entity(ModEntities.PHEASANT.get(), PheasantRenderer::new);
@@ -263,6 +265,21 @@ public final class ModClient {
             }
             return -1;
         }, ModBlocks.ARROW_SLIT.get());
+    }
+
+    /** Once a frame, after the world's translucent blocks: things a shader pack must not fog are drawn here. */
+    public static void afterTranslucentBlocks() {
+        net.frostytrix.fletcherstrestle.entity.client.BlackHoleRenderer.drawHeldBack();
+    }
+
+    /** Once a frame, once everything (HUD included) is drawn. */
+    public static void afterFrame() {
+        ShowcaseRecorder.onFrameDrawn();
+    }
+
+    /** Whether to skip drawing a HUD layer this frame (the showcase videos hide most of them). */
+    public static boolean hidesGuiLayer(ResourceLocation layer) {
+        return ShowcaseDirector.hidesLayer(layer);
     }
 
     /** At the end of every client tick. */

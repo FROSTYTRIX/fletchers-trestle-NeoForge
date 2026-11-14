@@ -14,7 +14,7 @@
     {
       "type": "patchouli:text",
       "title": "Wary",
-      "text": "A deer that notices you lifts its head and watches, ears forward. Come closer and it snorts the alarm and bolts, tail flagged, and the rest of the herd goes with it. Wolves and anything that hurts them set them off too.$(br2)Sneaking roughly halves how far off they spot you. $(l)Hunting garb$() takes off more, most of all when you keep still."
+      "text": "A deer that notices you lifts its head and watches, ears forward. Come closer and it snorts the alarm and bolts, tail flagged, and the rest of the herd goes with it. Wolves and anything that hurts them set them off too, and a deer dropped by a single arrow still sends the rest running.$(br2)Sneaking roughly halves how far off they spot you. $(l)Hunting garb$() takes off more, most of all when you keep still."
     },
     {
       "type": "patchouli:text",

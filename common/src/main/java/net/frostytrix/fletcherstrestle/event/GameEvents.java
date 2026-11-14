@@ -3,6 +3,8 @@ package net.frostytrix.fletcherstrestle.event;
 import net.frostytrix.fletcherstrestle.armory.ArmoryEvents;
 import net.frostytrix.fletcherstrestle.enchantment.ModEvents;
 import net.frostytrix.fletcherstrestle.garrison.GarrisonEvents;
+import net.frostytrix.fletcherstrestle.garrison.WardenTargeting;
+import net.frostytrix.fletcherstrestle.garrison.WardenWinding;
 import net.frostytrix.fletcherstrestle.hunt.HuntEvents;
 import net.frostytrix.fletcherstrestle.tournament.TournamentEvents;
 import net.minecraft.core.BlockPos;
@@ -57,6 +59,10 @@ public final class GameEvents {
         ArrowTraitEvents.onArrowHit(entity, source);
         EagleGuardEvents.onOwnerHurt(entity, source);
         ModServerEvents.onArrowDamage(entity, source);
+        WardenTargeting.onPlayerHurt(entity, source);
+        if (entity instanceof Player player) {
+            WardenWinding.onPlayerHurt(player);
+        }
     }
 
     public static void death(LivingEntity entity, DamageSource source) {
@@ -70,6 +76,7 @@ public final class GameEvents {
         ModEvents.onPlayerTick(player);
         ModServerEvents.onPlayerTick(player);
         SpyglassHuntHandler.onPlayerTick(player);
+        WardenWinding.onPlayerTick(player);
     }
 
     /** At the end of every entity's tick, on both sides. */
@@ -86,14 +93,13 @@ public final class GameEvents {
         ModServerEvents.onPlayerLoggedOut(player);
         SpyglassHuntHandler.onPlayerLogout(player);
         HuntEvents.onLogout(player);
+        WardenWinding.onLogout(player);
     }
 
     /** A player uses a block, on both sides. Returns the result to use instead of the block's own, or null. */
     @Nullable
     public static InteractionResult useBlock(Player player, Level level, InteractionHand hand, BlockPos pos, ItemStack held) {
-        InteractionResult result = ModServerEvents.onRightClickBlock(player, level, hand, pos, held);
-        if (result != null) return result;
-        return GarrisonEvents.onUseTrigger(player, level, hand, pos, held);
+        return ModServerEvents.onRightClickBlock(player, level, hand, pos, held);
     }
 
     /** How much to scale how far {@code looking} can see {@code entity}. */

@@ -2,6 +2,7 @@ package net.frostytrix.fletcherstrestle.entity.client;
 
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.entity.custom.GarrisonGolemEntity;
+import net.frostytrix.fletcherstrestle.garrison.WardenPose;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -22,6 +23,10 @@ import net.minecraft.util.Mth;
  * the key and heart turning with how busy it is, and the poses for tinkering,
  * aiming, cranking a reload, recoil, flinching, saluting and the out-of-ammo
  * shrug.</p>
+ *
+ * <p>Its statues hold one of the {@link WardenPose}s ({@link #setupStatue}); a
+ * warden running down slumps into the run-down one, and a warden just wound
+ * comes out of its statue's pose.</p>
  */
 public class GarrisonGolemModel extends HierarchicalModel<GarrisonGolemEntity> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
@@ -49,6 +54,9 @@ public class GarrisonGolemModel extends HierarchicalModel<GarrisonGolemEntity> {
     private final ModelPart rightShin;
     private final ModelPart leftLeg;
     private final ModelPart leftShin;
+    /** The parts the poses move, and room to keep their angles and heights while blending. */
+    private final ModelPart[] joints;
+    private final float[] saved;
 
     public GarrisonGolemModel(ModelPart root) {
         this.root = root;
@@ -65,6 +73,9 @@ public class GarrisonGolemModel extends HierarchicalModel<GarrisonGolemEntity> {
         this.rightShin = rightLeg.getChild("right_shin");
         this.leftLeg = root.getChild("left_leg");
         this.leftShin = leftLeg.getChild("left_shin");
+        this.joints = new ModelPart[]{body, head, rightArm, rightForearm, leftArm, leftForearm,
+                rightLeg, rightShin, leftLeg, leftShin};
+        this.saved = new float[joints.length * 4];
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -260,6 +271,118 @@ public class GarrisonGolemModel extends HierarchicalModel<GarrisonGolemEntity> {
             leftArm.zRot -= 0.35f * shrug;
             rightForearm.xRot = Mth.lerp(shrug, rightForearm.xRot, -1.1f);
             leftForearm.xRot = Mth.lerp(shrug, leftForearm.xRot, -1.1f);
+        }
+
+        float slump = golem.slumpAmount(partial);
+        if (slump > 0.0f) {
+            blendTo(WardenPose.RUN_DOWN, slump);
+        }
+        WardenPose rising = golem.risingFrom();
+        float rise = golem.riseAmount(partial);
+        if (rising != null && rise > 0.0f) {
+            blendTo(rising, rise);
+        }
+    }
+
+    // ---------------- statues ----------------
+
+    /** A statue: stock still in its pose, its key turned to {@code keyAngle}. */
+    public void setupStatue(WardenPose pose, float keyAngle) {
+        root.getAllParts().forEach(ModelPart::resetPose);
+        statuePose(pose);
+        keyBow.zRot = keyAngle;
+        heart.zRot = -keyAngle * 0.75f;
+    }
+
+    /** Moves the joints {@code t} of the way from where the animation put them to a statue's pose. */
+    private void blendTo(WardenPose pose, float t) {
+        for (int i = 0; i < joints.length; i++) {
+            ModelPart part = joints[i];
+            saved[i * 4] = part.xRot;
+            saved[i * 4 + 1] = part.yRot;
+            saved[i * 4 + 2] = part.zRot;
+            saved[i * 4 + 3] = part.y;
+            part.resetPose();
+        }
+        statuePose(pose);
+        for (int i = 0; i < joints.length; i++) {
+            ModelPart part = joints[i];
+            part.xRot = Mth.lerp(t, saved[i * 4], part.xRot);
+            part.yRot = Mth.lerp(t, saved[i * 4 + 1], part.yRot);
+            part.zRot = Mth.lerp(t, saved[i * 4 + 2], part.zRot);
+            part.y = Mth.lerp(t, saved[i * 4 + 3], part.y);
+        }
+    }
+
+    /** Sets a pose on joints at rest. */
+    private void statuePose(WardenPose pose) {
+        switch (pose) {
+            case ATTENTION -> {
+                // Heels together, arms pressed to its sides, chin up.
+                head.xRot = -0.06f;
+                rightArm.zRot = -0.04f;
+                leftArm.zRot = 0.04f;
+            }
+            case SALUTE -> {
+                rightArm.xRot = SALUTE_ARM_X;
+                rightArm.yRot = SALUTE_ARM_Y;
+                rightArm.zRot = SALUTE_ARM_Z;
+                rightForearm.xRot = SALUTE_FOREARM_X;
+                rightForearm.zRot = SALUTE_FOREARM_Z;
+                leftArm.zRot = 0.04f;
+                head.xRot = -0.05f;
+                body.xRot = -0.04f;
+            }
+            case AT_EASE -> {
+                // Feet apart, hands clasped at the small of its back.
+                rightArm.xRot = 0.52f;
+                rightArm.zRot = -0.61f;
+                leftArm.xRot = 0.52f;
+                leftArm.zRot = 0.61f;
+                rightLeg.zRot = 0.09f;
+                rightShin.zRot = -0.09f;
+                leftLeg.zRot = -0.09f;
+                leftShin.zRot = 0.09f;
+                head.xRot = -0.03f;
+            }
+            case ON_GUARD -> {
+                // Crouched behind an imagined crossbow, sighting down it.
+                body.xRot = 0.1f;
+                rightArm.xRot = -1.62f;
+                rightArm.yRot = -0.22f;
+                rightForearm.xRot = -0.05f;
+                leftArm.xRot = -1.4f;
+                leftArm.yRot = 0.38f;
+                leftForearm.xRot = -0.3f;
+                rightLeg.xRot = -0.22f;
+                rightShin.xRot = 0.1f;
+                leftLeg.xRot = 0.22f;
+                float dip = LEG_LENGTH * (1.0f - Mth.cos(0.22f));
+                body.y += dip;
+                rightLeg.y += dip;
+                leftLeg.y += dip;
+                head.xRot = 0.08f;
+            }
+            case RUN_DOWN -> {
+                // Slumped: head bowed, hat askew, knees gone, arms hanging.
+                body.xRot = 0.25f;
+                head.xRot = 0.6f;
+                head.zRot = 0.12f;
+                rightArm.xRot = -0.2f;
+                rightArm.zRot = -0.05f;
+                leftArm.xRot = -0.22f;
+                leftArm.zRot = 0.07f;
+                rightForearm.xRot = -0.1f;
+                leftForearm.xRot = -0.12f;
+                rightLeg.xRot = -0.3f;
+                rightShin.xRot = 0.6f;
+                leftLeg.xRot = -0.3f;
+                leftShin.xRot = 0.6f;
+                float sag = 0.45f;
+                body.y += sag;
+                rightLeg.y += sag;
+                leftLeg.y += sag;
+            }
         }
     }
 

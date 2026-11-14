@@ -2,7 +2,7 @@
   "parent": "fletcherstrestle:marksmanship/first_crossbow",
   "display": {
     "icon": {
-      "id": "fletcherstrestle:mechanical_trigger"
+      "id": "fletcherstrestle:warden_statue"
     },
     "title": {
       "translate": "advancement.fletcherstrestle.wind_it_up.title"

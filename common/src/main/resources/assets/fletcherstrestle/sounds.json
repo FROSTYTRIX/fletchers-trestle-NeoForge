@@ -430,6 +430,32 @@
       }
     ]
   },
+  "fletching.place": {
+    "category": "block",
+    "subtitle": "subtitles.fletcherstrestle.fletching.place",
+    "sounds": [
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert1",
+        "volume": 0.7,
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert2",
+        "volume": 0.7,
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert3",
+        "volume": 0.7,
+        "pitch": 1.1
+      },
+      {
+        "name": "minecraft:block/chiseled_bookshelf/insert4",
+        "volume": 0.7,
+        "pitch": 1.1
+      }
+    ]
+  },
   "capstone": {
     "category": "player",
     "subtitle": "subtitles.fletcherstrestle.capstone",
@@ -542,6 +568,147 @@
       },
       {
         "name": "fletcherstrestle:garrison/crack_4"
+      }
+    ]
+  },
+  "garrison_golem.assemble": {
+    "category": "blocks",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.assemble",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_gold",
+        "type": "event"
+      }
+    ]
+  },
+  "garrison_golem.pose": {
+    "category": "blocks",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.pose",
+    "sounds": [
+      {
+        "name": "fletcherstrestle:garrison/crank_1",
+        "volume": 0.6,
+        "pitch": 1.3
+      },
+      {
+        "name": "fletcherstrestle:garrison/crank_2",
+        "volume": 0.6,
+        "pitch": 1.3
+      },
+      {
+        "name": "fletcherstrestle:garrison/crank_3",
+        "volume": 0.6,
+        "pitch": 1.3
+      },
+      {
+        "name": "fletcherstrestle:garrison/crank_4",
+        "volume": 0.6,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "garrison_golem.wind": {
+    "category": "neutral",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.wind",
+    "sounds": [
+      {
+        "name": "fletcherstrestle:garrison/crank_1",
+        "volume": 0.5,
+        "pitch": 1.25
+      },
+      {
+        "name": "fletcherstrestle:garrison/crank_2",
+        "volume": 0.5,
+        "pitch": 1.25
+      },
+      {
+        "name": "fletcherstrestle:garrison/crank_3",
+        "volume": 0.5,
+        "pitch": 1.25
+      },
+      {
+        "name": "fletcherstrestle:garrison/crank_4",
+        "volume": 0.5,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "garrison_golem.check": {
+    "category": "neutral",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.check",
+    "sounds": [
+      {
+        "name": "fletcherstrestle:garrison/tick_1",
+        "volume": 0.8,
+        "pitch": 1.6
+      },
+      {
+        "name": "fletcherstrestle:garrison/tick_2",
+        "volume": 0.8,
+        "pitch": 1.6
+      },
+      {
+        "name": "fletcherstrestle:garrison/tick_3",
+        "volume": 0.8,
+        "pitch": 1.6
+      },
+      {
+        "name": "fletcherstrestle:garrison/tick_4",
+        "volume": 0.8,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "garrison_golem.check_great": {
+    "category": "neutral",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.check_great",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "garrison_golem.slip": {
+    "category": "neutral",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.slip",
+    "sounds": [
+      {
+        "name": "fletcherstrestle:garrison/empty_1",
+        "volume": 0.9,
+        "pitch": 0.6
+      },
+      {
+        "name": "fletcherstrestle:garrison/empty_2",
+        "volume": 0.9,
+        "pitch": 0.6
+      },
+      {
+        "name": "fletcherstrestle:garrison/empty_3",
+        "volume": 0.9,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "garrison_golem.wound": {
+    "category": "neutral",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.wound",
+    "sounds": [
+      {
+        "name": "fletcherstrestle:garrison/wind_up_1",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "garrison_golem.run_down": {
+    "category": "neutral",
+    "subtitle": "subtitles.fletcherstrestle.garrison_golem.run_down",
+    "sounds": [
+      {
+        "name": "fletcherstrestle:garrison/wind_up_1",
+        "volume": 0.9,
+        "pitch": 0.5
       }
     ]
   },

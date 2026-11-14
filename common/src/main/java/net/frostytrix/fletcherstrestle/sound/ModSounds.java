@@ -43,6 +43,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> TARGET_BULLSEYE = register("archery_target.bullseye");
     public static final Supplier<SoundEvent> HEADSHOT = register("headshot");
     public static final Supplier<SoundEvent> FLETCHING_PLUCK = register("fletching.pluck");
+    public static final Supplier<SoundEvent> FLETCHING_PLACE = register("fletching.place");
     public static final Supplier<SoundEvent> CAPSTONE = register("capstone");
 
     // The Bolt Warden's clockwork.
@@ -52,6 +53,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GARRISON_EMPTY = register("garrison_golem.empty");
     public static final Supplier<SoundEvent> GARRISON_REPAIR = register("garrison_golem.repair");
     public static final Supplier<SoundEvent> GARRISON_CRACK = register("garrison_golem.crack");
+    public static final Supplier<SoundEvent> GARRISON_ASSEMBLE = register("garrison_golem.assemble");
+    public static final Supplier<SoundEvent> GARRISON_POSE = register("garrison_golem.pose");
+    public static final Supplier<SoundEvent> GARRISON_WIND = register("garrison_golem.wind");
+    public static final Supplier<SoundEvent> GARRISON_CHECK = register("garrison_golem.check");
+    public static final Supplier<SoundEvent> GARRISON_CHECK_GREAT = register("garrison_golem.check_great");
+    public static final Supplier<SoundEvent> GARRISON_SLIP = register("garrison_golem.slip");
+    public static final Supplier<SoundEvent> GARRISON_WOUND = register("garrison_golem.wound");
+    public static final Supplier<SoundEvent> GARRISON_RUN_DOWN = register("garrison_golem.run_down");
 
     // The Hunt. Vanilla stand-ins, pitched, until there are recordings of their own.
     public static final Supplier<SoundEvent> DEER_AMBIENT = register("deer.ambient");

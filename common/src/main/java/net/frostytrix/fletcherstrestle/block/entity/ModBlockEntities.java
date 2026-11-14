@@ -80,6 +80,11 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(EmplacementBlockEntity::new, ModBlocks.EMPLACEMENT.get()).build(null)
             );
 
+    public static final RegistryEntry<BlockEntityType<?>, BlockEntityType<WardenStatueBlockEntity>> WARDEN_STATUE_BE =
+            BLOCK_ENTITIES.register("warden_statue_be", () ->
+                    BlockEntityType.Builder.of(WardenStatueBlockEntity::new, ModBlocks.WARDEN_STATUE.get()).build(null)
+            );
+
     public static void register() {
     }
 }

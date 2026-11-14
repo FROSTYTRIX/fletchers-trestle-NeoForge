@@ -828,22 +828,50 @@ ordinary tag files.
 ### The Garrison
 | What | Where |
 |------|-------|
-| Blocks a Bolt Warden is built from | block tag `fletcherstrestle:garrison_golem_body` (stripped logs and woods) |
-| The item that winds it up (and fits the Crossbow Bench) | item tag `fletcherstrestle:mechanisms` |
-| Its drops | loot table `fletcherstrestle:entities/garrison_golem` (the Mechanical Trigger), plus two of the logs it was built from |
-| Planks that repair it | item tag `minecraft:planks` |
+| Blocks a Bolt Warden is built from | block tags `fletcherstrestle:garrison_golem_body` (the T: stripped logs and woods) and `fletcherstrestle:garrison_golem_core` (the middle: a gold block, and `c:storage_blocks/brass` where a mod has it) |
+| Its drops | loot table `fletcherstrestle:entities/garrison_golem` (one or two gold ingots), plus two of the logs it was built from |
+| A statue's drop | block loot table `fletcherstrestle:blocks/warden_statue` (copies the warden, its name, its orders and its pose onto the item) |
+| Planks that repair it (or its statue) | item tag `minecraft:planks` |
 | Extra things to shoot | entity type tag `fletcherstrestle:garrison_targets` |
 | Hostile mobs to leave alone | entity type tag `fletcherstrestle:garrison_ignores` |
 | Range, scoped range, cone, home radius | server config `[garrison]` |
+| How long a spring lasts, and whether it runs down at all | `[garrison]` `run_down`, `spring_minutes` (idle; four times faster on duty), `spring_bolts` |
+| Skill checks while winding, or a plain hold | `[garrison]` `winding_minigame` |
+| Which players it shoots | `[garrison]` `retaliate`, `teammates_are_owners`, `on_sight_orders`, and each warden's Garrison Orders |
 
 Emplacements shoot hostile mobs (`Enemy`) plus `garrison_targets`, minus
 `garrison_ignores`, and mount any crossbow, modded ones included.
 
-A warden takes its look from the log you wind up. The eleven vanilla woods
+A warden is built like an iron golem and comes out as a statue (the block
+`fletcherstrestle:warden_statue`, two blocks tall, its warden kept in the lower
+half's block entity: `Wood`, `Logs`, `Health`, `Owner`, `OwnerName`,
+`CustomName`, `Orders`). Its item carries the component `fletcherstrestle:warden`,
+its orders as `fletcherstrestle:orders` and the pose as `minecraft:block_state`. A structure can hold a statue the same way:
+an unowned one belongs to the first player who winds it up.
+
+Players: a warden shoots a player who hurts it, its owner or one of its posts
+for 30 seconds (`retaliate`), never its owner, players in creative or spectator,
+fake players, or anyone with pvp off. Teammates are vanilla scoreboard teams and
+**FTB Teams** parties (read through its API, no hard dependency); a vanilla team
+with friendly fire off also stops it.
+
+Garrison Orders (item `fletcherstrestle:garrison_orders`) name friends, who
+count as teammates, and foes. The orders are the data component
+`fletcherstrestle:orders`, on the sheet and on a statue item: `players`, a list
+of `name`, optional `id` (a UUID) and `foe`, and `others_on_sight`. A name is
+matched by UUID when it has one, else by name. The sheet fills UUIDs in from
+the players online and the server's `usercache.json`, never from Mojang, so a
+name nobody has played under stays a bare name. Foes, and everyone else with
+`others_on_sight`, are shot on sight only when the server turns on
+`on_sight_orders` (for PvP servers).
+
+A warden takes its look from the bottom log of its T. The eleven vanilla woods
 (stripped logs, woods, stems, hyphae and bamboo blocks) are matched by name; a
 modded log gets whichever of them has the closest map colour, so it needs no
 setup. Its textures are `textures/entity/garrison_golem/<wood>.png`; a resource
-pack can repaint them as usual.
+pack can repaint them as usual. From 24 to 26
+December `nutcracker.png` is drawn over the wood: its clear pixels (the whole
+head among them) let the wood show through.
 
 Emplacement range is measured across the ground, so a post up a wall or a
 tower covers as much ground as one at its foot; it engages up to 32 blocks

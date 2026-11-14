@@ -39,6 +39,13 @@ public class FletcherConfig {
     public static final ModConfigSpec.IntValue GARRISON_SCOPED_RANGE;
     public static final ModConfigSpec.IntValue GARRISON_HALF_CONE;
     public static final ModConfigSpec.IntValue GARRISON_HOME_RADIUS;
+    public static final ModConfigSpec.BooleanValue GARRISON_RUN_DOWN;
+    public static final ModConfigSpec.IntValue GARRISON_SPRING_MINUTES;
+    public static final ModConfigSpec.IntValue GARRISON_SPRING_BOLTS;
+    public static final ModConfigSpec.BooleanValue GARRISON_WINDING_MINIGAME;
+    public static final ModConfigSpec.BooleanValue GARRISON_RETALIATE;
+    public static final ModConfigSpec.BooleanValue GARRISON_TEAMMATES_ARE_OWNERS;
+    public static final ModConfigSpec.BooleanValue GARRISON_ON_SIGHT_ORDERS;
 
     // --- MARKSMANSHIP: per-player archery XP / leveling ---
     public static final ModConfigSpec.BooleanValue ARCHERY_SKILL_ENABLED;
@@ -154,9 +161,43 @@ public class FletcherConfig {
                 .defineInRange("half_cone", 45, 1, 180);
         GARRISON_HOME_RADIUS = serverBuilder
                 .comment(
-                        "How far a Bolt Warden strays from where it was built, and how far from there it",
+                        "How far a Bolt Warden strays from where it woke up, and how far from there it",
                         "looks for emplacements to crew.")
                 .defineInRange("home_radius", 16, 2, 64);
+        GARRISON_RUN_DOWN = serverBuilder
+                .comment(
+                        "Whether a Bolt Warden's spring runs down. A warden that runs down stands still as a",
+                        "statue until a player winds it again. Off, a warden wound once keeps going.")
+                .define("run_down", true);
+        GARRISON_SPRING_MINUTES = serverBuilder
+                .comment("How many minutes a fully wound warden lasts with nothing to do. Manning a post runs it down",
+                        "four times as fast.")
+                .defineInRange("spring_minutes", 120, 1, 100000);
+        GARRISON_SPRING_BOLTS = serverBuilder
+                .comment("How many bolts a fully wound warden can fire, on top of that.")
+                .defineInRange("spring_bolts", 256, 1, 100000);
+        GARRISON_WINDING_MINIGAME = serverBuilder
+                .comment(
+                        "Whether winding a warden has skill checks: hit them for extra spring, miss and the",
+                        "ratchet slips. Off, you just hold to wind it.")
+                .define("winding_minigame", true);
+        GARRISON_RETALIATE = serverBuilder
+                .comment(
+                        "Whether wardens shoot at a player who hurts them, their owner or one of their posts,",
+                        "for half a minute. They never shoot their owner, players in creative or spectator,",
+                        "or anyone at all when the server has pvp off.")
+                .define("retaliate", true);
+        GARRISON_TEAMMATES_ARE_OWNERS = serverBuilder
+                .comment(
+                        "Whether a warden treats its owner's teammates (vanilla teams, FTB Teams) as owners:",
+                        "it never shoots them and defends them too.")
+                .define("teammates_are_owners", true);
+        GARRISON_ON_SIGHT_ORDERS = serverBuilder
+                .comment(
+                        "Whether Garrison Orders can have wardens shoot players on sight: the foes they name, or",
+                        "everyone they don't. Off, wardens still spare the friends orders name, and shoot",
+                        "players only when they attack. For PvP servers; off by default.")
+                .define("on_sight_orders", false);
         serverBuilder.pop();
 
         SERVER_SPEC = serverBuilder.build();

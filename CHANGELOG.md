@@ -1,3 +1,125 @@
+# Fletcher's Trestle: 2.10.0
+
+Wound Up. The **Bolt Warden** is rebuilt from the clockwork out. You build it
+like the other golems now, round a **gold block** with a **carved pumpkin** on
+top, and it stands up as a **statue** that you **wind** yourself on a clockwork
+dial. Wardens run down, slump back into statues you can pick up and carry off,
+and, like a good dog, stand up for you against other players. A sheet of
+**Garrison Orders** tells them who's a friend and who isn't.
+
+The **Black Hole** arrow is redrawn too, with light bending around it, and it
+now looks right under **shader packs**.
+
+---
+
+## ⚙️ The Bolt Warden, Rebuilt
+
+- **A new build**: stripped logs either side of a **gold block** and one under
+  it, then a carved pumpkin or jack o'lantern on top, as for an iron golem.
+  Dispensers can place the pumpkin. The Mechanical Trigger has no part in it any
+  more (it still fits the Crossbow Bench).
+- **Statues**: a new build stands up as a statue of a warden in that wood, and
+  it's yours. Break a statue and it drops whole, keeping the warden's wood,
+  cracks, owner and name, so wardens can be carried off and set down elsewhere.
+  Sneak and use one empty-handed to change its pose: at attention, saluting, at
+  ease, on guard or slumped.
+- **Winding**: use a statue or a warden empty-handed and a clockwork dial opens.
+  Hold use to wind the spring. Now and then a needle sweeps the dial: press jump
+  as it crosses the marked arc. Catch the arc's bright end and the spring
+  overwinds past full; miss and the ratchet slips back. The checks come faster
+  as the spring tightens.
+- A statue wound up comes to life where it stands and guards the ground around
+  it. A statue nobody built becomes whoever winds it first.
+- **Running down**: a full spring lasts two hours with nothing to do, a quarter
+  of that on duty, and every bolt takes a little more. Low on spring, a warden
+  slows down; out of it, it shrugs, slumps and turns back into a statue. Top it
+  up before then.
+- **Upkeep**: planks patch up statues as well as wardens. A destroyed warden now
+  drops a **gold ingot or two** with two of its logs, and no Mechanical Trigger.
+- **Ranger's Watchtowers**: the T on the platform is now a spruce warden that ran
+  down long ago, slumped and a little cracked, and nobody's: patch it up, wind
+  it, and the post is yours.
+- With **Jade** or **WTHIT**, looking at a warden shows its spring, its owner and
+  its orders, and looking at a statue shows its wood, owner, cracks and orders.
+- Wardens built before this update carry on, fully wound, and serve whoever
+  built them.
+- 🎄 Wardens have something special to wear for Christmas.
+
+## 🛡️ Friend or Foe
+
+- Like a dog, a warden now turns on a **player** who hurts it, hurts its owner or
+  meddles with one of its posts, and shoots at them for half a minute. It
+  doesn't join in when its owner picks a fight.
+- It never shoots its owner, players in creative or spectator, or anyone at all
+  when the server has pvp off.
+- Its owner's **teammates** count as owners: vanilla teams and **FTB Teams**
+  parties. A vanilla team with friendly fire off is safe from its own wardens.
+- **Garrison Orders**: a new sheet, from paper, an ink sac and a gold nugget.
+  Write players' names on it, each one a **friend**, never shot, or a **foe**,
+  shot on sight, and flip one switch for everyone else: shot only if they
+  attack, or on sight. Names complete from the players online, and a name
+  nobody has played under on the server gets a red question mark, in case it's
+  a typo. Wardens know players by their UUID, so a name change doesn't fool them.
+- Use the sheet on a warden or a statue to give it those orders. You keep the
+  sheet, so one sheet briefs a whole garrison. Sneak to copy a warden's orders
+  back onto the sheet. Only a warden's owner and their teammates can do either.
+  Statues keep their orders, picked up or not.
+- Wardens stand up for their friends as they do for their owner.
+- Shooting on sight needs the server's go-ahead (`on_sight_orders`). Without it,
+  friends are still spared, and foes are shot only if they attack.
+
+## 🔧 Server Options
+
+All in `[garrison]`:
+
+- `retaliate` (on): shoot back at players as above.
+- `teammates_are_owners` (on): teammates are friends.
+- `on_sight_orders` (off): for PvP servers, Garrison Orders can have wardens
+  shoot players on sight, as they do hostile mobs: the foes the orders name, or
+  everyone they don't.
+- `run_down` (on): off, a wound warden never runs down.
+- `spring_minutes` (120) and `spring_bolts` (256): how long a full spring lasts
+  with nothing to do, and how many bolts it fires.
+- `winding_minigame` (on): off, winding is a plain hold with no checks.
+
+## 🕳️ The Black Hole
+
+- **Redrawn.** Light now bends around it: the far side of its disk shows over
+  the top of the void and under it, the side turning towards you burns
+  brighter, and the gas swirls as it falls in.
+
+## 🔊 Sound
+
+- A warden has new sounds for coming together, being wound, the skill checks,
+  the ratchet slipping, a statue changing pose and running down.
+- Parts set into the Fletching Table's slots clunk into place.
+- A bullseye's bell now reaches the archer, however far off the target stands.
+
+## 🧩 Compatibility
+
+- **Shader packs (Iris)**: the Black Hole glows and blooms under a shader pack,
+  and keeps its colours against a daytime sky. With a shader pack on, it
+  doesn't show through water or glass.
+
+## 🐛 Fixes
+
+- Arrows fletched with Brown Feathers showed the missing-texture pattern, in
+  hand and in flight.
+- Modular arrows stuck in a block or a mob kept their parts only until the world
+  was closed: once it was reopened they looked plain and picked up as plain
+  arrows. Arrows made with `/summon` keep their parts too.
+- A deer killed with a single shot left the rest of its herd grazing: they now
+  bolt from the hunter. A deer hit from more than 24 blocks away runs for a
+  couple of seconds instead of stuttering on the spot, snorting over and over.
+- The two horseback keys, free look and gallop lock, had no names in the
+  Controls screen.
+- An Arrow Slit broken with anything but an axe dropped nothing, not even the
+  block it was disguised as. It now gives back both, whatever breaks it.
+- The guidebook now covers the Arrow Slit and horseback archery, which it never
+  mentioned.
+
+---
+
 # Fletcher's Trestle: 2.9.0
 
 Fair Game. Your kit, on you. Quivers climb to **diamond** and **netherite**,
@@ -155,7 +277,7 @@ the same version, everything above included.
   **Forge Config API Port** (the mod's config files are the same on both
   loaders). JEI, Jade, WTHIT and Patchouli
   work on both; worn quivers use **Trinkets** on Fabric (the back slot), as
-  they use Curios on NeoForge. The One Probe is NeoForge only. With
+  they use Curios on NeoForge. With
   **Mod Menu** installed, its config button opens the same config screen as
   NeoForge's Mods screen.
 - **Curios**: wear a quiver in the back slot. Bows and crossbows draw from a

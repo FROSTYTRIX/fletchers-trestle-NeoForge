@@ -11,6 +11,9 @@ public class ModTags {
         /** Blocks a Bolt Warden can be built from: stripped logs and woods by default. */
         public static final TagKey<net.minecraft.world.level.block.Block> GARRISON_GOLEM_BODY = TagKey.create(
                 Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "garrison_golem_body"));
+        /** The clockwork in a Bolt Warden's chest, between its arms: a gold block by default. */
+        public static final TagKey<net.minecraft.world.level.block.Block> GARRISON_GOLEM_CORE = TagKey.create(
+                Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "garrison_golem_core"));
     }
 
     public static class EntityTypes {
@@ -37,7 +40,7 @@ public class ModTags {
         public static final TagKey<Item> LINEN = create("linen");
         /** Strings a garland can be woven on. */
         public static final TagKey<Item> GARLAND_STRINGS = create("garland_strings");
-        /** The clockwork part: fits the Crossbow Bench, and winds up a Bolt Warden. */
+        /** The clockwork part that fits the Crossbow Bench. */
         public static final TagKey<Item> MECHANISMS = create("mechanisms");
 
         /** Every quiver: leather, iron, diamond and netherite. */

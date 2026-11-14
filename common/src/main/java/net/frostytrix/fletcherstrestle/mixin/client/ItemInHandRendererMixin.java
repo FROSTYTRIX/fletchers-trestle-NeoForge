@@ -2,11 +2,19 @@ package net.frostytrix.fletcherstrestle.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.frostytrix.fletcherstrestle.client.ShowcaseDirector;
 import net.frostytrix.fletcherstrestle.item.custom.ModularBowItem;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Vanilla's {@code ItemInHandRenderer.renderArmWithItem}'s {@code case BOW}
@@ -45,5 +53,33 @@ public abstract class ItemInHandRendererMixin {
             return drawTime < 1.0F ? 1.0F : drawTime;
         }
         return original;
+    }
+
+    /**
+     * Moves the first-person hand for the showcase videos (development only, see
+     * {@link ShowcaseDirector}): a vertical frame is so narrow that the hand would sit
+     * outside it. Applied right after the method pushes its pose, so it moves the
+     * whole arm and item, animations included, and is undone when the method pops it.
+     * While a bow or crossbow is drawn it eases over to a second offset: vanilla pulls a
+     * drawn bow to the middle of the screen, where it would hide what it's aimed at.
+     */
+    @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER, ordinal = 0), require = 0)
+    private void fletcherstrestle$showcaseHand(AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand,
+                                               float swingProgress, ItemStack stack, float equippedProgress, PoseStack poseStack,
+                                               MultiBufferSource buffer, int combinedLight, CallbackInfo ci) {
+        float in = ShowcaseDirector.handIn();
+        float up = ShowcaseDirector.handUp();
+        float back = ShowcaseDirector.handBack();
+        float[] draw = ShowcaseDirector.handDraw();
+        if (draw != null && player.isUsingItem() && player.getUsedItemHand() == hand) {
+            float t = Math.min(1.0F, (player.getTicksUsingItem() + partialTicks) / ShowcaseDirector.HAND_DRAW_TICKS);
+            in += (draw[0] - in) * t;
+            up += (draw[1] - up) * t;
+            back += (draw[2] - back) * t;
+        }
+        if (in == 0.0F && up == 0.0F && back == 0.0F) return;
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+        poseStack.translate(arm == HumanoidArm.RIGHT ? -in : in, up, -back);
     }
 }

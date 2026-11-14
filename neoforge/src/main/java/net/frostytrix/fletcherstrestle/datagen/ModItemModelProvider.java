@@ -64,6 +64,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         quiver(ModItems.DIAMOND_QUIVER.get(), true);
         quiver(ModItems.NETHERITE_QUIVER.get(), true);
         basicItem(ModItems.MECHANICAL_TRIGGER.get());
+        basicItem(ModItems.GARRISON_ORDERS.get());
         basicItem(ModItems.HEAVY_DUMMY_ITEM.get());
         basicItem(ModItems.WEIGHTED_HOOK.get());
 

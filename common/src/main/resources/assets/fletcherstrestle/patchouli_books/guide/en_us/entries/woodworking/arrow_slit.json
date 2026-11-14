@@ -1,0 +1,27 @@
+{
+  "name": "The Arrow Slit",
+  "category": "fletcherstrestle:woodworking",
+  "icon": "fletcherstrestle:arrow_slit",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An $(l)Arrow Slit$() is a firing port for your walls: arrows fly through its narrow gap, but mobs can't squeeze through after them.$(br2)The gap runs the way you face when you place it. Set the slit in the second row of a wall and the gap sits at eye level."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "fletcherstrestle:arrow_slit",
+      "text": "Six planks around two sticks."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Disguises",
+      "text": "Right-click a slit with a full block, like cobblestone, glass or leaves, and it wears that block: its look, how long it takes to break, how well it stands up to explosions, even its glow.$(br2)Sneak and right-click with an empty hand to take the block back. Slabs, stairs and blocks like chests won't go in."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Taking It Down",
+      "text": "Break a slit with any tool and you get back both the slit and the block it wears. It breaks like that block, so a slit dressed as stone wants a pickaxe; a bare one, an axe.$(br2)The stone base of a $(l:companions/garrison#watchtower)Ranger's Watchtower$() hides slits dressed as cobblestone."
+    }
+  ]
+}

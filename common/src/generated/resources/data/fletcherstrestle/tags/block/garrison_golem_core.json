@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:gold_block",
+    {
+      "id": "#c:storage_blocks/brass",
+      "required": false
+    }
+  ]
+}

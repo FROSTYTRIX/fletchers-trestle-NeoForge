@@ -141,6 +141,13 @@ public class ModItems {
     public static final ItemEntry<Item> ANTLER = ITEMS.register("antler",
             () -> new net.minecraft.world.item.BlockItem(net.frostytrix.fletcherstrestle.block.ModBlocks.ANTLER.get(),
                     new Item.Properties()));
+    // A Bolt Warden statue, carrying its warden; see WardenStatueItem.
+    public static final ItemEntry<Item> WARDEN_STATUE = ITEMS.register("warden_statue",
+            () -> new net.frostytrix.fletcherstrestle.item.custom.WardenStatueItem(
+                    net.frostytrix.fletcherstrestle.block.ModBlocks.WARDEN_STATUE.get(), new Item.Properties().stacksTo(1)));
+    // Names a Bolt Warden spares or shoots on sight; see GarrisonOrdersItem.
+    public static final ItemEntry<Item> GARRISON_ORDERS = ITEMS.register("garrison_orders",
+            () -> new GarrisonOrdersItem(new Item.Properties().stacksTo(1)));
     public static final ItemEntry<Item> PHEASANT_FEATHER = ITEMS.register("pheasant_feather",
             () -> new Item(new Item.Properties()));
     public static final ItemEntry<Item> VENISON = ITEMS.register("venison",

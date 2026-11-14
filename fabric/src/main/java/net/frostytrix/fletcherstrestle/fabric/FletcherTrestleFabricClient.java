@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRenderHandler;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -23,6 +24,7 @@ import net.frostytrix.fletcherstrestle.client.ClientPlatform;
 import net.frostytrix.fletcherstrestle.client.ModClient;
 import net.frostytrix.fletcherstrestle.client.QuiverHudOverlay;
 import net.frostytrix.fletcherstrestle.entity.client.AntlerItemRenderer;
+import net.frostytrix.fletcherstrestle.block.entity.renderer.WardenStatueItemRenderer;
 import net.frostytrix.fletcherstrestle.fabric.client.FabricModels;
 import net.frostytrix.fletcherstrestle.fabric.platform.FabricClientNetwork;
 import net.frostytrix.fletcherstrestle.fluid.LiquidStack;
@@ -85,6 +87,7 @@ public class FletcherTrestleFabricClient implements ClientModInitializer {
         ModClient.itemColors(ColorProviderRegistry.ITEM::register);
         ModClient.blockColors(ColorProviderRegistry.BLOCK::register);
         ClientTickEvents.END_CLIENT_TICK.register(client -> ModClient.clientTick());
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> ModClient.afterTranslucentBlocks());
 
         // NeoForge reads these from the models' render_type; Fabric needs to be told.
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(),
@@ -93,6 +96,9 @@ public class FletcherTrestleFabricClient implements ClientModInitializer {
         // The antler item is drawn from the deer's own antler model.
         AntlerItemRenderer antler = new AntlerItemRenderer();
         BuiltinItemRendererRegistry.INSTANCE.register(ModItems.ANTLER.get(), antler::renderByItem);
+        // A picked-up warden statue is drawn as the warden in its pose.
+        WardenStatueItemRenderer statue = new WardenStatueItemRenderer();
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.WARDEN_STATUE.get(), statue::renderByItem);
 
         FabricModels.register();
 

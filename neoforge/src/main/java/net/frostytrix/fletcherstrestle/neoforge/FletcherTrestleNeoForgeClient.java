@@ -8,6 +8,7 @@ import net.frostytrix.fletcherstrestle.client.model.ArrowSlitBakedModel;
 import net.frostytrix.fletcherstrestle.client.model.ModularModelLoader;
 import net.frostytrix.fletcherstrestle.client.model.QuiverBakedModel;
 import net.frostytrix.fletcherstrestle.entity.client.AntlerItemRenderer;
+import net.frostytrix.fletcherstrestle.block.entity.renderer.WardenStatueItemRenderer;
 import net.frostytrix.fletcherstrestle.fluid.ModFluidTypes;
 import net.frostytrix.fletcherstrestle.fluid.PotionFluid;
 import net.frostytrix.fletcherstrestle.item.ModItems;
@@ -47,6 +48,9 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -139,6 +143,25 @@ public class FletcherTrestleNeoForgeClient {
     }
 
     @SubscribeEvent
+    public static void renderStage(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            ModClient.afterTranslucentBlocks();
+        }
+    }
+
+    @SubscribeEvent
+    public static void afterFrame(RenderFrameEvent.Post event) {
+        ModClient.afterFrame();
+    }
+
+    @SubscribeEvent
+    public static void guiLayer(RenderGuiLayerEvent.Pre event) {
+        if (ModClient.hidesGuiLayer(event.getName())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void mouseScroll(InputEvent.MouseScrollingEvent event) {
         if (ModClient.mouseScrolled(event.getScrollDeltaY())) {
             event.setCanceled(true);
@@ -201,6 +224,19 @@ public class FletcherTrestleNeoForgeClient {
                 return renderer;
             }
         }, ModItems.ANTLER.get());
+
+        // A picked-up warden statue is drawn as the warden in its pose.
+        event.registerItem(new IClientItemExtensions() {
+            private WardenStatueItemRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new WardenStatueItemRenderer();
+                }
+                return renderer;
+            }
+        }, ModItems.WARDEN_STATUE.get());
 
         // The liquid potion looks like water, tinted the stored potion's colour.
         event.registerFluidType(new IClientFluidTypeExtensions() {

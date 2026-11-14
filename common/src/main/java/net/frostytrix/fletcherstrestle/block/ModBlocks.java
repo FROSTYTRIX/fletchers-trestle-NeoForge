@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Supplier;
 
@@ -77,8 +79,14 @@ public class ModBlocks {
                     .noOcclusion()));
 
     // Arrow slit: solid cover with a firing port: arrows pass through, mobs/melee don't.
+    // Stone bricks' toughness, but any tool gets the drops: the slit gives back its
+    // disguise too, whatever tool that block would need.
     public static final BlockEntry<Block> ARROW_SLIT = registerBlock("arrow_slit",
-            () -> new ArrowSlitBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).noOcclusion()));
+            () -> new ArrowSlitBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .strength(1.5f, 6.0f)
+                    .noOcclusion()));
 
     // Wall-mounted display rack for a modular bow or crossbow. The weapon is
     // drawn by its block-entity renderer, so it shows its real assembly.
@@ -90,6 +98,13 @@ public class ModBlocks {
     public static final BlockEntry<Block> EMPLACEMENT = registerBlock("emplacement",
             () -> new net.frostytrix.fletcherstrestle.block.custom.EmplacementBlock(
                     BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().strength(2.5f)));
+
+    // A Bolt Warden that isn't wound: two blocks tall, drawn by its block-entity
+    // renderer. Its item (ModItems.WARDEN_STATUE) keeps the warden inside it.
+    public static final BlockEntry<Block> WARDEN_STATUE = BLOCKS.register("warden_statue",
+            () -> new net.frostytrix.fletcherstrestle.block.custom.WardenStatueBlock(
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion().strength(2.0f)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     // Antlers set down on the ground or mounted on a wall. Its item is the antler
     // itself (ModItems.ANTLER), so it's registered without one of its own.

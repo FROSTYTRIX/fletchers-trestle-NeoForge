@@ -3,6 +3,8 @@ package net.frostytrix.fletcherstrestle.datagen;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.frostytrix.fletcherstrestle.block.custom.FlaxCropBlock;
 import net.frostytrix.fletcherstrestle.block.custom.RopeBlock;
+import net.frostytrix.fletcherstrestle.block.custom.WardenStatueBlock;
+import net.frostytrix.fletcherstrestle.component.ModDataComponents;
 import net.frostytrix.fletcherstrestle.item.ModItems;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.Holder;
@@ -10,9 +12,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -36,6 +42,17 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
         dropSelf(ModBlocks.WEAPON_RACK.get());
         dropSelf(ModBlocks.EMPLACEMENT.get());
+        // A statue drops from its lower half only, keeping the warden inside, its orders and its pose.
+        add(ModBlocks.WARDEN_STATUE.get(), block -> LootTable.lootTable().withPool(applyExplosionCondition(block,
+                LootPool.lootPool().setRolls(ConstantValue.exactly(1.0f)).add(LootItem.lootTableItem(block)
+                        .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(ModDataComponents.WARDEN.get())
+                                .include(ModDataComponents.ORDERS.get())
+                                .include(DataComponents.CUSTOM_NAME))
+                        .apply(CopyBlockState.copyState(block).copy(WardenStatueBlock.POSE))
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(
+                                StatePropertiesPredicate.Builder.properties()
+                                        .hasProperty(WardenStatueBlock.HALF, DoubleBlockHalf.LOWER)))))));
         dropSelf(ModBlocks.NAIL.get());
         dropSelf(ModBlocks.RANGE_POST.get());
         // One antler or two, as placed.

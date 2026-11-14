@@ -26,8 +26,8 @@ import org.joml.Vector3f;
 /**
  * Creative-only "black hole" set piece spawned when a {@code black_hole} arrow lands. Runs a fixed
  * cinematic timeline: telegraph, pull, collapse, flash: pulling nearby entities and items toward
- * its centre, then vanishing. Purely a spectacle; it does no terrain damage. The visual timeline is
- * driven off a server-authoritative age that is synced to clients and persisted across reloads.
+ * its centre, eating the terrain around it, then vanishing. The visual timeline is driven off a
+ * server-authoritative age that is synced to clients and persisted across reloads.
  */
 public class BlackHoleEntity extends Entity {
 
@@ -45,6 +45,9 @@ public class BlackHoleEntity extends Entity {
 
     // Warm accretion-disk colour (Interstellar amber).
     private static final Vector3f DISK_COLOR = new Vector3f(1.0f, 0.72f, 0.32f);
+
+    // The accretion disk's axis, picked from the UUID (see diskAxis).
+    private Vector3f diskAxis;
 
     // Largest horizon radius whose volume we've already wiped (so we only re-scan as it grows).
     private double clearedRadius = 0.0;
@@ -290,19 +293,24 @@ public class BlackHoleEntity extends Entity {
         float radius = horizonScale(0f);
         var random = level().random;
 
-        // Glowing accretion specks orbiting the rim.
+        // Glowing specks orbiting in the disk's plane, the way the disk turns.
+        Vector3f axis = diskAxis();
+        Vector3f across = diskAcross(axis);
+        Vector3f along = new Vector3f(axis).cross(across);
         int diskCount = phase == Phase.COLLAPSE ? 10 : 5;
         for (int i = 0; i < diskCount; i++) {
             double a = random.nextDouble() * Math.PI * 2.0;
             double r = radius * (1.4 + random.nextDouble() * 1.6);
-            double px = getX() + Math.cos(a) * r;
-            double pz = getZ() + Math.sin(a) * r;
-            double py = getY() + (random.nextDouble() - 0.5) * 0.4;
-            // Tangential drift = orbital swirl.
+            double c = Math.cos(a) * r, s = Math.sin(a) * r;
+            double lift = (random.nextDouble() - 0.5) * 0.4;
+            double px = getX() + c * across.x() + s * along.x() + lift * axis.x();
+            double py = getY() + c * across.y() + s * along.y() + lift * axis.y();
+            double pz = getZ() + c * across.z() + s * along.z() + lift * axis.z();
             double tang = 0.25;
-            level().addParticle(new DustParticleOptions(DISK_COLOR, 1.3f),
-                    px, py, pz,
-                    -Math.sin(a) * tang, 0.0, Math.cos(a) * tang);
+            level().addParticle(new DustParticleOptions(DISK_COLOR, 1.3f), px, py, pz,
+                    (-Math.sin(a) * across.x() + Math.cos(a) * along.x()) * tang,
+                    (-Math.sin(a) * across.y() + Math.cos(a) * along.y()) * tang,
+                    (-Math.sin(a) * across.z() + Math.cos(a) * along.z()) * tang);
         }
 
         // Dark matter streaming inward.
@@ -332,6 +340,34 @@ public class BlackHoleEntity extends Entity {
     @Override
     public boolean shouldRenderAtSqrDistance(double distSqr) {
         return distSqr < 256.0 * 256.0;
+    }
+
+    /**
+     * The accretion disk's axis: tilted a few degrees from straight up, and pointing up or down to set which way
+     * the disk turns (anticlockwise about the axis). Picked from the UUID, so every client sees the same disk.
+     */
+    public Vector3f diskAxis() {
+        if (diskAxis == null) {
+            long bits = getUUID().getLeastSignificantBits() ^ getUUID().getMostSignificantBits();
+            double tilt = Math.toRadians(5 + (bits & 7));
+            double heading = ((bits >>> 3) & 1023) / 1024.0 * Math.PI * 2.0;
+            float turn = ((bits >>> 13) & 1) == 0 ? 1f : -1f;
+            diskAxis = new Vector3f((float) (Math.sin(tilt) * Math.cos(heading)), (float) Math.cos(tilt),
+                    (float) (Math.sin(tilt) * Math.sin(heading))).mul(turn);
+        }
+        return diskAxis;
+    }
+
+    /** A unit vector in the disk's plane, where its azimuth starts. */
+    public static Vector3f diskAcross(Vector3f axis) {
+        return new Vector3f(axis).cross(0f, 0f, 1f).normalize();
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        // The disk and its glow reach about 24 blocks out; the collapse's shockwave much further.
+        return phase() == Phase.FLASH || phase() == Phase.COLLAPSE
+                ? getBoundingBox().inflate(40.0) : getBoundingBox().inflate(10.0);
     }
 
     @Override

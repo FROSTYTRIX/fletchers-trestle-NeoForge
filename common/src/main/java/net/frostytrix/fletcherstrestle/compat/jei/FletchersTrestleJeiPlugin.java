@@ -45,6 +45,23 @@ public class FletchersTrestleJeiPlugin implements IModPlugin {
         }
     }
 
+    /**
+     * Shows or hides JEI's ingredient list beside inventories, as its Ctrl+O does (the showcase
+     * director's {@code jei list on|off}, for filming). JEI has no API for it, so this reaches its
+     * internal toggle and does nothing if that ever moves.
+     */
+    public static void showIngredientList(boolean show) {
+        try {
+            Object state = Class.forName("mezz.jei.common.Internal").getMethod("getClientToggleState").invoke(null);
+            boolean shown = (boolean) state.getClass().getMethod("isOverlayEnabled").invoke(state);
+            if (shown != show) {
+                state.getClass().getMethod("toggleOverlayEnabled").invoke(state);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            FletcherTrestle.LOGGER.warn("[showcase] couldn't switch JEI's ingredient list: {}", e.toString());
+        }
+    }
+
     @Override
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "jei_plugin");

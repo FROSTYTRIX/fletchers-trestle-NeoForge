@@ -82,6 +82,46 @@ public class ModNetworking {
                 RangeBoardRequestPacket.CODEC,
                 RangeBoardRequestPacket::handle
         );
+
+        // Server → Client : open or close the winding screen for a Bolt Warden
+        registrar.toClient(
+                WindingScreenPayload.TYPE,
+                WindingScreenPayload.CODEC,
+                WindingScreenPayload::handle
+        );
+
+        // Client → Server : winding input, and the result when the screen closes
+        registrar.toServer(
+                WindingPacket.TYPE,
+                WindingPacket.CODEC,
+                WindingPacket::handle
+        );
+
+        // Server → Client : open the Garrison Orders screen
+        registrar.toClient(
+                OrdersScreenPayload.TYPE,
+                OrdersScreenPayload.CODEC,
+                OrdersScreenPayload::handle
+        );
+
+        // Client → Server : has a player by this name been here? And the answer back
+        registrar.toServer(
+                OrdersLookupPacket.TYPE,
+                OrdersLookupPacket.CODEC,
+                OrdersLookupPacket::handle
+        );
+        registrar.toClient(
+                OrdersLookupPayload.TYPE,
+                OrdersLookupPayload.CODEC,
+                OrdersLookupPayload::handle
+        );
+
+        // Client → Server : the orders written on the sheet
+        registrar.toServer(
+                OrdersEditPacket.TYPE,
+                OrdersEditPacket.CODEC,
+                OrdersEditPacket::handle
+        );
     }
 
     public static void handleMountSync(final MountSyncPayload payload, final PacketContext context) {

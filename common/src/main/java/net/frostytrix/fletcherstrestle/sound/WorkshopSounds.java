@@ -14,8 +14,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 /**
- * Bow draw and release sounds, with their pitch rules in one place. Played on the
- * server and broadcast, so other players hear them too.
+ * Workshop sounds (bow draw and release, parts set into the fletching table), with
+ * their pitch rules in one place. Played on the server and broadcast, so other
+ * players hear them too.
  */
 public final class WorkshopSounds {
     private WorkshopSounds() {
@@ -65,6 +66,16 @@ public final class WorkshopSounds {
 
     private static Holder<SoundEvent> defaultRelease() {
         return holder(ModSounds.BOW_RELEASE.get().getLocation());
+    }
+
+    /**
+     * A part set into a fletching table slot. The menu runs on both sides, so only the
+     * server plays it; the player hears the broadcast.
+     */
+    public static void playPartPlaced(Level level, net.minecraft.world.entity.player.Player player) {
+        if (level.isClientSide()) return;
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                ModSounds.FLETCHING_PLACE.get(), SoundSource.BLOCKS, 1.0f, jitter(level));
     }
 
     /** A small random pitch spread. */

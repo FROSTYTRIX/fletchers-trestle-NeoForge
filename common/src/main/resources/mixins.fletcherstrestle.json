@@ -4,7 +4,9 @@
   "package": "net.frostytrix.fletcherstrestle.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "AbstractArrowGatheringMixin"
+    "AbstractArrowGatheringMixin",
+    "CarvedPumpkinWardenMixin",
+    "ServerPlayerGameModePlacerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

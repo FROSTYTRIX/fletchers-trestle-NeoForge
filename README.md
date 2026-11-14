@@ -1,6 +1,6 @@
 # Fletcher's Trestle
 
-> **Minecraft 1.21.1 · NeoForge 21.1.227 or Fabric · v2.9.0 · MIT License**
+> **Minecraft 1.21.1 · NeoForge 21.1.227 or Fabric · v2.10.0 · MIT License**
 
 [![CurseForge](https://img.shields.io/curseforge/dt/1228552?logo=curseforge&label=CurseForge&color=F16436)](https://www.curseforge.com/minecraft/mc-mods/fletchers-trestle)
 [![GitHub](https://img.shields.io/github/v/release/FROSTYTRIX/fletchers-trestle-NeoForge?logo=github&label=GitHub)](https://github.com/FROSTYTRIX/fletchers-trestle-NeoForge/releases)

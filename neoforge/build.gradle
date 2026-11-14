@@ -36,9 +36,47 @@ neoForge {
         // client/ShowcaseDirector). Screenshots land in run/screenshots.
         showcase {
             client()
-            programArguments.addAll '--quickPlaySingleplayer', 'Showcase', '--width', '1920', '--height', '1080'
-            // -Pshots=<file> runs another list instead, e.g. a few retakes.
+            // -Pworld=<name> opens that world instead (the videos are filmed in real terrain), creating it from
+            // -Pseed=<seed> if it doesn't exist yet.
+            if (project.hasProperty('world')) {
+                programArguments.addAll '--width', '1920', '--height', '1080'
+                systemProperty 'fletcherstrestle.world', project.property('world').toString()
+                if (project.hasProperty('seed')) {
+                    systemProperty 'fletcherstrestle.seed', project.property('seed').toString()
+                }
+            } else {
+                programArguments.addAll '--quickPlaySingleplayer', 'Showcase', '--width', '1920', '--height', '1080'
+            }
+            // -Pplayer=<name>: play under that name (a bow's maker stamp shows it). Dev runs are offline,
+            // so the name also picks the player's UUID: the Showcase world's staged scenes expect the default.
+            if (project.hasProperty('player')) {
+                programArguments.addAll '--username', project.property('player').toString()
+            }
+            // -Pskin=<png>, or run/showcase/skin.png when it exists: the skin the player wears
+            // (client/ShowcaseSkin; offline runs never get a real one).
+            def skin = project.findProperty('skin') ?: (rootProject.file('run/showcase/skin.png').exists() ? 'run/showcase/skin.png' : null)
+            if (skin) {
+                systemProperty 'fletcherstrestle.showcase.skin', rootProject.file(skin).absolutePath
+            }
             systemProperty 'fletcherstrestle.showcase', rootProject.file(project.findProperty('shots') ?: 'run/showcase/shots.txt').absolutePath
+            // -Pchristmas: wardens dress as nutcrackers whatever the date, as they do from 24 to 26 December.
+            if (project.hasProperty('christmas')) {
+                systemProperty 'fletcherstrestle.christmas', 'true'
+            }
+            // -Pformat=vertical|wide|4k: the size the `window` instruction picks, and the suffix of recorded clips.
+            if (project.hasProperty('format')) {
+                systemProperty 'fletcherstrestle.format', project.property('format').toString()
+            }
+            // -Precord: the game's sound goes to run/showcase-audio.wav instead of the speakers (OpenAL Soft's
+            // wave writer), so `record` clips get their sound; each clip's sound is cut from it afterwards.
+            if (project.hasProperty('record')) {
+                def wav = rootProject.file('run/showcase-audio.wav')
+                def conf = file("$buildDir/showcase/alsoft.conf")
+                conf.parentFile.mkdirs()
+                conf.text = "[general]\ndrivers = wave\n\n[wave]\nfile = ${wav.absolutePath}\n"
+                environment 'ALSOFT_CONF', conf.absolutePath
+                systemProperty 'fletcherstrestle.recordAudio', wav.absolutePath
+            }
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
@@ -75,6 +113,30 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+}
+
+// Sodium's NeoForge jar is a loader service: at startup it hands FML the real mod, which it carries inside itself.
+// A dev run puts the jar on the classpath instead, where FML takes the outer jar for the "sodium" mod and never
+// loads the inner one. So -Pwith=shaders runs the jars it carries, next to the service jar minus its mod metadata.
+configurations.create('sodiumPackage') { transitive = false }
+dependencies {
+    sodiumPackage "maven.modrinth:sodium:${sodium_neoforge_version}"
+}
+tasks.register('unpackSodium', Sync) {
+    from(zipTree(configurations.sodiumPackage.singleFile)) {
+        include 'META-INF/jarjar/*.jar'
+        eachFile { it.path = it.name }
+    }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('sodium-dev/mods')
+}
+tasks.register('sodiumService', Zip) {
+    from(zipTree(configurations.sodiumPackage.singleFile)) {
+        exclude 'META-INF/neoforge.mods.toml', 'META-INF/jarjar/**',
+                'META-INF/services/net.neoforged.neoforgespi.locating.IModFileCandidateLocator'
+    }
+    archiveFileName = 'sodium-service.jar'
+    destinationDirectory = layout.buildDirectory.dir('sodium-dev')
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
@@ -123,6 +185,13 @@ dependencies {
         localRuntime "maven.modrinth:apothic-attributes:${apothic_attributes_version}"
         localRuntime "maven.modrinth:apothic-enchanting:${apothic_enchanting_version}"
         localRuntime "maven.modrinth:apothic-spawners:${apothic_spawners_version}"
+    }
+    // Iris and Sodium, to check the mod under a shader pack (put one in run/shaderpacks):
+    // ./gradlew :neoforge:runShowcase -Pwith=shaders
+    if ('shaders' in testWith) {
+        localRuntime "maven.modrinth:iris:${iris_neoforge_version}"
+        additionalRuntimeClasspath files(tasks.named('sodiumService')) // a library, not a mod: the game layer's classpath
+        localRuntime fileTree(layout.buildDirectory.dir('sodium-dev/mods')) { builtBy 'unpackSodium' }
     }
 
     // Patchouli — optional in-game guidebook. Compile against its API and load it

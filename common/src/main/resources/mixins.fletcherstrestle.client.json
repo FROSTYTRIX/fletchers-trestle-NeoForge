@@ -4,11 +4,13 @@
   "package": "net.frostytrix.fletcherstrestle.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractClientPlayerSkinMixin",
     "CameraMixin",
     "ItemInHandRendererMixin",
     "LocalPlayerAgilityMixin",
     "MountSteeringMixin",
-    "SkeletonModelMixin"
+    "SkeletonModelMixin",
+    "SoundChannelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

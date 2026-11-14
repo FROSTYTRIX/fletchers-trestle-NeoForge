@@ -182,8 +182,15 @@ public class ModServerEvents {
                 net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.9f + level.getRandom().nextFloat() * 0.2f);
         float offCentre = (float) Math.hypot(u - 0.5f, v - 0.5f);
         if (offCentre <= BULLSEYE_RADIUS) {
-            level.playSound(null, hitPos, net.frostytrix.fletcherstrestle.sound.ModSounds.TARGET_BULLSEYE.get(),
+            // The archer hears the bell however far off the target is (like vanilla's hit ding);
+            // everyone else hears it at the target.
+            ServerPlayer archer = arrow.getOwner() instanceof ServerPlayer owner ? owner : null;
+            level.playSound(archer, hitPos, net.frostytrix.fletcherstrestle.sound.ModSounds.TARGET_BULLSEYE.get(),
                     net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+            if (archer != null) {
+                archer.playNotifySound(net.frostytrix.fletcherstrestle.sound.ModSounds.TARGET_BULLSEYE.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+            }
         }
 
         for (var player : arrow.level().players()) {
