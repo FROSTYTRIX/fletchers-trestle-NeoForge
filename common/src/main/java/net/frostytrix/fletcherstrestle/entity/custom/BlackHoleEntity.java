@@ -40,7 +40,8 @@ public class BlackHoleEntity extends Entity {
     public static final int LIFETIME = FLASH_END;
 
     public static final float MAX_RADIUS = 5.6f;    // event-horizon visual radius (blocks)
-    private static final double PULL_RADIUS = 36.0; // how far the gravity reaches
+    private static final double PULL_REACH = 52.0;  // how far the gravity reaches: a cube, this far out each way
+    private static final double PULL_RAMP = 36.0;   // closer than this the pull speeds up; beyond, it holds at its slowest
     private static final double MAX_REACH = 34.0;   // final block-destruction radius (grows into this)
 
     // Warm accretion-disk colour (Interstellar amber).
@@ -129,8 +130,8 @@ public class BlackHoleEntity extends Entity {
     // ---- Server: gravity well ----
 
     private void applyGravity(boolean collapsing) {
-        AABB box = getBoundingBox().inflate(PULL_RADIUS);
         Vec3 center = position();
+        AABB box = new AABB(center, center).inflate(PULL_REACH);
         double killRadius = Math.max(1.0, horizonScale(0f)); // crossing the event horizon kills
         for (Entity e : level().getEntities(this, box, this::canPull)) {
             Vec3 toCenter = center.subtract(e.position());
@@ -140,7 +141,7 @@ public class BlackHoleEntity extends Entity {
             // Set (not add) velocity straight at the centre each tick: this overwrites whatever
             // friction the entity applied last tick, so the pull is effectively frictionless and
             // accelerates as it closes in.
-            double t = Math.max(0.0, Math.min(1.0, 1.0 - dist / PULL_RADIUS));
+            double t = Math.max(0.0, Math.min(1.0, 1.0 - dist / PULL_RAMP));
             double speed = (0.3 + 1.1 * t * t) * (collapsing ? 1.6 : 1.0);
             Vec3 dir = toCenter.scale(1.0 / dist); // unit vector toward centre
             e.setDeltaMovement(dir.x * speed, dir.y * speed + 0.04, dir.z * speed);
@@ -249,7 +250,7 @@ public class BlackHoleEntity extends Entity {
 
     /** On death, vanish any blocks still mid-flight so nothing is left floating. */
     private void cleanupBlocks(ServerLevel level) {
-        AABB box = getBoundingBox().inflate(PULL_RADIUS);
+        AABB box = new AABB(position(), position()).inflate(PULL_REACH);
         for (FallingBlockEntity block : level.getEntitiesOfClass(FallingBlockEntity.class, box, Entity::isNoGravity)) {
             block.discard();
         }
@@ -317,7 +318,7 @@ public class BlackHoleEntity extends Entity {
         if (phase == Phase.PULL || phase == Phase.COLLAPSE) {
             for (int i = 0; i < 3; i++) {
                 double a = random.nextDouble() * Math.PI * 2.0;
-                double r = PULL_RADIUS * (0.3 + random.nextDouble() * 0.5);
+                double r = PULL_RAMP * (0.3 + random.nextDouble() * 0.5);
                 double px = getX() + Math.cos(a) * r;
                 double pz = getZ() + Math.sin(a) * r;
                 double py = getY() + (random.nextDouble() - 0.5) * 2.0;

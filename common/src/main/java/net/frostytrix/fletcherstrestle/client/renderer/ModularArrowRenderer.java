@@ -7,6 +7,9 @@ import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.component.ArrowAssembly;
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
 import net.frostytrix.fletcherstrestle.entity.custom.ModularArrowEntity;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
@@ -18,9 +21,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 public class ModularArrowRenderer extends ArrowRenderer<ModularArrowEntity> {
+
+    /** How close (squared, in blocks) your own just-loosed arrow can be to your eye and still be skipped. */
+    private static final double ON_THE_EYE_SQ = 3.0 * 3.0;
+    /** The hook's rope: how thick it is and how many twists a block it shows. */
+    private static final double ROPE_WIDTH = 0.05;
+    private static final double ROPE_TWISTS_PER_BLOCK = 4.0;
 
     public ModularArrowRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -30,6 +41,7 @@ public class ModularArrowRenderer extends ArrowRenderer<ModularArrowEntity> {
     public void render(ModularArrowEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         ArrowAssembly assembly = entity.getSyncedItemStack().get(ModDataComponents.ARROW_ASSEMBLY.get());
         if (assembly == null) return;
+        if (onTheEye(entity, partialTicks)) return;
 
         // Prepare the rotation and shake (Vanilla Logic)
         poseStack.pushPose();
@@ -60,8 +72,9 @@ public class ModularArrowRenderer extends ArrowRenderer<ModularArrowEntity> {
 // Glass-vial arrows get a tinted "liquid" overlay on top of the head, using
 // the same head sprite layout. The texture should be a white silhouette of
 // just the liquid inside the vial: colour is applied at render time so any
-// potion can re-use the same texture.
-        if ("glass_vial".equals(assembly.head())) {
+// potion can re-use the same texture. Arrows from the table store the head
+// as "fletcherstrestle:glass_vial", those from commands as "glass_vial".
+        if ("glass_vial".equals(net.frostytrix.fletcherstrestle.material.Materials.normaliseId(assembly.head()))) {
             PotionContents potion = entity.getSyncedItemStack().get(DataComponents.POTION_CONTENTS);
             if (potion != null) {
                 int color = potion.getColor();
@@ -84,6 +97,18 @@ public class ModularArrowRenderer extends ArrowRenderer<ModularArrowEntity> {
                 renderGrapplingLine(entity, partialTicks, poseStack, buffer, player, packedLight);
             }
         }
+    }
+
+    /**
+     * Your own arrow, in first person, in its first two ticks and still within 3 blocks of your eye. It leaves
+     * from the eye, so for a few frames its fletching covered the middle of the screen. Vanilla skips a thrown
+     * snowball the same way.
+     */
+    private boolean onTheEye(ModularArrowEntity entity, float partialTicks) {
+        Camera camera = this.entityRenderDispatcher.camera;
+        if (entity.tickCount >= 2 || camera.isDetached() || camera.getEntity() != entity.getOwner()) return false;
+        return camera.getPosition().distanceToSqr(Mth.lerp(partialTicks, entity.xo, entity.getX()),
+                Mth.lerp(partialTicks, entity.yo, entity.getY()), Mth.lerp(partialTicks, entity.zo, entity.getZ())) < ON_THE_EYE_SQ;
     }
 
     private void renderPart(PoseStack poseStack, MultiBufferSource buffer, int packedLight, ResourceLocation texture) {
@@ -126,33 +151,63 @@ public class ModularArrowRenderer extends ArrowRenderer<ModularArrowEntity> {
                 .setNormal(poseStack.last(), (float) normalX, (float) normalY, (float) normalZ);
     }
 
+    /**
+     * Draws the hook's rope from the arrow (where the pose stack stands) to the middle of its owner. Two strips cross
+     * along it, each turned square to the rope, so it reads the same from every side: a single strip with a fixed
+     * offset showed edge on from some angles and vanished when the rope ran along that offset. The light goes from
+     * the hook's to the player's, as a lead's does.
+     */
     private void renderGrapplingLine(ModularArrowEntity arrow, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, Player player, int packedLight) {
-        double pX = Mth.lerp(partialTicks, player.xo, player.getX());
-        double pY = Mth.lerp(partialTicks, player.yo, player.getY()) + player.getBbHeight() * 0.5;
-        double pZ = Mth.lerp(partialTicks, player.zo, player.getZ());
+        Vec3 rope = ropeEnd(player, partialTicks).subtract(arrow.getPosition(partialTicks));
+        double length = rope.length();
+        if (length < 1.0E-4) return;
+        Vec3 along = rope.scale(1.0 / length);
+        Vec3 across = along.cross(Math.abs(along.y) > 0.99 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0))
+                .normalize().scale(ROPE_WIDTH / 2.0);
+        Vec3 square = along.cross(across);
+        int segments = Mth.clamp(Mth.ceil(length * ROPE_TWISTS_PER_BLOCK), 8, 128);
+        int playerLight = this.entityRenderDispatcher.getPackedLightCoords(player, partialTicks);
 
-        double aX = Mth.lerp(partialTicks, arrow.xo, arrow.getX());
-        double aY = Mth.lerp(partialTicks, arrow.yo, arrow.getY());
-        double aZ = Mth.lerp(partialTicks, arrow.zo, arrow.getZ());
-
-        float dx = (float) (pX - aX);
-        float dy = (float) (pY - aY);
-        float dz = (float) (pZ - aZ);
-
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.leash());
+        VertexConsumer consumer = buffer.getBuffer(RenderType.leash());
         Matrix4f matrix = poseStack.last().pose();
-
-        int r = 110, g = 85, b = 45;
-        int r2 = 80, g2 = 60, b2 = 30;
-
-        for (int i = 0; i <= 24; ++i) {
-            float f = (float) i / 24.0F;
-            float x = dx * f;
-            float y = dy * f;
-            float z = dz * f;
-            vertexConsumer.addVertex(matrix, x, y, z).setColor(r, g, b, 255).setLight(packedLight);
-            vertexConsumer.addVertex(matrix, x + 0.035f, y + 0.035f, z).setColor(r2, g2, b2, 255).setLight(packedLight);
+        // one triangle strip: out along the first strip, back along the second
+        for (int i = 0; i <= segments; i++) {
+            ropePair(consumer, matrix, rope, across, i, segments, packedLight, playerLight);
         }
+        for (int i = segments; i >= 0; i--) {
+            ropePair(consumer, matrix, rope, square, i, segments, packedLight, playerLight);
+        }
+    }
+
+    /** Where the rope ties on: the middle of the player. */
+    private static Vec3 ropeEnd(Player player, float partialTicks) {
+        return player.getPosition(partialTicks).add(0.0, player.getBbHeight() * 0.5, 0.0);
+    }
+
+    private static void ropePair(VertexConsumer consumer, Matrix4f matrix, Vec3 rope, Vec3 half, int i, int segments,
+                                 int hookLight, int playerLight) {
+        float f = (float) i / segments;
+        int light = LightTexture.pack(
+                (int) Mth.lerp(f, LightTexture.block(hookLight), LightTexture.block(playerLight)),
+                (int) Mth.lerp(f, LightTexture.sky(hookLight), LightTexture.sky(playerLight)));
+        // every other twist a shade darker, like a lead
+        float shade = i % 2 == 0 ? 1.0F : 0.82F;
+        float x = (float) (rope.x * f);
+        float y = (float) (rope.y * f);
+        float z = (float) (rope.z * f);
+        // the rope block's colours, lit on one edge
+        consumer.addVertex(matrix, x - (float) half.x, y - (float) half.y, z - (float) half.z)
+                .setColor((int) (156 * shade), (int) (112 * shade), (int) (49 * shade), 255).setLight(light);
+        consumer.addVertex(matrix, x + (float) half.x, y + (float) half.y, z + (float) half.z)
+                .setColor((int) (122 * shade), (int) (80 * shade), (int) (34 * shade), 255).setLight(light);
+    }
+
+    /** A hooked arrow out of view still draws its rope while any of the rope is in view. */
+    @Override
+    public boolean shouldRender(ModularArrowEntity entity, Frustum frustum, double camX, double camY, double camZ) {
+        if (super.shouldRender(entity, frustum, camX, camY, camZ)) return true;
+        return entity.isHooked() && entity.getOwner() instanceof Player player
+                && frustum.isVisible(new AABB(entity.position(), ropeEnd(player, 1.0F)).inflate(0.5));
     }
 
     private ResourceLocation getTexture(ArrowAssembly assembly, String part) {

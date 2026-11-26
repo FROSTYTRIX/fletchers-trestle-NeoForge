@@ -2,6 +2,7 @@ package net.frostytrix.fletcherstrestle.fabric;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.util.TriState;
@@ -27,6 +28,7 @@ public final class FabricGameEvents {
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register(GameEvents::death);
+        ServerTickEvents.END_WORLD_TICK.register(GameEvents::levelTick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> GameEvents.loggedIn(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> GameEvents.loggedOut(handler.player));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

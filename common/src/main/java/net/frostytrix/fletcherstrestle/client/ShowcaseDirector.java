@@ -57,12 +57,17 @@ import java.util.function.BooleanSupplier;
  * picks the view, {@code slot <0-8>} picks the held hotbar slot, {@code use} right-clicks once,
  * {@code hold <ticks>} holds right-click down that long (to draw a bow),
  * {@code press <key> <ticks>} holds forward, back, left, right, jump, sneak, sprint, use or attack,
- * {@code tap <key>} presses it once,
+ * {@code tap <key>} presses it once, {@code curios} opens the Curios screen (its key needs the window focused),
  * {@code screens keep|close} leaves open screens up (they're closed by default),
  * {@code click <dx> <dy>} clicks the open screen that many GUI pixels from its middle,
  * {@code type <text>} types into it and {@code key tab|enter|escape} presses that key on it,
+ * {@code mouse <dx> <dy>} puts the pointer there (what it hovers lights up and shows its tooltip),
+ * {@code quickmove <slot>} shift-clicks that slot of the open container screen,
+ * {@code respawn} brings a dead player back (a world saved with its player dead opens on the death screen),
+ * {@code shift on|off} holds Shift down (detailed tooltips; a click is then a shift-click),
  * {@code config} opens the mod's config screen, {@code jei <category>} opens JEI on one of the mod's categories
- * ({@code jei list off} hides its ingredient list beside inventories),
+ * ({@code jei list off} hides its ingredient list beside inventories, {@code jei recipe <item>} shows what makes that item and {@code jei uses <item>} what it goes into,
+ * the item written as /give takes it),
  * {@code shaders on|off} switches Iris's shader pack (when Iris is installed),
  * {@code shot <name>} saves the screen to {@code screenshots/<name>.png}, and
  * {@code quit} closes the game. Lines starting with {@code #} are skipped.</p>
@@ -77,7 +82,8 @@ import java.util.function.BooleanSupplier;
  * size, the one for the {@code fletcherstrestle.format} property: vertical,
  * wide or 4k), {@code fov <wide> [<vertical>]} and {@code option <name> <value>}
  * set video options, {@code record <name>} and {@code record stop} record a clip
- * (see {@link ShowcaseRecorder}). The free camera ({@code freecam on|off|player on|off})
+ * (see {@link ShowcaseRecorder}) and {@code mark <label>} notes a moment of it for the edit, {@code trace on|off} where the camera and
+ * every arrow were each frame (so the edit can draw the arrows' paths). The free camera ({@code freecam on|off|player on|off})
  * films from anywhere while the player acts: {@code cam <x y z> <yaw pitch | at x y z>}
  * puts it somewhere, {@code glide <ticks> <x y z> [<yaw pitch | at x y z>] [ease]}
  * moves it, {@code orbit <ticks> <x y z> <radius> <height> <from yaw> <to yaw> [ease]}
@@ -94,9 +100,12 @@ import java.util.function.BooleanSupplier;
  * ({@code hand draw off}: same as ever).
  * While the HUD is trimmed ({@code hud clean|only}), Jade's tooltip is hidden too.
  * {@code toasts off} keeps advancement and recipe toasts away ({@code toasts on} lets them back).
+ * {@code health on [<scale>] [<entity type>...]} draws hearts over the mobs and each hit's damage
+ * (see {@link ShowcaseHealth}); {@code health off} stops.
  * {@code slowmo <factor>} films in slow motion when the game can't draw 60 frames a
  * second: the tick rate drops by that factor and {@link ShowcaseRecorder} follows game
- * time ({@code slowmo off} goes back to real time).</p>
+ * time ({@code slowmo off} goes back to real time). {@code pause on|off} stops the game on the frame it's on, the
+ * player too (which {@code /tick freeze} leaves moving), while the camera moves and shots are taken: stills of a moment.</p>
  */
 public final class ShowcaseDirector {
 
@@ -114,6 +123,8 @@ public final class ShowcaseDirector {
     private static int untilTimeout;
     private static boolean finished;
     private static boolean keepScreens;
+    /** Shift held down by the script (see {@code ScreenShiftMixin}). */
+    private static boolean shift;
     private static boolean worldRequested;
     private static long ticks;
     private static final Map<String, Integer> pressed = new HashMap<>();
@@ -174,7 +185,8 @@ public final class ShowcaseDirector {
     /** Whether the director hides this HUD layer. */
     public static boolean hidesLayer(ResourceLocation layer) {
         Set<String> layers = hudLayers;
-        return layers != null && !layers.contains(layer.getPath()) && !layers.contains(layer.toString());
+        return layers != null && !layer.equals(ShowcaseHealth.LAYER)
+                && !layers.contains(layer.getPath()) && !layers.contains(layer.toString());
     }
 
     public static void onClientTick() {
@@ -205,13 +217,14 @@ public final class ShowcaseDirector {
             // Unattended: the window won't have focus, and the pause menu must stay out of the shots.
             minecraft.options.pauseOnLostFocus = false;
         }
-        if (minecraft.screen != null && !keepScreens) {
+        if (minecraft.screen != null && !keepScreens && !(minecraft.screen instanceof Still)) {
             minecraft.setScreen(null);
         }
         if (toastsOff) {
             // Cleared every tick, before they've slid in: advancements and new recipes stay out of the shots.
             minecraft.getToasts().clear();
         }
+        ShowcaseHealth.tick(minecraft);
         releaseKeys(minecraft);
         if (waiting > 0) {
             waiting--;
@@ -243,6 +256,20 @@ public final class ShowcaseDirector {
     private static boolean run(Minecraft minecraft, String verb, String rest, String line) {
         switch (verb) {
             case "cmd" -> minecraft.player.connection.sendCommand(rest.startsWith("/") ? rest.substring(1) : rest);
+            // A command run straight on the integrated server as the player: no 256-character limit (a quiver
+            // full of modular arrows doesn't fit in a chat command).
+            case "run" -> {
+                MinecraftServer server = minecraft.getSingleplayerServer();
+                UUID uuid = minecraft.player.getUUID();
+                if (server != null) {
+                    server.execute(() -> {
+                        ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+                        if (player != null) {
+                            server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), rest);
+                        }
+                    });
+                }
+            }
             case "wait" -> {
                 waiting = Integer.parseInt(rest);
                 return false;
@@ -260,6 +287,7 @@ public final class ShowcaseDirector {
                 KeyMapping key = key(minecraft, rest);
                 KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(key.saveString()));
             }
+            case "curios" -> openCurios(minecraft);
             case "press" -> {
                 String[] words = words(rest);
                 press(minecraft, words[0], Integer.parseInt(words[1]));
@@ -269,6 +297,19 @@ public final class ShowcaseDirector {
                 pressed.remove(rest);
             }
             case "screens" -> keepScreens = rest.equals("keep");
+            case "pause" -> {
+                if (rest.equals("on")) {
+                    minecraft.setScreen(new Still());
+                } else if (minecraft.screen instanceof Still) {
+                    minecraft.setScreen(null);
+                }
+            }
+            case "icons" -> {
+                // icons <cell px> <item> | <item> | ... : a sheet of item renders on a magenta key
+                int space = rest.indexOf(' ');
+                keepScreens = true;
+                minecraft.setScreen(ShowcaseIcons.of(minecraft, rest.substring(space + 1), Integer.parseInt(rest.substring(0, space))));
+            }
             case "shaders" -> shaders(minecraft, words(rest));
             case "slowmo" -> {
                 double factor = rest.equals("off") ? 1.0 : Double.parseDouble(rest);
@@ -281,6 +322,12 @@ public final class ShowcaseDirector {
                 if (Services.PLATFORM.isModLoaded("jei")) {
                     if (rest.startsWith("list ")) {
                         net.frostytrix.fletcherstrestle.compat.jei.FletchersTrestleJeiPlugin.showIngredientList(rest.endsWith("on"));
+                    } else if (rest.startsWith("recipe ") || rest.startsWith("uses ")) {
+                        boolean uses = rest.startsWith("uses ");
+                        net.minecraft.world.item.ItemStack stack = parseStack(minecraft, rest.substring(uses ? 5 : 7).trim());
+                        if (stack != null) {
+                            net.frostytrix.fletcherstrestle.compat.jei.FletchersTrestleJeiPlugin.showRecipesFor(stack, uses);
+                        }
                     } else {
                         net.frostytrix.fletcherstrestle.compat.jei.FletchersTrestleJeiPlugin.showCategory(rest);
                     }
@@ -294,6 +341,25 @@ public final class ShowcaseDirector {
                     double y = minecraft.getWindow().getGuiScaledHeight() / 2.0 + Double.parseDouble(offset[1]);
                     minecraft.screen.mouseClicked(x, y, 0);
                     minecraft.screen.mouseReleased(x, y, 0);
+                }
+            }
+            case "shift" -> shift = rest.equals("on");
+            case "respawn" -> {
+                if (minecraft.player != null && minecraft.player.isDeadOrDying()) minecraft.player.respawn();
+            }
+            case "mouse" -> {
+                String[] offset = words(rest);
+                var window = minecraft.getWindow();
+                double x = window.getGuiScaledWidth() / 2.0 + Double.parseDouble(offset[0]);
+                double y = window.getGuiScaledHeight() / 2.0 + Double.parseDouble(offset[1]);
+                pointer(minecraft, x * window.getScreenWidth() / window.getGuiScaledWidth(),
+                        y * window.getScreenHeight() / window.getGuiScaledHeight());
+            }
+            case "quickmove" -> {
+                if (minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen
+                        && minecraft.gameMode != null) {
+                    minecraft.gameMode.handleInventoryMouseClick(screen.getMenu().containerId, Integer.parseInt(rest),
+                            0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, minecraft.player);
                 }
             }
             case "type" -> {
@@ -336,6 +402,8 @@ public final class ShowcaseDirector {
                     ShowcaseRecorder.start(rest + "-" + format());
                 }
             }
+            case "mark" -> ShowcaseRecorder.mark(rest);
+            case "trace" -> ShowcaseRecorder.setTracing(rest.trim().equals("on"));
             case "freecam" -> freecam(minecraft, rest);
             case "cam" -> ShowcaseCamera.jump(pose(words(rest), 0));
             case "glide" -> glide(words(rest));
@@ -366,7 +434,8 @@ public final class ShowcaseDirector {
                     return true;
                 }
                 if (t[0].equals("track")) {
-                    Entity target = nearest(minecraft, t[1]);
+                    // a mob that just died stays in the world for its death animation: aim at the next one
+                    Entity target = nearest(minecraft, t[1], true);
                     ShowcaseCamera.trackActor(target, t.length > 2 ? Double.parseDouble(t[2]) : 1.5, t.length > 3 ? Double.parseDouble(t[3]) : 0.0);
                     if (target == null) FletcherTrestle.LOGGER.warn("[showcase] nothing to face: no {} nearby", t[1]);
                     return true;
@@ -382,6 +451,7 @@ public final class ShowcaseDirector {
                 return false;
             }
             case "log" -> FletcherTrestle.LOGGER.info("[showcase] {}", rest);
+            case "health" -> ShowcaseHealth.set(words(rest));
             case "toasts" -> toastsOff = rest.equals("off");
             case "hand" -> {
                 String[] w = words(rest);
@@ -525,6 +595,13 @@ public final class ShowcaseDirector {
                     return entity == null || entity.distanceTo(minecraft.player) >= radius;
                 };
             }
+            case "away" -> {
+                // the player is at least this far from a point (swapped across a gap, up a rope)
+                Vec3 point = vec(w, 1);
+                double radius = Double.parseDouble(w[4]);
+                if (w.length > 5) timeout = Integer.parseInt(w[5]);
+                until = () -> minecraft.player.position().distanceTo(point) >= radius;
+            }
             case "close" -> {
                 // the nearest one of that type is within this distance of the player
                 String type = w[1];
@@ -573,11 +650,16 @@ public final class ShowcaseDirector {
     /** The entity of that type nearest the player, as the client sees it. */
     @Nullable
     private static Entity nearest(Minecraft minecraft, String type) {
+        return nearest(minecraft, type, false);
+    }
+
+    private static Entity nearest(Minecraft minecraft, String type, boolean living) {
         EntityType<?> wanted = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(type));
         Entity best = null;
         double bestDistance = Double.MAX_VALUE;
         for (Entity entity : minecraft.level.entitiesForRendering()) {
             if (entity.getType() != wanted || entity == minecraft.player) continue;
+            if (living && entity instanceof net.minecraft.world.entity.LivingEntity mob && mob.isDeadOrDying()) continue;
             double distance = entity.distanceToSqr(minecraft.player);
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -585,6 +667,52 @@ public final class ShowcaseDirector {
             }
         }
         return best;
+    }
+
+    /** Whether the script holds Shift down. */
+    public static boolean shiftHeld() {
+        return shift;
+    }
+
+    /**
+     * Moves the pointer the game sees without touching the real one (a screen reads it each frame to know what is
+     * hovered). The window has no focus while filming, so nothing else moves it.
+     */
+    /** An item as /give writes it, components and all; null (and a warning) if it doesn't parse. */
+    private static net.minecraft.world.item.ItemStack parseStack(Minecraft minecraft, String text) {
+        try {
+            var result = new net.minecraft.commands.arguments.item.ItemParser(minecraft.level.registryAccess())
+                    .parse(new com.mojang.brigadier.StringReader(text));
+            return new net.minecraft.world.item.ItemStack(result.item(), 1, result.components());
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            FletcherTrestle.LOGGER.warn("[showcase] can't read the item {}: {}", text, e.getMessage());
+            return null;
+        }
+    }
+
+    /** Asks the server for the Curios screen, as its key does: the key only works while the window has focus. */
+    private static void openCurios(Minecraft minecraft) {
+        try {
+            Object payload = Class.forName("top.theillusivec4.curios.common.network.client.CPacketOpenCurios")
+                    .getConstructor(net.minecraft.world.item.ItemStack.class).newInstance(net.minecraft.world.item.ItemStack.EMPTY);
+            minecraft.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(
+                    (net.minecraft.network.protocol.common.custom.CustomPacketPayload) payload));
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            FletcherTrestle.LOGGER.warn("[showcase] can't open the Curios screen", e);
+        }
+    }
+
+    private static void pointer(Minecraft minecraft, double x, double y) {
+        try {
+            var xpos = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+            var ypos = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            xpos.setAccessible(true);
+            ypos.setAccessible(true);
+            xpos.setDouble(minecraft.mouseHandler, x);
+            ypos.setDouble(minecraft.mouseHandler, y);
+        } catch (ReflectiveOperationException e) {
+            FletcherTrestle.LOGGER.warn("[showcase] can't move the pointer", e);
+        }
     }
 
     private static void freecam(Minecraft minecraft, String rest) {
@@ -653,7 +781,17 @@ public final class ShowcaseDirector {
             case "sprint" -> options.keySprint;
             case "use" -> options.keyUse;
             case "attack" -> options.keyAttack;
-            default -> throw new IllegalArgumentException("no key called " + name);
+            case "inventory" -> options.keyInventory;
+            case "scope" -> ClientKeybinds.SCOPE_TOGGLE;
+            case "skills" -> ClientKeybinds.OPEN_SKILLS;
+            case "quiver" -> ClientKeybinds.QUIVER_MODIFIER;
+            case "quiver_left" -> ClientKeybinds.CYCLE_LEFT;
+            case "quiver_right" -> ClientKeybinds.CYCLE_RIGHT;
+            case "free_look" -> ClientKeybinds.FREE_LOOK_KEY;
+            case "gallop" -> ClientKeybinds.GALLOP_LOCK_KEY;
+            // any other binding by its name, another mod's too (key.curios.open.desc)
+            default -> Arrays.stream(options.keyMappings).filter(k -> k.getName().equals(name)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("no key called " + name));
         };
     }
 
@@ -709,9 +847,12 @@ public final class ShowcaseDirector {
                 minecraft.getWindow().updateVsync(on);
             }
             case "bob" -> options.bobView().set(on);
+            case "autojump" -> options.autoJump().set(on);
             case "fovfx" -> options.fovEffectScale().set(Double.parseDouble(value));
             case "render" -> options.renderDistance().set(Integer.parseInt(value));
             case "shadows" -> options.entityShadows().set(on);
+            // F3+H: durability and ids in tooltips
+            case "tooltips" -> options.advancedItemTooltips = on;
             case "volume" -> options.getSoundSourceOptionInstance(SoundSource.valueOf(value.toUpperCase(Locale.ROOT)))
                     .set(Double.parseDouble(w[2]));
             case "gui" -> {
@@ -847,6 +988,26 @@ public final class ShowcaseDirector {
         } catch (IOException e) {
             FletcherTrestle.LOGGER.error("[showcase] can't read shot list {}", path, e);
             return null;
+        }
+    }
+
+    /** Draws nothing and pauses the game like the pause menu: the integrated server and the player stop with it. */
+    private static final class Still extends net.minecraft.client.gui.screens.Screen {
+        Still() {
+            super(net.minecraft.network.chat.Component.empty());
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return true;
+        }
+
+        @Override
+        public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        }
+
+        @Override
+        public void renderBackground(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         }
     }
 }

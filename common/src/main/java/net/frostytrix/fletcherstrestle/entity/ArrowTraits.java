@@ -10,6 +10,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The bow traits that live on the arrow as flags: amphibious (mangrove limbs), punch
  * (spruce limbs) and conductive (copper riser).
@@ -59,13 +62,46 @@ public final class ArrowTraits {
         }
     }
 
-    /** Conductive: a hit during a thunderstorm calls lightning down on the target. */
+    /**
+     * How long after a conductive hit the lightning comes down. A mob shrugs off a second hit within 10 ticks of
+     * the first unless it's harder, and a bolt right after the arrow was lost to that.
+     */
+    public static final int STRIKE_DELAY = 10;
+
+    private record Strike(LivingEntity target, long due) {
+    }
+
+    private static final List<Strike> STRIKES = new ArrayList<>();
+
+    /** Conductive: a hit during a thunderstorm calls lightning down on the target, {@link #STRIKE_DELAY} ticks later. */
     public static void conduct(AbstractArrow arrow, LivingEntity target) {
-        if (!has(arrow, CONDUCTIVE) || !arrow.level().isThundering()) return;
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(arrow.level());
-        if (lightning != null) {
-            lightning.moveTo(target.position());
-            arrow.level().addFreshEntity(lightning);
+        if (!(arrow.level() instanceof ServerLevel level) || !has(arrow, CONDUCTIVE) || !level.isThundering()
+                || !target.isAlive()) return;
+        for (Strike strike : STRIKES) {
+            if (strike.target() == target) return;
         }
+        STRIKES.add(new Strike(target, level.getGameTime() + STRIKE_DELAY));
+    }
+
+    /**
+     * Brings down the lightning that's due in this level. The bolt itself only shows and sounds: the target alone
+     * is struck, so nothing else nearby gets hurt and a mob it kills keeps its drops.
+     */
+    public static void strikeTick(ServerLevel level) {
+        if (STRIKES.isEmpty()) return;
+        long now = level.getGameTime();
+        STRIKES.removeIf(strike -> {
+            LivingEntity target = strike.target();
+            if (!target.isAlive() || target.getServer() != level.getServer()) return true;
+            if (target.level() != level || now < strike.due()) return false;
+            LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(level);
+            if (lightning != null) {
+                lightning.moveTo(target.position());
+                lightning.setVisualOnly(true);
+                level.addFreshEntity(lightning);
+                target.thunderHit(level, lightning);
+            }
+            return true;
+        });
     }
 }

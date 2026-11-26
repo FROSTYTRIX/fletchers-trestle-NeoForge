@@ -453,7 +453,7 @@ public class CrewPostGoal extends Goal {
 
     private int chargeTicks(ItemStack weapon) {
         return weapon.getItem() instanceof ModularCrossbowItem modular
-                ? modular.requiredChargeTicks(weapon, golem)
+                ? modular.reloadTicks(weapon, golem)
                 : CrossbowItem.getChargeDuration(weapon, golem);
     }
 

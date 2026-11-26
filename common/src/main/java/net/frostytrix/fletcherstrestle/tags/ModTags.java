@@ -1,7 +1,9 @@
 package net.frostytrix.fletcherstrestle.tags;
 
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -26,6 +28,17 @@ public class ModTags {
         /** Wild animals worth hunting: the antler head hits these harder. */
         public static final TagKey<net.minecraft.world.entity.EntityType<?>> GAME = TagKey.create(
                 Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "game"));
+    }
+
+    /** Tags on the six material registries: bow limbs, risers, strings, arrow heads, shafts and fletchings. */
+    public static class Materials {
+        /**
+         * {@code #fletcherstrestle:never_random}: parts the mod never picks at random, so the Fletcher never
+         * sells them and Trial Chamber weapons never carry them. The black hole head (made from a barrier) is in it.
+         */
+        public static <T> TagKey<T> neverRandom(ResourceKey<? extends Registry<T>> registry) {
+            return TagKey.create(registry, ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "never_random"));
+        }
     }
 
     public static class Items {

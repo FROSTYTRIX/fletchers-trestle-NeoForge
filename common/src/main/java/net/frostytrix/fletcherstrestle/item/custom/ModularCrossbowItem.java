@@ -1,6 +1,8 @@
 package net.frostytrix.fletcherstrestle.item.custom;
 
 import net.frostytrix.fletcherstrestle.platform.Services;
+import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.frostytrix.fletcherstrestle.attachment.CrossbowAttachmentDef;
 import net.frostytrix.fletcherstrestle.attachment.ModCrossbowAttachments;
 import net.frostytrix.fletcherstrestle.component.BowAssembly;
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
@@ -22,7 +24,10 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -31,6 +36,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -86,30 +92,43 @@ public class ModularCrossbowItem extends CrossbowItem {
     }
 
     // ---------------- Charging time ----------------
+
+    /** A vanilla bow's full draw, in ticks: an oak limb's draw time. */
+    private static final float VANILLA_BOW_DRAW = 20.0f;
+
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        // A magazine makes the draw take reload_multiplier times as long; the
-        // hold window has to match so the player can hold until it loads.
-        if (magazineSize(stack, entity) > 1) {
-            return magazineChargeTicks(stack, entity) + 3;
-        }
-        return (int) getDrawTime(stack) + 3;
-    }
-
-    /** Ticks a magazine crossbow must be drawn before it loads (slower reload). */
-    private int magazineChargeTicks(ItemStack stack, LivingEntity entity) {
-        return Math.round(getChargeDuration(stack, entity) * reloadMultiplier(stack, entity));
+        // As in vanilla: the charge time, plus a few ticks to let go in.
+        return requiredChargeTicks(stack, entity) + 3;
     }
 
     /**
-     * Ticks the crossbow must be drawn before it loads: a magazine stretches this
-     * by its reload multiplier. Public so the client "pull" animation can divide by
-     * the same value and stay in sync with the real draw time.
+     * Ticks this crossbow takes to load, relative to the vanilla crossbow: vanilla's
+     * 1.25 s for oak limbs at 100% tuning, scaled by the limb's draw time against the
+     * vanilla bow's (birch, at 10 ticks, reloads twice as fast; dark oak, at 35, takes
+     * 1.75 times as long) and divided by the tuning. Quick Charge takes off the same share as on a vanilla
+     * crossbow, and a magazine stretches it by its reload multiplier. Wardens crew
+     * their posts at this speed too.
+     */
+    public int reloadTicks(ItemStack stack, LivingEntity entity) {
+        float ticks = getChargeDuration(stack, entity);
+        if (stack.has(ModDataComponents.BOW_ASSEMBLY.get())) {
+            ticks *= getDrawTime(stack) / VANILLA_BOW_DRAW;
+        }
+        if (magazineSize(stack, entity) > 1) {
+            ticks *= reloadMultiplier(stack, entity);
+        }
+        return Math.max(1, Math.round(ticks));
+    }
+
+    /**
+     * Ticks the holder must draw before the crossbow loads: {@link #reloadTicks} for a
+     * player. Other mobs (pillagers) load the vanilla way, since their AI lets go at
+     * vanilla's charge time. Public so the client "pull" animation can divide by the
+     * same value and stay in sync with the real draw time.
      */
     public int requiredChargeTicks(ItemStack stack, LivingEntity entity) {
-        return magazineSize(stack, entity) > 1
-                ? magazineChargeTicks(stack, entity)
-                : getChargeDuration(stack, entity);
+        return entity instanceof Player ? reloadTicks(stack, entity) : getChargeDuration(stack, entity);
     }
 
     public float getDrawTime(ItemStack stack) {
@@ -141,18 +160,17 @@ public class ModularCrossbowItem extends CrossbowItem {
             return;
         }
 
-        // Ensure we actually pulled it back far enough to load. A magazine
-        // crossbow requires the longer (reload_multiplier) draw; until then we
-        // must NOT fall through to super, which would load at the normal time.
-        boolean magazine = magazineSize(stack, entityLiving) > 1;
+        // Ensure we actually pulled it back far enough to load. Until then we must
+        // NOT fall through to super, which would load at vanilla's charge time.
         int required = requiredChargeTicks(stack, entityLiving);
         int chargeTicks = this.getUseDuration(stack, entityLiving) - timeLeft;
         if (chargeTicks < required) {
-            if (!magazine) {
-                super.releaseUsing(stack, level, entityLiving, timeLeft);
-            }
             return;
         }
+        // Vanilla only loads once its own charge time has passed: a crossbow that
+        // reloads faster than that is handed a draw at least that long.
+        int vanillaTimeLeft = this.getUseDuration(stack, entityLiving)
+                - Math.max(chargeTicks, getChargeDuration(stack, entityLiving));
 
         // Quiver swap: put the selected arrows where vanilla looks for ammo.
         CarriedQuiver quiver = null;
@@ -175,7 +193,7 @@ public class ModularCrossbowItem extends CrossbowItem {
         ItemStack displaced = quiver != null ? quiver.lend(player, stack, extractedArrow) : ItemStack.EMPTY;
 
         // Vanilla loading.
-        super.releaseUsing(stack, level, entityLiving, timeLeft);
+        super.releaseUsing(stack, level, entityLiving, vanillaTimeLeft);
 
         // Put the quiver back.
         if (quiver != null) {
@@ -209,6 +227,38 @@ public class ModularCrossbowItem extends CrossbowItem {
     }
 
     // ---------------- Bayonet attachment ----------------
+
+    private static final ResourceLocation BAYONET_DAMAGE_ID =
+            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "bayonet_attack_damage");
+    private static final ResourceLocation BAYONET_SPEED_ID =
+            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "bayonet_attack_speed");
+
+    /**
+     * Fits an attachment (or none) to a crossbow: sets the component and the main-hand attack modifiers that
+     * come with the attachment's {@code melee_damage} stat, which is what makes a bayonet a real melee weapon.
+     * Everything that fits an attachment goes through here (the bench, {@code /ft give}, JEI's samples), so
+     * the modifiers always match the component.
+     */
+    public static void fitAttachment(ItemStack crossbow, @Nullable ResourceLocation id, @Nullable CrossbowAttachmentDef def) {
+        if (id == null) {
+            crossbow.remove(ModDataComponents.CROSSBOW_ATTACHMENT.get());
+        } else {
+            crossbow.set(ModDataComponents.CROSSBOW_ATTACHMENT.get(), id);
+        }
+        float melee = id != null && def != null ? def.stats().meleeDamage() : 0.0f;
+        if (melee > 0.0f) {
+            crossbow.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
+                    .add(Attributes.ATTACK_DAMAGE,
+                            new AttributeModifier(BAYONET_DAMAGE_ID, melee, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND)
+                    .add(Attributes.ATTACK_SPEED,
+                            new AttributeModifier(BAYONET_SPEED_ID, -2.4, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.MAINHAND)
+                    .build());
+        } else {
+            crossbow.remove(DataComponents.ATTRIBUTE_MODIFIERS);
+        }
+    }
 
     /** Bonus melee damage from the installed attachment def, or 0 if none. */
     private static float meleeDamage(ItemStack stack, LivingEntity entity) {
@@ -427,7 +477,12 @@ public class ModularCrossbowItem extends CrossbowItem {
 
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int count) {
-        super.onUseTick(level, livingEntity, stack, count);
+        // Vanilla plays the loading sounds a fifth and half of the way through its own
+        // charge time: hand it a tick count that puts this crossbow's reload on that scale.
+        int duration = getUseDuration(stack, livingEntity);
+        float elapsed = (duration - count) * (float) getChargeDuration(stack, livingEntity)
+                / requiredChargeTicks(stack, livingEntity);
+        super.onUseTick(level, livingEntity, stack, duration - Math.round(elapsed));
 
         if (livingEntity instanceof Player player) {
             BowAssembly assembly = stack.get(ModDataComponents.BOW_ASSEMBLY.get());

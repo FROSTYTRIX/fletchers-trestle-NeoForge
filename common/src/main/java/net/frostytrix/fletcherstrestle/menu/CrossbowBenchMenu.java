@@ -3,16 +3,11 @@ package net.frostytrix.fletcherstrestle.menu;
 import net.frostytrix.fletcherstrestle.attachment.CrossbowAttachmentDef;
 import net.frostytrix.fletcherstrestle.attachment.ModCrossbowAttachments;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
-import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
 import net.frostytrix.fletcherstrestle.item.ModItems;
+import net.frostytrix.fletcherstrestle.item.custom.ModularCrossbowItem;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.SimpleContainer;
@@ -199,17 +194,15 @@ public class CrossbowBenchMenu extends AbstractContainerMenu {
                 ResourceLocation id = findAttachmentId(att);
                 if (id != null) {
                     boolean wasInstalled = current.has(ModDataComponents.CROSSBOW_ATTACHMENT.get());
-                    current.set(ModDataComponents.CROSSBOW_ATTACHMENT.get(), id);
+                    ModularCrossbowItem.fitAttachment(current, id, this.attachments.get(id));
                     current.set(ModDataComponents.CROSSBOW_ATTACHMENT_DAMAGE.get(), att.getDamageValue());
-                    applyMeleeModifiers(current, id);
                     if (!wasInstalled && this.owner instanceof net.minecraft.server.level.ServerPlayer sp) {
                         net.frostytrix.fletcherstrestle.progression.ModCriteria.ATTACHMENT_INSTALLED.get().trigger(sp);
                     }
                 }
             } else {
-                current.remove(ModDataComponents.CROSSBOW_ATTACHMENT.get());
+                ModularCrossbowItem.fitAttachment(current, null, null);
                 current.remove(ModDataComponents.CROSSBOW_ATTACHMENT_DAMAGE.get());
-                applyMeleeModifiers(current, null);
             }
         }
 
@@ -246,40 +239,6 @@ public class CrossbowBenchMenu extends AbstractContainerMenu {
         this.lastTriggerPresent = false;
         this.lastInputCrossbow = false;
         this.mutating = false;
-    }
-
-    private static final ResourceLocation BAYONET_DAMAGE_ID =
-            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "bayonet_attack_damage");
-    private static final ResourceLocation BAYONET_SPEED_ID =
-            ResourceLocation.fromNamespaceAndPath(FletcherTrestle.MOD_ID, "bayonet_attack_speed");
-
-    /**
-     * Sets (or clears) the crossbow's mainhand attack-damage modifiers based on the
-     * fitted attachment's {@code melee_damage} stat: this is what makes a bayonet
-     * a real melee weapon. The bench is the only place attachments change, so this
-     * can never desync from the {@code CROSSBOW_ATTACHMENT} component.
-     */
-    private void applyMeleeModifiers(ItemStack crossbow, @Nullable ResourceLocation attachmentId) {
-        float melee = 0.0f;
-        if (attachmentId != null) {
-            CrossbowAttachmentDef def = this.attachments.get(attachmentId);
-            if (def != null) {
-                melee = def.stats().meleeDamage();
-            }
-        }
-        if (melee > 0.0f) {
-            ItemAttributeModifiers mods = ItemAttributeModifiers.builder()
-                    .add(Attributes.ATTACK_DAMAGE,
-                            new AttributeModifier(BAYONET_DAMAGE_ID, melee, AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .add(Attributes.ATTACK_SPEED,
-                            new AttributeModifier(BAYONET_SPEED_ID, -2.4, AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .build();
-            crossbow.set(DataComponents.ATTRIBUTE_MODIFIERS, mods);
-        } else {
-            crossbow.remove(DataComponents.ATTRIBUTE_MODIFIERS);
-        }
     }
 
     private boolean isAttachmentItem(ItemStack stack) {

@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.frostytrix.fletcherstrestle.client.ShowcaseDirector;
 import net.frostytrix.fletcherstrestle.item.custom.ModularBowItem;
+import net.frostytrix.fletcherstrestle.item.custom.ModularCrossbowItem;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -51,6 +52,22 @@ public abstract class ItemInHandRendererMixin {
             // Sanity-floor at 1 tick so a misconfigured material can't
             // produce a divide-by-zero or negative scale.
             return drawTime < 1.0F ? 1.0F : drawTime;
+        }
+        return original;
+    }
+
+    /**
+     * The crossbow case times its charging animation by vanilla's 1.25 s charge. A
+     * modular crossbow loads in its own time (wood, tuning, magazine): the hand pulls
+     * the string back over that instead.
+     */
+    @ModifyExpressionValue(method = "renderArmWithItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/CrossbowItem;getChargeDuration(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)I"),
+            require = 0)
+    private int fletcherstrestle$crossbowChargeTime(int original, @Local(argsOnly = true) AbstractClientPlayer player,
+                                                    @Local(argsOnly = true) ItemStack stack) {
+        if (stack.getItem() instanceof ModularCrossbowItem crossbow) {
+            return crossbow.requiredChargeTicks(stack, player);
         }
         return original;
     }

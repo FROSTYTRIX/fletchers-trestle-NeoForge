@@ -5,10 +5,12 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AbstractClientPlayerSkinMixin",
+    "AnimationUtilsMixin",
     "CameraMixin",
     "ItemInHandRendererMixin",
     "LocalPlayerAgilityMixin",
     "MountSteeringMixin",
+    "ScreenShiftMixin",
     "SkeletonModelMixin",
     "SoundChannelMixin"
   ],

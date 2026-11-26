@@ -64,6 +64,10 @@ neoForge {
                 systemProperty 'fletcherstrestle.christmas', 'true'
             }
             // -Pformat=vertical|wide|4k: the size the `window` instruction picks, and the suffix of recorded clips.
+            // -Pencoder=<ffmpeg encoder>: the recorder's H.264 encoder (default: VideoToolbox on a Mac, NVENC elsewhere).
+            if (project.hasProperty('encoder')) {
+                systemProperty 'fletcherstrestle.encoder', project.property('encoder').toString()
+            }
             if (project.hasProperty('format')) {
                 systemProperty 'fletcherstrestle.format', project.property('format').toString()
             }
@@ -73,7 +77,8 @@ neoForge {
                 def wav = rootProject.file('run/showcase-audio.wav')
                 def conf = file("$buildDir/showcase/alsoft.conf")
                 conf.parentFile.mkdirs()
-                conf.text = "[general]\ndrivers = wave\n\n[wave]\nfile = ${wav.absolutePath}\n"
+                // forward slashes: OpenAL Soft reads a backslash in its config as an escape (Windows paths)
+                conf.text = "[general]\ndrivers = wave\n\n[wave]\nfile = ${wav.absolutePath.replace('\\', '/')}\n"
                 environment 'ALSOFT_CONF', conf.absolutePath
                 systemProperty 'fletcherstrestle.recordAudio', wav.absolutePath
             }

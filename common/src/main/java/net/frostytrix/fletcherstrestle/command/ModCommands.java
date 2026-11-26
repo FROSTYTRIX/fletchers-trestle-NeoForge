@@ -13,12 +13,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.frostytrix.fletcherstrestle.attachment.CrossbowAttachmentDef;
 import net.frostytrix.fletcherstrestle.attachment.ModCrossbowAttachments;
 import net.frostytrix.fletcherstrestle.component.ArrowAssembly;
 import net.frostytrix.fletcherstrestle.component.BowAssembly;
 import net.frostytrix.fletcherstrestle.config.FletcherConfig;
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
 import net.frostytrix.fletcherstrestle.item.ModItems;
+import net.frostytrix.fletcherstrestle.item.custom.ModularCrossbowItem;
 import net.frostytrix.fletcherstrestle.material.MaterialResolver;
 import net.frostytrix.fletcherstrestle.material.ModMaterialRegistries;
 import net.frostytrix.fletcherstrestle.progression.ArcheryProgression;
@@ -198,11 +200,14 @@ public final class ModCommands {
             ResourceLocation id = attachment.indexOf(':') >= 0
                     ? ResourceLocation.tryParse(attachment)
                     : ResourceLocation.tryBuild(FletcherTrestle.MOD_ID, attachment);
-            if (id == null) {
-                c.getSource().sendFailure(Component.literal("Invalid attachment id: " + attachment));
+            CrossbowAttachmentDef def = id == null ? null : c.getSource().registryAccess()
+                    .registryOrThrow(ModCrossbowAttachments.CROSSBOW_ATTACHMENT).get(id);
+            if (def == null) {
+                c.getSource().sendFailure(Component.literal("Unknown attachment: " + attachment));
                 return 0;
             }
-            stack.set(ModDataComponents.CROSSBOW_ATTACHMENT.get(), id);
+            // Through the crossbow's own fitting, so a bayonet comes with its attack damage, as from the bench.
+            ModularCrossbowItem.fitAttachment(stack, id, def);
         }
         return giveStack(c, player, stack, describe(assembly, "modular crossbow"));
     }

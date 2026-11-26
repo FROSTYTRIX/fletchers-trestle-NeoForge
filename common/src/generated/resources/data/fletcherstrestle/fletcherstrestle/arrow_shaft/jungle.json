@@ -2,7 +2,8 @@
   "effects": [
     {
       "type": "fletcherstrestle:bounce_on_block",
-      "chance": 0.85
+      "chance": 0.85,
+      "retention": 0.66
     }
   ],
   "ingredient": {

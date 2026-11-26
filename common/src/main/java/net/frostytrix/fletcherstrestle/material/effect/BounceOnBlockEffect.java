@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * {@link ModularArrowEntity#getBounceCount()} checks to skip the vanilla embed path.
  *
  * <p>JSON: {@code { "type": "fletcherstrestle:bounce_on_block", "chance": 0.85,
- * "max_bounces": 3, "retention": 0.3 }}
+ * "max_bounces": 3, "retention": 0.66 }}
  */
 public record BounceOnBlockEffect(float chance, int maxBounces, float retention) implements MaterialEffect {
 

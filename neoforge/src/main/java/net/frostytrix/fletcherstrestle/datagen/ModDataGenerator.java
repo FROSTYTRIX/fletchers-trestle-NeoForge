@@ -33,5 +33,9 @@ public class ModDataGenerator {
                 event.includeServer(),
                 new ModEnchantmentTagsProvider(packOutput, datapackProvider, existingFileHelper)
         );
+        generator.addProvider(
+                event.includeServer(),
+                new ModArrowHeadTagsProvider(packOutput, datapackProvider, existingFileHelper)
+        );
     }
 }

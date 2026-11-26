@@ -68,6 +68,9 @@ public final class ShowcaseCamera {
     @Nullable
     private static Entity followed;
     private static Vec3 followOffset = Vec3.ZERO;
+    /** Where the ride last was: a removed entity's old and new positions stay apart, so it would shake between them. */
+    @Nullable
+    private static Pose followPose;
 
     @Nullable
     private static Entity tracked;
@@ -165,6 +168,7 @@ public final class ShowcaseCamera {
         clearMoves();
         followed = entity;
         followOffset = offset;
+        followPose = null;
     }
 
     public static void track(Entity entity, double height, double lag) {
@@ -202,13 +206,15 @@ public final class ShowcaseCamera {
         actorTarget = target;
         actorTargetHeight = height;
         actorTargetLag = lag;
-        actorLastTime = Double.NaN;
+        // with a lag the turn to a new target eases in from where the actor looks now; without one it snaps
+        actorLastTime = lag > 0.0 ? ShowcaseDirector.time(0.0f) : Double.NaN;
         actorLength = -1.0;
     }
 
     private static void clearMoves() {
         orbitCentre = null;
         followed = null;
+        followPose = null;
     }
 
     /** Called as the game's camera is set up for a frame, before it reads the player's rotation. */
@@ -261,8 +267,11 @@ public final class ShowcaseCamera {
                     orbitCentre.z - Math.cos(yaw) * orbitRadius, 0, 0);
             look = orbitCentre;
         } else if (followed != null) {
-            Vec3 at = followed.getPosition(partialTick).add(followOffset);
-            pose = new Pose(at.x, at.y, at.z, to.yaw, to.pitch);
+            if (!followed.isRemoved() || followPose == null) {
+                Vec3 at = followed.getPosition(partialTick).add(followOffset);
+                followPose = new Pose(at.x, at.y, at.z, to.yaw, to.pitch);
+            }
+            pose = followPose;
         } else {
             pose = from.lerp(to, f);
         }

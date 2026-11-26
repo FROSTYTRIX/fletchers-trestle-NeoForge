@@ -46,6 +46,9 @@ public class ModularArrowEntity extends AbstractArrow {
     private int resonanceTargetId = -1;
     private float resonanceDamage = 0f;
 
+    // The entity this arrow last hit or bounced off: findHitEntity's inside check skips it.
+    private int lastHitId = -1;
+
     //Jungle Shaft Bounces
     private int bounceCount = 0;
     private static final int MAX_BOUNCES = 3;
@@ -209,6 +212,7 @@ public class ModularArrowEntity extends AbstractArrow {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         ArrowAssembly assembly = this.getAssembly();
+        this.lastHitId = result.getEntity().getId();
 
         // An effect that takes the whole hit over goes first.
         for (var effect : partEffects()) {
@@ -230,17 +234,17 @@ public class ModularArrowEntity extends AbstractArrow {
             return;
         }
 
-        // Resonance: freezes the arrow in the target and queues delayed damage.
+        // Resonance: queues delayed damage. The arrow is frozen in the target only after the vanilla hit below,
+        // which works its damage out from the arrow's speed.
         double velocityOnImpact = this.getDeltaMovement().length();
         var resonance = partEffect(net.frostytrix.fletcherstrestle.material.effect.ResonanceEffect.class);
-        if (resonance.isPresent() && result.getEntity() instanceof LivingEntity resonanceTarget) {
+        boolean resonating = resonance.isPresent() && result.getEntity() instanceof LivingEntity;
+        if (resonating) {
             this.resonanceTicks = Math.max(1, resonance.get().delay());
-            this.resonanceTargetId = resonanceTarget.getId();
+            this.resonanceTargetId = result.getEntity().getId();
             this.resonanceDamage = (float) (this.getBaseDamage() * velocityOnImpact) * resonance.get().damageFactor();
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.WARDEN_HEARTBEAT, this.getSoundSource(), 1.0f, 2.0f);
-            this.setDeltaMovement(Vec3.ZERO);
-            this.setNoGravity(true);
         }
 
         // --- PRE-HIT effects: damage modifiers that need to influence
@@ -254,6 +258,10 @@ public class ModularArrowEntity extends AbstractArrow {
 
         // Vanilla hit resolution.
         super.onHitEntity(result);
+        if (resonating) {
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setNoGravity(true);
+        }
 
         // --- POST-HIT effects: status effects, target pull, shooter heal,
         // teleport swap, drop-on-hit, etc.
@@ -262,12 +270,40 @@ public class ModularArrowEntity extends AbstractArrow {
         fletching.effects().forEach(e -> e.onArrowHit(this, result));
 
         // Copper "conductive" lightning: reads the persistent flag stamped
-        // by the copper riser's set_arrow_flag effect at fire time.
-        if (result.getEntity() instanceof LivingEntity target) {
+        // by the copper riser's set_arrow_flag effect at fire time. Only a hit
+        // that landed calls it, not one a shield or the hit cooldown stopped.
+        if (result.getEntity() instanceof LivingEntity target && target.getLastDamageSource() != null
+                && target.getLastDamageSource().getDirectEntity() == this) {
             net.frostytrix.fletcherstrestle.entity.ArrowTraits.conduct(this, target);
         }
     }
 
+
+    /**
+     * Vanilla counts a hit only where the arrow's path enters a hitbox, so a mob that steps onto the spot the
+     * arrow starts its next tick from (one walking at the archer, say) let the arrow fly straight through it.
+     * Here a hitbox the path starts inside counts too, except the one the arrow last hit or bounced off.
+     */
+    @Override
+    @Nullable
+    protected EntityHitResult findHitEntity(Vec3 start, Vec3 end) {
+        if (start.distanceToSqr(end) > 1.0E-4) {
+            Entity inside = null;
+            double nearest = Double.MAX_VALUE;
+            AABB reach = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0);
+            for (Entity entity : this.level().getEntities(this, reach, this::canHitEntity)) {
+                // 0.3: the margin vanilla adds round every hitbox for projectiles
+                if (entity.getId() == this.lastHitId || !entity.getBoundingBox().inflate(0.3).contains(start)) continue;
+                double distance = start.distanceToSqr(entity.getBoundingBox().getCenter());
+                if (distance < nearest) {
+                    nearest = distance;
+                    inside = entity;
+                }
+            }
+            if (inside != null) return new EntityHitResult(inside);
+        }
+        return super.findHitEntity(start, end);
+    }
 
     @Override
     public void tick() {
@@ -318,9 +354,6 @@ public class ModularArrowEntity extends AbstractArrow {
 
         // Flight modifiers only apply when flying
         if (!this.inGround) {
-            // Apply gravity Mult
-            this.setDeltaMovement(this.getDeltaMovement().add(0, -(shaft.stats().gravityMultiplier() - 1) / 10, 0));
-
             // Tick-time effects: acacia speed boost, serrated homing, and
             // anything else a modpack attaches.
             var head = net.frostytrix.fletcherstrestle.material.Materials.arrowHead(assembly.head());
@@ -450,20 +483,7 @@ public class ModularArrowEntity extends AbstractArrow {
         // skipping the impact and every other interaction with the surface.
         var phasing = partEffect(net.frostytrix.fletcherstrestle.material.effect.PhaseThroughBlocksEffect.class);
         if (phasing.isPresent() && this.phasedBlocks < phasing.get().blocks()) {
-            this.phasedBlocks++;
-            if (this.level() instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.SOUL,
-                        this.getX(), this.getY(), this.getZ(),
-                        6, 0.1, 0.1, 0.1, 0.04);
-            }
-            this.playSound(SoundEvents.CHORUS_FRUIT_TELEPORT, 0.4f, 1.6f);
-            // Step the arrow forward past the block so it doesn't immediately
-            // re-collide on the next tick. ~0.6 of a block in the direction
-            // of motion is enough for any 1-block obstacle.
-            Vec3 dir = this.getDeltaMovement().normalize();
-            this.setPos(this.getX() + dir.x * 0.6,
-                    this.getY() + dir.y * 0.6,
-                    this.getZ() + dir.z * 0.6);
+            phaseThrough(result);
             return;
         }
 
@@ -482,8 +502,6 @@ public class ModularArrowEntity extends AbstractArrow {
             this.setSoundEvent(SoundEvents.TRIPWIRE_ATTACH); // Mechanical "clink"
             // We don't call super.onHitBlock yet if we want to keep it from "embedding" fully
             this.setDeltaMovement(Vec3.ZERO);
-        } else {
-            super.onHitBlock(result);
         }
 
         var rope = partEffect(net.frostytrix.fletcherstrestle.material.effect.DeployRopeEffect.class);
@@ -520,6 +538,51 @@ public class ModularArrowEntity extends AbstractArrow {
         }
 
         super.onHitBlock(result);
+    }
+
+    /**
+     * Carries a phasing arrow through the block it hit. Straight after a hit, vanilla moves the arrow by its motion
+     * without looking for mobs on the way, so the arrow is put where its path leaves the block less one tick of
+     * motion: the move ends at the far face and the next tick can hit a mob standing right behind the cover. A block
+     * right behind the far face is hit (or phased through) at once, or the arrow would start the next tick inside it
+     * and stay there without a hit.
+     */
+    private void phaseThrough(BlockHitResult result) {
+        this.phasedBlocks++;
+        Vec3 entry = result.getLocation();
+        if (this.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SOUL, entry.x, entry.y, entry.z, 6, 0.1, 0.1, 0.1, 0.04);
+        }
+        this.playSound(SoundEvents.CHORUS_FRUIT_TELEPORT, 0.4f, 1.6f);
+
+        Vec3 motion = this.getDeltaMovement();
+        Vec3 dir = motion.normalize();
+        BlockPos pos = result.getBlockPos();
+        double along = Double.POSITIVE_INFINITY;
+        Direction.Axis through = Direction.Axis.X;
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            double step = dir.get(axis);
+            if (Math.abs(step) < 1.0E-9) continue;
+            double face = pos.get(axis) + (step > 0 ? 1 : 0);
+            double t = (face - entry.get(axis)) / step;
+            if (t < along) {
+                along = t;
+                through = axis;
+            }
+        }
+        Vec3 exit = entry.add(dir.scale(Math.max(along, 0.0)));
+        Vec3 past = exit.add(dir.scale(0.01));
+        this.setPos(past.x - motion.x, past.y - motion.y, past.z - motion.z);
+
+        BlockPos behind = BlockPos.containing(past);
+        for (AABB box : this.level().getBlockState(behind).getCollisionShape(this.level(), behind).toAabbs()) {
+            if (box.move(behind).contains(past)) {
+                Direction face = Direction.fromAxisAndDirection(through, dir.get(through) > 0
+                        ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
+                this.onHitBlock(new BlockHitResult(exit, face, behind, false));
+                return;
+            }
+        }
     }
 
     // Splash potion behavior for glass-vial arrows. Mirrors vanilla

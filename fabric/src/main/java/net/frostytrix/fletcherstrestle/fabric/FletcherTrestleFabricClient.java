@@ -23,6 +23,7 @@ import net.frostytrix.fletcherstrestle.client.ClientKeybinds;
 import net.frostytrix.fletcherstrestle.client.ClientPlatform;
 import net.frostytrix.fletcherstrestle.client.ModClient;
 import net.frostytrix.fletcherstrestle.client.QuiverHudOverlay;
+import net.frostytrix.fletcherstrestle.client.ShowcaseHealth;
 import net.frostytrix.fletcherstrestle.entity.client.AntlerItemRenderer;
 import net.frostytrix.fletcherstrestle.block.entity.renderer.WardenStatueItemRenderer;
 import net.frostytrix.fletcherstrestle.fabric.client.FabricModels;
@@ -83,6 +84,7 @@ public class FletcherTrestleFabricClient implements ClientModInitializer {
         });
         ClientKeybinds.all().forEach(KeyBindingHelper::registerKeyBinding);
         HudRenderCallback.EVENT.register(QuiverHudOverlay::render);
+        HudRenderCallback.EVENT.register(ShowcaseHealth::render);
         ModClient.itemProperties(ItemProperties::register);
         ModClient.itemColors(ColorProviderRegistry.ITEM::register);
         ModClient.blockColors(ColorProviderRegistry.BLOCK::register);

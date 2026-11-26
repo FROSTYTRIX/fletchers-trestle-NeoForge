@@ -9,7 +9,7 @@
       "header": "Risers",
       "kind": "bow_riser",
       "intro": "The riser is the weapon's core: durability and accuracy.",
-      "outro": "$(br2)$(l)Copper$() and $(l)Iron$() are the metal risers, the only ones stiff enough to carry a high-tension string.$(br2)$(l)Conductive$(): during a thunderstorm, a hit calls lightning."
+      "outro": "$(br2)Only the metal risers, $(l)Copper$() and $(l)Iron$(), are stiff enough to carry a high-tension string.$(br2)$(l)Conductive$(): in a thunderstorm, lightning strikes what you hit half a second later: +5 damage."
     },
     {
       "type": "fletcherstrestle:material_table",

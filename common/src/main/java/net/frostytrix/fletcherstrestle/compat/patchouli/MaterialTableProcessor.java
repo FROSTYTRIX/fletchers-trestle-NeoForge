@@ -15,12 +15,18 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SmithingTemplateItem;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import vazkii.patchouli.api.IComponentProcessor;
 import vazkii.patchouli.api.IVariable;
 import vazkii.patchouli.api.IVariableProvider;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +46,15 @@ import java.util.Map;
  * <p>Rows are sorted by display name. Only Patchouli ever loads this class.</p>
  */
 public class MaterialTableProcessor implements IComponentProcessor {
+
+    /** How many items of a long ingredient list a row names. */
+    private static final int MADE_FROM_SHOWN = 3;
+    /**
+     * Follows every number, so its unit stays on the same line ("1.15x", "22t"): Patchouli wraps lines with
+     * Java's line breaker, which allows a break between a number and a letter. Nothing may break after U+FEFF,
+     * and assets/minecraft/font/uniform.json gives it no width in the book's font.
+     */
+    private static final String GLUE = "\uFEFF";
 
     private String text = "";
 
@@ -80,7 +95,7 @@ public class MaterialTableProcessor implements IComponentProcessor {
     @Override
     public IVariable process(Level level, String key) {
         // Anything else (the header, say) falls through to the page's own variables.
-        return "text".equals(key) ? IVariable.wrap(text) : null;
+        return "text".equals(key) ? IVariable.wrap(text, level.registryAccess()) : null;
     }
 
     @FunctionalInterface
@@ -141,7 +156,7 @@ public class MaterialTableProcessor implements IComponentProcessor {
         List<String> parts = new ArrayList<>();
         parts.add(multiplier(def.stats().damageMultiplier()) + "x");
         traits(def.effects(), parts);
-        return row(id, parts);
+        return row(id, def.ingredient(), parts);
     }
 
     private static String shaftRow(ResourceLocation id, ArrowShaftDef def) {
@@ -156,7 +171,7 @@ public class MaterialTableProcessor implements IComponentProcessor {
         }
         traits(def.effects(), parts);
         if (parts.isEmpty()) parts.add("-");
-        return row(id, parts);
+        return row(id, def.ingredient(), parts);
     }
 
     private static String fletchingRow(ResourceLocation id, ArrowFletchingDef def) {
@@ -164,7 +179,7 @@ public class MaterialTableProcessor implements IComponentProcessor {
         parts.add(Component.translatable("trait.fletcherstrestle.spread",
                 multiplier(def.stats().inaccuracyMultiplier())).getString());
         traits(def.effects(), parts);
-        return row(id, parts);
+        return row(id, def.ingredient(), parts);
     }
 
     // ---------------- helpers ----------------
@@ -179,6 +194,38 @@ public class MaterialTableProcessor implements IComponentProcessor {
         return "$(l)" + name(id) + "$(): " + String.join(", ", parts);
     }
 
+    /**
+     * An arrow part's row also names, in grey, the item that goes in its slot at the table, unless the
+     * item has the part's own name (a Red Feather fletching is made from a Red Feather).
+     */
+    private static String row(ResourceLocation id, Ingredient ingredient, List<String> parts) {
+        String name = name(id);
+        String madeFrom = madeFrom(ingredient);
+        String item = madeFrom.isEmpty() || madeFrom.equalsIgnoreCase(name) ? "" : " $(8)(" + madeFrom + ")$()";
+        return "$(l)" + name + "$()" + item + ": " + String.join(", ", parts);
+    }
+
+    /** "Iron Ingot", or "Rough Oak Limb / Stick"; a long tag is cut after three items. */
+    private static String madeFrom(Ingredient ingredient) {
+        List<String> names = Arrays.stream(ingredient.getItems())
+                .map(MaterialTableProcessor::itemName)
+                .distinct()
+                .toList();
+        if (names.size() > MADE_FROM_SHOWN) {
+            return String.join(" / ", names.subList(0, MADE_FROM_SHOWN)) + " / ...";
+        }
+        return String.join(" / ", names);
+    }
+
+    /** Every smithing template is called "Smithing Template": the line under the name says which one. */
+    private static String itemName(ItemStack stack) {
+        if (stack.getItem() instanceof SmithingTemplateItem) {
+            List<Component> lines = stack.getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.NORMAL);
+            if (lines.size() > 1) return lines.get(1).getString();
+        }
+        return stack.getHoverName().getString();
+    }
+
     private static String name(ResourceLocation id) {
         return MaterialResolver.displayName(id).getString();
     }
@@ -189,11 +236,11 @@ public class MaterialTableProcessor implements IComponentProcessor {
 
     /** Ticks: 20 rather than 20.0, but 22.5 kept as is. */
     private static String number(float value) {
-        return value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value);
+        return (value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value)) + GLUE;
     }
 
     /** Multipliers keep a decimal: 1.0x, 0.85x. */
     private static String multiplier(float value) {
-        return value == Math.rint(value) ? String.format(java.util.Locale.ROOT, "%.1f", value) : String.valueOf(value);
+        return (value == Math.rint(value) ? String.format(java.util.Locale.ROOT, "%.1f", value) : String.valueOf(value)) + GLUE;
     }
 }

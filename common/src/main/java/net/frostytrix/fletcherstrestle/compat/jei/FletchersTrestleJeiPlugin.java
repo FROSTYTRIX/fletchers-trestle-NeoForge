@@ -5,22 +5,34 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.block.ModBlocks;
 import net.frostytrix.fletcherstrestle.component.ArrowAssembly;
 import net.frostytrix.fletcherstrestle.component.ModDataComponents;
 import net.frostytrix.fletcherstrestle.item.ModItems;
+import net.frostytrix.fletcherstrestle.material.Materials;
+import net.frostytrix.fletcherstrestle.material.ModMaterialRegistries;
+import net.frostytrix.fletcherstrestle.material.builtin.BuiltinArrowHeads;
 import net.frostytrix.fletcherstrestle.recipe.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.RecipeManager;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @JeiPlugin
@@ -42,6 +54,18 @@ public class FletchersTrestleJeiPlugin implements IModPlugin {
         if (runtime != null) {
             runtime.getRecipeManager().getRecipeType(FletcherTrestle.id(path))
                     .ifPresent(type -> runtime.getRecipesGui().showTypes(List.of(type)));
+        }
+    }
+
+    /**
+     * Opens JEI as pressing R over this stack does (the recipes that make it) or, with {@code uses},
+     * as U does (the recipes it goes into): the showcase director's {@code jei recipe|uses <item>}.
+     */
+    public static void showRecipesFor(ItemStack stack, boolean uses) {
+        if (runtime != null) {
+            runtime.getRecipesGui().show(runtime.getJeiHelpers().getFocusFactory().createFocus(
+                    uses ? mezz.jei.api.recipe.RecipeIngredientRole.INPUT : mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
+                    mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack));
         }
     }
 
@@ -88,9 +112,7 @@ public class FletchersTrestleJeiPlugin implements IModPlugin {
                 .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
         registration.addRecipes(FletchingRecipeCategory.FLETCHING_TYPE, bowRecipes);
 
-        List<ModularArrowRecipe> arrowRecipes = recipeManager.getAllRecipesFor(ModRecipes.MODULAR_ARROW_TYPE.get())
-                .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
-        registration.addRecipes(ArrowRecipeCategory.ARROW_TYPE, arrowRecipes);
+        registration.addRecipes(ArrowRecipeCategory.ARROW_TYPE, arrowPages());
 
         // Load Steaming Recipes
         List<SteamingRecipe> steamingRecipes = recipeManager.getAllRecipesFor(ModRecipes.STEAMING_TYPE.get())
@@ -152,6 +174,55 @@ public class FletchersTrestleJeiPlugin implements IModPlugin {
         registration.addRecipes(CrossbowBenchRecipeCategory.TYPE, buildCrossbowBenchRecipes());
     }
 
+    /** One arrow page per head the table can fit: the plain flint arrow first, the rest by name. */
+    private static List<ArrowJeiRecipe> arrowPages() {
+        var heads = Minecraft.getInstance().level.registryAccess().registryOrThrow(ModMaterialRegistries.ARROW_HEAD);
+        ResourceLocation flint = BuiltinArrowHeads.FLINT.location();
+        return heads.entrySet().stream()
+                .filter(entry -> !entry.getValue().ingredient().isEmpty())
+                .map(entry -> new ArrowJeiRecipe(entry.getKey().location(), entry.getValue().ingredient()))
+                .sorted(Comparator.comparing((ArrowJeiRecipe page) -> !page.head().equals(flint))
+                        .thenComparing(page -> Materials.arrowHeadName(page.head().toString()).getString()))
+                .toList();
+    }
+
+    /**
+     * Tells modular arrows apart by head and potion, so looking up an arrow finds the page for its
+     * head, and a vial arrow its own dipping. The shaft and fletching are left out: any of them goes
+     * with any head, and the arrow page fills them in from the arrow looked up.
+     */
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(ModItems.MODULAR_ARROW.get(), new ISubtypeInterpreter<>() {
+            @Override
+            public @Nullable Object getSubtypeData(ItemStack stack, UidContext context) {
+                ArrowAssembly assembly = stack.get(ModDataComponents.ARROW_ASSEMBLY.get());
+                PotionContents potion = stack.get(DataComponents.POTION_CONTENTS);
+                if (assembly == null && potion == null) return null;
+                return new ArrowSubtype(assembly == null ? "" : headId(assembly.head()),
+                        potion == null ? "" : potion.potion().map(Holder::getRegisteredName).orElse(""),
+                        potion == null ? List.of() : potion.customEffects());
+            }
+
+            @Override
+            @SuppressWarnings("removal")
+            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                Object data = getSubtypeData(stack, context);
+                return data == null ? "" : data.toString();
+            }
+        });
+    }
+
+    private record ArrowSubtype(String head, String potion, List<MobEffectInstance> customEffects) {
+    }
+
+    /** A stored head id in one form: arrows from commands say "broadhead", the table "fletcherstrestle:broadhead". */
+    private static String headId(String stored) {
+        int colon = stored.indexOf(':');
+        String namespace = colon >= 0 ? stored.substring(0, colon) : FletcherTrestle.MOD_ID;
+        return namespace + ":" + Materials.normaliseId(stored);
+    }
+
     private static List<CrossbowBenchJeiRecipe> buildCrossbowBenchRecipes() {
         List<CrossbowBenchJeiRecipe> recipes = new ArrayList<>();
         var assembly = new net.frostytrix.fletcherstrestle.component.BowAssembly("oak", "wood", "flax", 1.0f);
@@ -173,7 +244,7 @@ public class FletchersTrestleJeiPlugin implements IModPlugin {
             ItemStack[] items = entry.getValue().ingredient().getItems();
             if (items.length == 0) continue;
             ItemStack attached = sampleCrossbow.copy();
-            attached.set(ModDataComponents.CROSSBOW_ATTACHMENT.get(), entry.getKey().location());
+            net.frostytrix.fletcherstrestle.item.custom.ModularCrossbowItem.fitAttachment(attached, entry.getKey().location(), entry.getValue());
             recipes.add(new CrossbowBenchJeiRecipe(
                     List.of(sampleCrossbow.copy(), items[0].copy()),
                     attached));

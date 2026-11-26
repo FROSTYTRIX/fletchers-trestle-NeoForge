@@ -1,122 +1,209 @@
 # Fletcher's Trestle: 2.10.0
 
-Wound Up. The **Bolt Warden** is rebuilt from the clockwork out. You build it
-like the other golems now, round a **gold block** with a **carved pumpkin** on
-top, and it stands up as a **statue** that you **wind** yourself on a clockwork
-dial. Wardens run down, slump back into statues you can pick up and carry off,
-and, like a good dog, stand up for you against other players. A sheet of
-**Garrison Orders** tells them who's a friend and who isn't.
+Wound Up. The **Bolt Warden** has been rebuilt. You make one like an iron golem
+now, round a **gold block** with a **carved pumpkin** on top, and it stands up as
+a **statue** that you **wind** by hand. Wardens run down over time and slump back
+into statues you can pick up and move. They also stick up for you against other
+players, and a sheet of **Garrison Orders** tells them who's a friend and who
+isn't.
 
-The **Black Hole** arrow is redrawn too, with light bending around it, and it
-now looks right under **shader packs**.
+The rest is mostly about shooting. **Power** and **Punch** finally work on
+modular arrows, and a long list of arrow bugs is fixed. Modular **crossbows**
+now reload relative to the vanilla crossbow, faster or slower depending on
+their woods and tuning, so tuning matters for them too. The **Black Hole** has
+been redrawn as well, and it looks right under shader packs now.
 
 ---
 
 ## ⚙️ The Bolt Warden, Rebuilt
 
-- **A new build**: stripped logs either side of a **gold block** and one under
-  it, then a carved pumpkin or jack o'lantern on top, as for an iron golem.
-  Dispensers can place the pumpkin. The Mechanical Trigger has no part in it any
-  more (it still fits the Crossbow Bench).
-- **Statues**: a new build stands up as a statue of a warden in that wood, and
-  it's yours. Break a statue and it drops whole, keeping the warden's wood,
-  cracks, owner and name, so wardens can be carried off and set down elsewhere.
-  Sneak and use one empty-handed to change its pose: at attention, saluting, at
+- You build a warden from stripped logs, one on each side of a **gold block** and
+  one under it, with a carved pumpkin or jack o'lantern on top, the same way you
+  build an iron golem. A dispenser can place the pumpkin. The Mechanical Trigger
+  isn't part of the build any more (it still goes in the Crossbow Bench).
+- A new build stands up as a **statue** of a warden in that wood, and it's yours.
+  Break a statue and you get it back whole, with its wood, cracks, owner and
+  name, so you can carry a warden off and set it down somewhere else. Sneak and
+  use one with an empty hand to change its pose: at attention, saluting, at
   ease, on guard or slumped.
-- **Winding**: use a statue or a warden empty-handed and a clockwork dial opens.
-  Hold use to wind the spring. Now and then a needle sweeps the dial: press jump
-  as it crosses the marked arc. Catch the arc's bright end and the spring
-  overwinds past full; miss and the ratchet slips back. The checks come faster
-  as the spring tightens.
-- A statue wound up comes to life where it stands and guards the ground around
-  it. A statue nobody built becomes whoever winds it first.
-- **Running down**: a full spring lasts two hours with nothing to do, a quarter
-  of that on duty, and every bolt takes a little more. Low on spring, a warden
-  slows down; out of it, it shrugs, slumps and turns back into a statue. Top it
-  up before then.
-- **Upkeep**: planks patch up statues as well as wardens. A destroyed warden now
-  drops a **gold ingot or two** with two of its logs, and no Mechanical Trigger.
-- **Ranger's Watchtowers**: the T on the platform is now a spruce warden that ran
-  down long ago, slumped and a little cracked, and nobody's: patch it up, wind
-  it, and the post is yours.
-- With **Jade** or **WTHIT**, looking at a warden shows its spring, its owner and
-  its orders, and looking at a statue shows its wood, owner, cracks and orders.
-- Wardens built before this update carry on, fully wound, and serve whoever
-  built them.
-- 🎄 Wardens have something special to wear for Christmas.
+- To **wind** one up, use a statue or a warden with an empty hand and a clockwork
+  dial opens. Hold use to wind the spring. Every so often a needle sweeps across
+  the dial, and you press jump as it crosses the marked arc. Catch the bright end
+  of the arc and the spring winds past full. Miss and the ratchet slips back a
+  bit. The checks get faster as the spring gets tighter.
+- Once it's wound, a statue comes to life where it stands and guards the area
+  around it. A statue nobody built belongs to whoever winds it first.
+- A full spring lasts two hours when the warden has nothing to do, and half an
+  hour on duty. Every bolt it fires uses up a little more. When the spring gets
+  low the warden slows down, and when it runs out it shrugs, slumps and turns
+  back into a statue. Wind it up again before that happens.
+- Planks repair statues as well as wardens. A destroyed warden now drops a **gold
+  ingot or two** along with two of its logs, and no Mechanical Trigger.
+- The T on the platform of a **Ranger's Watchtower** is now an old spruce warden
+  that ran down a long time ago. It's cracked and belongs to nobody, so if you
+  patch it up and wind it, the post is yours.
+- With **Jade** or **WTHIT**, looking at a warden shows its spring, owner and
+  orders. Looking at a statue shows its wood, owner, cracks and orders.
+- Wardens built before this update keep working. They start fully wound and
+  serve whoever built them.
+- 🎄 Wardens have something special to wear at Christmas.
 
 ## 🛡️ Friend or Foe
 
-- Like a dog, a warden now turns on a **player** who hurts it, hurts its owner or
-  meddles with one of its posts, and shoots at them for half a minute. It
-  doesn't join in when its owner picks a fight.
-- It never shoots its owner, players in creative or spectator, or anyone at all
-  when the server has pvp off.
-- Its owner's **teammates** count as owners: vanilla teams and **FTB Teams**
-  parties. A vanilla team with friendly fire off is safe from its own wardens.
-- **Garrison Orders**: a new sheet, from paper, an ink sac and a gold nugget.
-  Write players' names on it, each one a **friend**, never shot, or a **foe**,
-  shot on sight, and flip one switch for everyone else: shot only if they
-  attack, or on sight. Names complete from the players online, and a name
-  nobody has played under on the server gets a red question mark, in case it's
-  a typo. Wardens know players by their UUID, so a name change doesn't fool them.
+- A warden now goes after a **player** who hurts it, hurts its owner or messes
+  with one of its posts, and shoots at them for half a minute. It doesn't join
+  in when its owner is the one who starts the fight.
+- It never shoots its owner, players in creative or spectator mode, or anyone at
+  all if the server has PvP turned off.
+- Its owner's **teammates** count as owners, for vanilla teams and **FTB Teams**
+  parties alike. If a vanilla team has friendly fire off, its own wardens never
+  shoot its members.
+- **Garrison Orders** is a new sheet, made from paper, an ink sac and a gold
+  nugget. You write players' names on it and mark each one as a **friend** (never
+  shot) or a **foe** (shot on sight). A switch decides what happens to everyone
+  else: they get shot only if they attack, or on sight. Names autocomplete from
+  the players online, and a name nobody has played under on the server gets a
+  red question mark in case it's a typo. Wardens remember players by UUID, so
+  changing your name won't fool them.
 - Use the sheet on a warden or a statue to give it those orders. You keep the
-  sheet, so one sheet briefs a whole garrison. Sneak to copy a warden's orders
-  back onto the sheet. Only a warden's owner and their teammates can do either.
-  Statues keep their orders, picked up or not.
-- Wardens stand up for their friends as they do for their owner.
-- Shooting on sight needs the server's go-ahead (`on_sight_orders`). Without it,
-  friends are still spared, and foes are shot only if they attack.
+  sheet, so one sheet can brief a whole garrison. Sneak while using it to copy a
+  warden's orders back onto the sheet. Only the owner and their teammates can do
+  either. Statues keep their orders, even when you pick them up.
+- Wardens defend their friends the same way they defend their owner.
+- Shooting on sight needs the server to allow it (`on_sight_orders`). Without
+  that, friends are still left alone, and foes only get shot if they attack.
 
 ## 🔧 Server Options
 
 All in `[garrison]`:
 
-- `retaliate` (on): shoot back at players as above.
-- `teammates_are_owners` (on): teammates are friends.
-- `on_sight_orders` (off): for PvP servers, Garrison Orders can have wardens
-  shoot players on sight, as they do hostile mobs: the foes the orders name, or
-  everyone they don't.
-- `run_down` (on): off, a wound warden never runs down.
+- `retaliate` (on): wardens shoot back at players, as above.
+- `teammates_are_owners` (on): teammates count as friends.
+- `on_sight_orders` (off): for PvP servers. Lets Garrison Orders send wardens
+  after players on sight, the way they go after hostile mobs: the foes on the
+  sheet, or everyone who isn't on it.
+- `run_down` (on): turn it off and a wound warden never runs down.
 - `spring_minutes` (120) and `spring_bolts` (256): how long a full spring lasts
-  with nothing to do, and how many bolts it fires.
-- `winding_minigame` (on): off, winding is a plain hold with no checks.
+  with nothing to do, and how many bolts it can fire.
+- `winding_minigame` (on): turn it off and winding is just holding use, with no
+  checks.
+
+## 🏹 Arrows and Crossbows
+
+- Modular **crossbows** now reload relative to the vanilla crossbow, the way bows
+  already draw relative to the vanilla bow. A fully tuned oak crossbow loads in
+  vanilla's 1.25 s, and the woods and tuning make it faster or slower by the
+  same amount they change a bow's draw. Birch takes 0.65 s, dark oak 2.2 s, and
+  an oak one tuned to 50% takes 2.5 s. Before this, every modular crossbow
+  loaded in 1.25 s no matter what. Quick Charge still
+  takes 20% off per level and a Magazine still doubles the time. Bolt Wardens
+  reload their posts at the same speed, and the pull animation and loading
+  sounds keep up with it. Pillagers load the way they always did.
+- **Power** and **Punch** did nothing for modular arrows. Minecraft only applies
+  them to arrows in its `#minecraft:arrows` tag, and modular arrows weren't in
+  it. Now they are, so Power V more than doubles a modular arrow's damage, same
+  as a normal arrow's, and Punch knocks back. Modular arrows also count for the
+  Take Aim advancement now, and they break decorated pots, chorus flowers and
+  dripstone tips like other arrows.
+- An arrow could fly straight through a mob walking towards you. It happened
+  when the mob stepped onto the spot the arrow was about to leave, because
+  Minecraft only counts a hit where an arrow enters a hitbox. Modular arrows hit
+  it now.
+- The **copper riser**'s lightning added no damage, because it struck while the
+  target was still recovering from the arrow. It now strikes half a second later
+  and deals 5 damage on top of the arrow's. Only the target gets struck. Nothing
+  around it catches fire, and a mob it kills keeps its drops.
+- A **jungle shaft**'s bounce stopped the arrow dead. It left the wall with about
+  a fifth of its speed and dropped a moment later, so a banked shot never reached
+  anything round a corner. Now it keeps flying, and a bounce keeps 66% of the
+  speed instead of 30%, so a banked shot hits about twice as hard. Modular arrows
+  also played their thunk twice when they hit a block, which is fixed.
+- **Resonance Tip** arrows did no damage when they hit, only when they went off a
+  second later. They now hurt on impact like any arrow, then again for 30%.
+- A **Vex**-fletched arrow that slipped through a block could fly right past a mob
+  standing just behind it. It now hits whatever's on the other side, and a wall
+  more than one block thick stops it in the second block.
+- **Spruce** and **birch** shafts said ×1.1 and ×0.9 gravity but really fell at
+  ×1.3 and ×0.7. The labels now say ×1.3 and ×0.7, and the arrows fly exactly as
+  before. Arrows from a Warped bow now fly dead straight with any shaft. Before,
+  they still drooped a little with a spruce shaft and climbed with a birch one.
+- For datapacks: a shaft's `gravity_multiplier` now means exactly what it says.
+  Its difference from 1 used to count three times over (1.1 fell like 1.3), so a
+  custom shaft now strays a third as far from normal gravity as it did.
+- Barbed tip arrows looked exactly like weighted hook arrows, in hand and in
+  flight. They have their own barbed head again.
+- A weighted hook's rope could vanish. From some angles it was drawn edge-on, as
+  a thin line or not at all, and it disappeared whenever the hook itself was off
+  screen. Now it shows from every side as long as any of it is on screen,
+  twisted like a lead and the same colour as rope blocks.
+- In first person, an arrow you'd just shot was drawn over the middle of the
+  screen for a few frames, its fletching filling the view. It only shows once
+  it's 3 blocks out now.
+- Glass Vial arrows made at the Fletching Table didn't show their potion's colour
+  in the vial. Only arrows given with commands did.
 
 ## 🕳️ The Black Hole
 
-- **Redrawn.** Light now bends around it: the far side of its disk shows over
-  the top of the void and under it, the side turning towards you burns
-  brighter, and the gas swirls as it falls in.
+- Redrawn, with light bending around it. You can see the far side of its disk
+  above and below the middle, and the side spinning towards you is brighter.
 
 ## 🔊 Sound
 
-- A warden has new sounds for coming together, being wound, the skill checks,
-  the ratchet slipping, a statue changing pose and running down.
-- Parts set into the Fletching Table's slots clunk into place.
-- A bullseye's bell now reaches the archer, however far off the target stands.
+- Wardens have new sounds for coming together, being wound, the skill checks,
+  the ratchet slipping, a statue changing pose, and running down.
+- Parts clunk into place when you put them in the Fletching Table's slots.
+- You now hear a bullseye's bell however far away the target is.
 
 ## 🧩 Compatibility
 
-- **Shader packs (Iris)**: the Black Hole glows and blooms under a shader pack,
-  and keeps its colours against a daytime sky. With a shader pack on, it
-  doesn't show through water or glass.
+- **Shader packs (Iris)**: the Black Hole now looks right with a shader pack, glow
+  and all, even against a daytime sky. With a shader pack on, though, you can't
+  see it through water or glass.
+- **JEI**: the arrow tab now has a page for each arrow head, showing the item it's
+  made from (an iron ingot for a Broadhead, a copper ingot for a Bodkin Point and
+  so on). It used to be one page cycling through every head, shaft and fletching
+  at once. Looking up an arrow shows its own parts, and looking up a shaft or
+  fletching shows every head it goes with. JEI also tells modular arrows apart by
+  their head and potion now.
+- **Patchouli**: the Fletcher's Guide's lists of arrow heads, shafts and fletchings
+  now name the item each one is made from.
 
 ## 🐛 Fixes
 
-- Arrows fletched with Brown Feathers showed the missing-texture pattern, in
-  hand and in flight.
-- Modular arrows stuck in a block or a mob kept their parts only until the world
-  was closed: once it was reopened they looked plain and picked up as plain
-  arrows. Arrows made with `/summon` keep their parts too.
-- A deer killed with a single shot left the rest of its herd grazing: they now
-  bolt from the hunter. A deer hit from more than 24 blocks away runs for a
-  couple of seconds instead of stuttering on the spot, snorting over and over.
+- The Fletcher could sell Black Hole arrows, which are meant to stay in creative
+  (they're made from a barrier). Its arrow trade doesn't roll them any more, and a
+  Fletcher that already sells them switches to another head the first time it
+  loads, at the same price.
+- For datapacks: a part tagged `#fletcherstrestle:never_random` never shows up in
+  the Fletcher's trades or on a Trial Chamber bow. The tag works on all six
+  material registries, and the black hole head is in it.
+- A crossbow given with `/ft give crossbow ... bayonet` hit like a bare crossbow,
+  because only the Crossbow Bench added the bayonet's attack damage. Now it comes
+  with it. `/ft give` also refuses an attachment that doesn't exist, instead of
+  fitting a name that does nothing.
+- Arrows fletched with Brown Feathers showed the missing-texture pattern, in hand
+  and in flight.
+- Modular arrows stuck in a block or a mob only kept their parts until the world
+  was closed. Once it was reopened they looked plain and picked up as plain
+  arrows. Arrows made with `/summon` keep their parts now too.
+- When a deer was killed with one shot, the rest of the herd kept grazing. Now
+  they bolt. A deer hit from more than 24 blocks away runs for a couple of seconds
+  instead of stuttering on the spot and snorting over and over.
+- An Arrow Slit broken with anything but an axe dropped nothing, not even the
+  block it was disguised as. Now it gives back both, whatever you break it with.
+- Drawing a modular bow or charging a modular crossbow zoomed in even with FOV
+  Effects turned down in the accessibility settings. The zoom follows that slider
+  now, like the vanilla bow's. A scope still zooms either way, like a spyglass.
+- The bow waiting in the Fletching Table's result slot no longer says "Tuning:
+  0%", since it isn't tuned until you assemble it. A bow taken out before the
+  minigame still shows its 0%.
+- The heavy dummy's readout, the archery target's figures and the skill tree
+  wrote decimals with a comma on computers set to a language that uses one (6,0
+  damage). They say 6.0 now, like the rest of the game.
 - The two horseback keys, free look and gallop lock, had no names in the
   Controls screen.
-- An Arrow Slit broken with anything but an axe dropped nothing, not even the
-  block it was disguised as. It now gives back both, whatever breaks it.
 - The guidebook now covers the Arrow Slit and horseback archery, which it never
-  mentioned.
+  mentioned before.
 
 ---
 

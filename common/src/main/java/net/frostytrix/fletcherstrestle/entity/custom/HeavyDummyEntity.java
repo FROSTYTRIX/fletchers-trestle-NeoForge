@@ -229,7 +229,7 @@ public class HeavyDummyEntity extends LivingEntity {
                 player.displayClientMessage(
                         net.minecraft.network.chat.Component.translatable("message.fletcherstrestle.dummy_hit",
                                 net.minecraft.network.chat.Component.translatable("message.fletcherstrestle.dummy_zone." + zone),
-                                String.format("%.1f", actualDamageTaken)
+                                String.format(java.util.Locale.ROOT, "%.1f", actualDamageTaken)
                         ), true // 'true' puts it in the action bar above the hotbar
                 );
             }

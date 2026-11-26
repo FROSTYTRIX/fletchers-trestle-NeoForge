@@ -4,6 +4,7 @@ import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.client.ClientKeybinds;
 import net.frostytrix.fletcherstrestle.client.ModClient;
 import net.frostytrix.fletcherstrestle.client.QuiverHudOverlay;
+import net.frostytrix.fletcherstrestle.client.ShowcaseHealth;
 import net.frostytrix.fletcherstrestle.client.model.ArrowSlitBakedModel;
 import net.frostytrix.fletcherstrestle.client.model.ModularModelLoader;
 import net.frostytrix.fletcherstrestle.client.model.QuiverBakedModel;
@@ -125,6 +126,8 @@ public class FletcherTrestleNeoForgeClient {
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         // Quiver HUD, drawn above the hotbar.
         event.registerAbove(VanillaGuiLayers.HOTBAR, FletcherTrestle.id("quiver_hud"), QuiverHudOverlay::render);
+        // Hearts over mobs for the showcase videos: draws nothing unless the dev-only director asks.
+        event.registerAboveAll(ShowcaseHealth.LAYER, ShowcaseHealth::render);
     }
 
     @SubscribeEvent

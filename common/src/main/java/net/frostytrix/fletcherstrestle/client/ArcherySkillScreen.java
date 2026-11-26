@@ -178,11 +178,11 @@ public class ArcherySkillScreen extends Screen {
     private static Component effectText(ArcherySkill skill, int rank) {
         return switch (skill) {
             case DRAW -> Component.translatable("gui.fletcherstrestle.skill_effect.draw",
-                    String.format("%.2f", 1.0f - 0.02f * rank));
+                    String.format(java.util.Locale.ROOT, "%.2f", 1.0f - 0.02f * rank));
             case CRIT -> Component.translatable("gui.fletcherstrestle.skill_effect.crit",
                     (int) (0.03f * rank * 100));
             case AIM -> Component.translatable("gui.fletcherstrestle.skill_effect.aim",
-                    String.format("%.2f", 1.0f - 0.03f * rank));
+                    String.format(java.util.Locale.ROOT, "%.2f", 1.0f - 0.03f * rank));
         };
     }
 

@@ -10,16 +10,16 @@
       "kind": "arrow_shaft",
       "intro": "One shaft per wood; most carry a modifier.",
       "from": 0,
-      "to": 6
+      "to": 5
     },
     {
       "type": "fletcherstrestle:material_table_more",
       "kind": "arrow_shaft",
-      "from": 6
+      "from": 5
     },
     {
       "type": "patchouli:text",
-      "text": "$(l)Bounce$(): ricochets up to 3 times. $(l)Boost$(): +40% speed after 0.5s. $(l)Pierce$(): passes through one enemy. $(l)Slowness$(): slows the target. $(l)Health Steal$(): heals you on hit. $(l)Backstab$(): +40% from behind. $(l)Executioner$(): +50% below half health. $(l)Translocation$(): swaps you and the target."
+      "text": "$(l)Bounce$(): ricochets up to 3 times, keeping 66% of its speed. $(l)Boost$(): +40% speed after 0.5s. $(l)Pierce$(): passes through one enemy. $(l)Slowness$(): slows the target. $(l)Health Steal$(): heals you on hit. $(l)Backstab$(): +40% from behind. $(l)Executioner$(): +50% below half health. $(l)Translocation$(): swaps you and the target."
     },
     {
       "type": "fletcherstrestle:material_table",

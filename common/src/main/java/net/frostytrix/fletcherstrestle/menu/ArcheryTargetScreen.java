@@ -156,13 +156,13 @@ public class ArcheryTargetScreen extends AbstractContainerScreen<ArcheryTargetMe
             ShotRecord s = menu.getShots().get(selectedShot);
             g.drawString(font,
                     "Point #" + (selectedShot + 1) +
-                            "  Dmg: " + String.format("%.2f", s.estimatedDamage()) +
-                            "  Spd: " + String.format("%.3f", s.speed()),
+                            "  Dmg: " + String.format(java.util.Locale.ROOT, "%.2f", s.estimatedDamage()) +
+                            "  Spd: " + String.format(java.util.Locale.ROOT, "%.3f", s.speed()),
                     ox + 2, oy + 3, 0x222222, false);
             g.drawString(font,
-                    "X: " + String.format("%.3f", s.x()) +
-                            "  Y: " + String.format("%.3f", s.y()) +
-                            "  Z: " + String.format("%.3f", s.z()),
+                    "X: " + String.format(java.util.Locale.ROOT, "%.3f", s.x()) +
+                            "  Y: " + String.format(java.util.Locale.ROOT, "%.3f", s.y()) +
+                            "  Z: " + String.format(java.util.Locale.ROOT, "%.3f", s.z()),
                     ox + 2, oy + 13, 0x333333, false);
         } else {
             g.drawString(font, Component.translatable("gui.fletcherstrestle.target.point_info"), ox + 2, oy + 3, 0x555555, false);
@@ -240,8 +240,8 @@ public class ArcheryTargetScreen extends AbstractContainerScreen<ArcheryTargetMe
             if (ddx * ddx + ddy * ddy <= 16) {
                 List<FormattedCharSequence> lines = List.of(
                         Component.translatable("gui.fletcherstrestle.target.point", i + 1).getVisualOrderText(),
-                        Component.translatable("gui.fletcherstrestle.target.damage", String.format("%.2f", s.estimatedDamage())).getVisualOrderText(),
-                        Component.translatable("gui.fletcherstrestle.target.speed", String.format("%.3f", s.speed())).getVisualOrderText()
+                        Component.translatable("gui.fletcherstrestle.target.damage", String.format(java.util.Locale.ROOT, "%.2f", s.estimatedDamage())).getVisualOrderText(),
+                        Component.translatable("gui.fletcherstrestle.target.speed", String.format(java.util.Locale.ROOT, "%.3f", s.speed())).getVisualOrderText()
                 );
                 g.renderTooltip(font, lines, mx, my);
                 break;

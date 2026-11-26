@@ -4,8 +4,15 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL15;
@@ -55,10 +62,19 @@ public final class ShowcaseRecorder {
     private static double slowdown = 1.0;
     /** The pitch every sound plays at, relative to normal (read on the sound thread). */
     private static volatile float soundRate = 1.0F;
+    /** While on, every frame notes the camera and the arrows in sight, so the edit can draw their paths. */
+    private static boolean tracing;
     /** Writer threads still finishing a clip. */
     private static final List<Thread> writers = new ArrayList<>();
 
     private record Frame(byte[] pixels, int slot) {
+    }
+
+    private record Mark(String label, double time) {
+    }
+
+    /** One frame's camera and arrows, already written out as JSON fields, with the frame's time in clip frames. */
+    private record Trace(double time, String fields) {
     }
 
     private final String name;
@@ -82,6 +98,9 @@ public final class ShowcaseRecorder {
     private final Path wav;
     /** Per drawn frame: when (System.nanoTime), how big the WAV file was, and the frame's time in clip frames. */
     private final List<double[]> audio = new ArrayList<>();
+    /** Moments named by the director during the clip, with their time in clip frames. */
+    private final List<Mark> marks = new ArrayList<>();
+    private final List<Trace> trace = new ArrayList<>();
     private final List<Long> intervals = new ArrayList<>();
     private int drawn;
     private int collected;
@@ -113,7 +132,7 @@ public final class ShowcaseRecorder {
                 "-f", "rawvideo", "-pix_fmt", "bgra", "-video_size", width + "x" + height,
                 "-framerate", Integer.toString(FPS), "-i", "pipe:0",
                 "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-                "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", bitrate(width, height),
+                "-c:v", encoder(), "-profile:v", "high", "-b:v", bitrate(width, height),
                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
                 "-movflags", "+faststart", dir.resolve(name + ".video.mp4").toString());
         builder.redirectErrorStream(true);
@@ -164,9 +183,15 @@ public final class ShowcaseRecorder {
         return soundRate;
     }
 
+    public static void setTracing(boolean on) {
+        tracing = on;
+    }
+
     /** Starts recording to {@code recordings/takes/<name>.video.mp4} in the game folder. */
     public static void start(String name) {
         stop();
+        // a finished thread still holds its task, so keeping it would keep that clip's recorder too
+        writers.removeIf(thread -> !thread.isAlive());
         Minecraft minecraft = Minecraft.getInstance();
         RenderTarget main = minecraft.getMainRenderTarget();
         // yuv420p wants even sizes
@@ -215,10 +240,7 @@ public final class ShowcaseRecorder {
         long now = System.nanoTime();
         if (previous >= 0) intervals.add(now - previous);
         previous = now;
-        // In slow motion the clip follows game time: client ticks (20 a second at normal speed) plus the frame's part of one.
-        double time = slowdownAtStart > 1.0
-                ? ShowcaseDirector.time(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)) * FPS / 20.0
-                : now * (double) FPS / 1.0e9;
+        double time = clock(now);
 
         int readFramebuffer = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         int drawFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
@@ -238,6 +260,7 @@ public final class ShowcaseRecorder {
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
         stamps[drawn % RING] = now;
         times[drawn % RING] = time;
+        if (tracing) trace.add(new Trace(time, traceFields()));
         drawn++;
 
         // The frame drawn RING - 1 frames ago is off the GPU by now.
@@ -250,6 +273,108 @@ public final class ShowcaseRecorder {
                 // no sound file: the clip just has no sound
             }
         }
+    }
+
+    /**
+     * The frame just drawn: where the camera was and which way it looked, the field of view, and each arrow
+     * within 128 blocks as [id, ticks alive, where it was drawn, where it is this tick, its motion]. Then the
+     * actor ([x, y, z, yaw, pitch, ticks using an item], on the client and on the integrated server) and each mob
+     * within 48 blocks of it ([id, where it was drawn, where the server has it]); the server's arrows likewise.
+     */
+    private static String traceFields() {
+        Minecraft minecraft = Minecraft.getInstance();
+        Camera camera = minecraft.gameRenderer.getMainCamera();
+        float partial = minecraft.getTimer().getGameTimeDeltaPartialTick(true);
+        Vec3 eye = camera.getPosition();
+        Vector3f look = camera.getLookVector();
+        Vector3f up = camera.getUpVector();
+        StringBuilder fields = new StringBuilder(String.format(Locale.ROOT,
+                "\"eye\": [%.4f, %.4f, %.4f], \"look\": [%.6f, %.6f, %.6f], \"up\": [%.6f, %.6f, %.6f], "
+                        + "\"fov\": %d, \"arrows\": [",
+                eye.x, eye.y, eye.z, look.x(), look.y(), look.z(), up.x(), up.y(), up.z(),
+                minecraft.options.fov().get()));
+        if (minecraft.level != null) {
+            String separator = "";
+            for (Entity entity : minecraft.level.entitiesForRendering()) {
+                if (!(entity instanceof AbstractArrow arrow) || arrow.distanceToSqr(eye) > 128 * 128) continue;
+                Vec3 drawn = arrow.getPosition(partial);
+                Vec3 motion = arrow.getDeltaMovement();
+                fields.append(separator).append(String.format(Locale.ROOT,
+                        "[%d, %d, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f, %.5f, %.5f, %.5f]",
+                        arrow.getId(), arrow.tickCount, drawn.x, drawn.y, drawn.z,
+                        arrow.getX(), arrow.getY(), arrow.getZ(), motion.x, motion.y, motion.z));
+                separator = ", ";
+            }
+        }
+        fields.append("]");
+        if (minecraft.level != null && minecraft.player != null) {
+            var player = minecraft.player;
+            var server = minecraft.getSingleplayerServer();
+            ServerPlayer there = server == null ? null : server.getPlayerList().getPlayer(player.getUUID());
+            fields.append(String.format(Locale.ROOT, ", \"actor\": [%.4f, %.4f, %.4f, %.3f, %.3f, %d]",
+                    player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(),
+                    player.getTicksUsingItem()));
+            if (there != null) {
+                fields.append(String.format(Locale.ROOT, ", \"server_actor\": [%.4f, %.4f, %.4f, %.3f, %.3f, %d]",
+                        there.getX(), there.getY(), there.getZ(), there.getYRot(), there.getXRot(),
+                        there.getTicksUsingItem()));
+            }
+            fields.append(", \"mobs\": [");
+            String separator = "";
+            for (Entity entity : minecraft.level.entitiesForRendering()) {
+                if (!(entity instanceof Mob mob) || mob.distanceToSqr(player) > 48 * 48) continue;
+                Vec3 drawn = mob.getPosition(partial);
+                Entity served = there == null ? null : served(there, mob.getId());
+                fields.append(separator).append(String.format(Locale.ROOT, "[%d, %.4f, %.4f, %.4f",
+                        mob.getId(), drawn.x, drawn.y, drawn.z));
+                fields.append(served == null ? ", null, null, null]" : String.format(Locale.ROOT,
+                        ", %.4f, %.4f, %.4f]", served.getX(), served.getY(), served.getZ()));
+                separator = ", ";
+            }
+            fields.append("], \"server_arrows\": [");
+            separator = "";
+            if (there != null) {
+                try {
+                    for (Entity entity : there.serverLevel().getEntities((Entity) null,
+                            there.getBoundingBox().inflate(128), e -> e instanceof AbstractArrow)) {
+                        Vec3 motion = entity.getDeltaMovement();
+                        fields.append(separator).append(String.format(Locale.ROOT,
+                                "[%d, %d, %.4f, %.4f, %.4f, %.5f, %.5f, %.5f]", entity.getId(), entity.tickCount,
+                                entity.getX(), entity.getY(), entity.getZ(), motion.x, motion.y, motion.z));
+                        separator = ", ";
+                    }
+                } catch (RuntimeException ignored) {
+                    // read off the server thread: a list it changed mid-read; this frame goes without
+                }
+            }
+            fields.append("]");
+        }
+        return fields.toString();
+    }
+
+    /** The integrated server's entity with this id, read off its thread (positions only, for the trace). */
+    @Nullable
+    private static Entity served(ServerPlayer player, int id) {
+        try {
+            return player.serverLevel().getEntity(id);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The clip's clock, in clip frames: in slow motion, game time (client ticks plus the frame's part of one). */
+    private double clock(long now) {
+        return slowdownAtStart > 1.0
+                ? ShowcaseDirector.time(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)) * FPS / 20.0
+                : now * (double) FPS / 1.0e9;
+    }
+
+    /**
+     * Notes a moment of the clip being recorded under a label, such as a weapon switch, so the edit
+     * can time a graphic to it. The notes give its time in seconds from the clip's first frame.
+     */
+    public static void mark(String label) {
+        if (active != null) active.marks.add(new Mark(label, active.clock(System.nanoTime())));
     }
 
     private void collect() {
@@ -342,6 +467,9 @@ public final class ShowcaseRecorder {
             Thread.currentThread().interrupt();
         }
         writeNotes(exit);
+        // the frame pool is 66 MB at 1080p: free it now, not when the recorder is collected
+        queue.clear();
+        spare.clear();
     }
 
     /** What finish_recordings.py needs: when the clip started, and how the WAV file grew meanwhile. */
@@ -363,6 +491,21 @@ public final class ShowcaseRecorder {
         json.append("  \"ffmpeg\": ").append(exit).append(",\n");
         json.append(String.format(Locale.ROOT, "  \"frameMs\": {\"mean\": %.2f, \"p95\": %.2f, \"max\": %.2f},%n",
                 percentile(-1), percentile(0.95), percentile(1.0)));
+        json.append("  \"marks\": [");
+        for (int i = 0; i < marks.size(); i++) {
+            Mark mark = marks.get(i);
+            if (i > 0) json.append(", ");
+            json.append(String.format(Locale.ROOT, "{\"label\": \"%s\", \"t\": %.3f}",
+                    mark.label().replace("\\", "\\\\").replace("\"", "\\\""), (mark.time() - originSlot) / FPS));
+        }
+        json.append("],\n");
+        json.append("  \"trace\": [");
+        for (int i = 0; i < trace.size(); i++) {
+            Trace frame = trace.get(i);
+            json.append(i > 0 ? ",\n    " : "\n    ").append(String.format(Locale.ROOT, "{\"t\": %.4f, %s}",
+                    (frame.time() - originSlot) / FPS, frame.fields()));
+        }
+        json.append("],\n");
         json.append("  \"wav\": ").append(wav == null ? "null" : "\"" + wav.toString().replace("\\", "\\\\") + "\"").append(",\n");
         json.append("  \"audio\": [");
         for (int i = 0; i < audio.size(); i++) {
@@ -394,6 +537,17 @@ public final class ShowcaseRecorder {
     private static String bitrate(int width, int height) {
         // about a third of a bit per pixel: plenty for footage that gets edited and re-encoded
         return Math.max(12L, Math.round(width * (double) height * FPS * 0.33 / 1.0e6)) + "M";
+    }
+
+    /**
+     * The hardware H.264 encoder: VideoToolbox on a Mac, NVENC elsewhere (an NVIDIA card);
+     * -Dfletcherstrestle.encoder=<ffmpeg encoder> picks another (h264_amf, h264_qsv, libx264).
+     */
+    private static String encoder() {
+        String configured = System.getProperty("fletcherstrestle.encoder");
+        if (configured != null) return configured;
+        return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")
+                ? "h264_videotoolbox" : "h264_nvenc";
     }
 
     private static String ffmpeg() {

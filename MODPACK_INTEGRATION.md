@@ -380,7 +380,7 @@ Pulls the arrow toward the nearest non-shooter living entity. **Built-in:** serr
 Chance to ricochet off blocks instead of embedding. **Built-in:** jungle shaft.
 ```json
 { "type": "fletcherstrestle:bounce_on_block",
-  "chance": 0.85, "max_bounces": 3, "retention": 0.3 }
+  "chance": 0.85, "max_bounces": 3, "retention": 0.66 }
 ```
 
 | Field         | Default | Meaning                                                     |
@@ -683,7 +683,8 @@ What remains in code:
 
 - The **crossbow stock** is always drawn from `fletcherstrestle:item/mechanical_trigger`.
 - **Villager trades**: which professions and levels sell modular weapons, and
-  their prices. The parts themselves are rolled from the registries.
+  their prices. The parts themselves are rolled from the registries (see
+  [Random parts](#random-parts)).
 - The **rope** that `deploy_rope` lets down is always this mod's rope block.
 
 ---
@@ -767,7 +768,26 @@ The `fletcherstrestle:random_assembly` loot function turns a bare
 ```
 
 `limbs` is optional (empty means any). Riser and string are random, and a
-string that needs a metal riser always gets one.
+string that needs a metal riser always gets one. Random picks skip parts
+tagged `#fletcherstrestle:never_random` (next section).
+
+### Random parts
+The Fletcher's trades (arrows, bows, crossbows) and `random_assembly` pick from
+every registered material, so a pack's materials turn up there on their own. A
+part tagged `#fletcherstrestle:never_random` is left out. The tag exists on all
+six material registries, and the mod puts the black hole head in it (it's made
+from a barrier, so it stays in creative). To keep one of your own parts out:
+
+`data/fletcherstrestle/tags/fletcherstrestle/arrow_head/never_random.json`
+```json
+{ "values": ["mypack:wish_tip"] }
+```
+
+The folder after `tags/` is the registry id: `fletcherstrestle/bow_limb`,
+`fletcherstrestle/arrow_fletching` and so on. Lists you write yourself are used
+as written: the `limbs` of `random_assembly` and the `mob_armory` data map
+ignore the tag. A tag that covers a whole registry is ignored too, so a roll
+always finds a part.
 
 ### Garlands
 Which items count as garland feathers, and their colours, is the item data
@@ -778,6 +798,14 @@ map `data/<ns>/data_maps/item/garland_feather.json`:
 ```
 
 The string can be anything in `#fletcherstrestle:garland_strings`.
+
+### Arrows and vanilla enchantments
+The modular arrow is in `#minecraft:arrows`, the tag Power and Punch check in
+their `requirements`, so both work on modular arrows as on plain ones. Through
+`#minecraft:impact_projectiles` it also breaks decorated pots, chorus flowers
+and dripstone tips, and it counts for the Take Aim advancement. A pack that
+rewrites Power or Punch should keep that requirement on `#minecraft:arrows`, or
+add `fletcherstrestle:modular_arrow` to whatever it checks instead.
 
 ### Quivers
 Every quiver is in `#fletcherstrestle:quivers`, and the quiver enchantments

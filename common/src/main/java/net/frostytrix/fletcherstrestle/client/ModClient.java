@@ -270,6 +270,7 @@ public final class ModClient {
     /** Once a frame, after the world's translucent blocks: things a shader pack must not fog are drawn here. */
     public static void afterTranslucentBlocks() {
         net.frostytrix.fletcherstrestle.entity.client.BlackHoleRenderer.drawHeldBack();
+        ShowcaseHealth.captureView(Minecraft.getInstance());
     }
 
     /** Once a frame, once everything (HUD included) is drawn. */
@@ -439,10 +440,12 @@ public final class ModClient {
     /**
      * The field of view multiplier: drawing a bow or crossbow and a fitted scope zoom in.
      * {@code fovModifier} is vanilla's before the FOV effects setting scales it, {@code fov} after;
-     * returns the one to use.
+     * returns the one to use. The draw zooms follow the FOV effects setting, like vanilla's bow;
+     * the scope, like the spyglass, doesn't.
      */
     public static float fieldOfView(Player player, float fovModifier, float fov) {
         ItemStack stack = player.getUseItem();
+        float effects = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
 
         if (player.isUsingItem() && stack.getItem() instanceof ModularCrossbowItem crossbow) {
             float f = (float) (stack.getUseDuration(player) - player.getUseItemRemainingTicks());
@@ -456,7 +459,7 @@ public final class ModClient {
             }
 
             // Standard vanilla zoom (up to 15%) while charging.
-            fov = (fovModifier * (1.0F - (progress * 0.15F)));
+            fov = Mth.lerp(effects, 1.0F, fovModifier * (1.0F - (progress * 0.15F)));
         }
 
         // Scope ADS: a loaded crossbow with a scope fitted zooms while the
@@ -487,9 +490,7 @@ public final class ModClient {
                 progress = progress * progress;
             }
 
-            float bowFov = 1.0F - (progress * 0.15F);
-
-            fov = bowFov;
+            fov = Mth.lerp(effects, 1.0F, fovModifier * (1.0F - (progress * 0.15F)));
         }
         return fov;
     }

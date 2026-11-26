@@ -48,12 +48,12 @@ public final class BuiltinArrowShafts {
                 Optional.empty(),
                 List.of()));
 
-        register(ctx, SPRUCE, ModItems.ROUGH_SPRUCE_LIMB, 1.0f, 1.1f, List.of());
-        register(ctx, BIRCH, ModItems.ROUGH_BIRCH_LIMB, 1.0f, 0.9f, List.of());
+        register(ctx, SPRUCE, ModItems.ROUGH_SPRUCE_LIMB, 1.0f, 1.3f, List.of());
+        register(ctx, BIRCH, ModItems.ROUGH_BIRCH_LIMB, 1.0f, 0.7f, List.of());
 
         // JUNGLE: 85% chance to bounce off a block, up to 3 times per arrow.
         register(ctx, JUNGLE, ModItems.ROUGH_JUNGLE_LIMB, 1.0f, 1.0f,
-                List.of(new BounceOnBlockEffect(0.85f, 3, 0.3f)));
+                List.of(new BounceOnBlockEffect(0.85f, 3, 0.66f)));
 
         register(ctx, DARK_OAK, ModItems.ROUGH_DARK_OAK_LIMB, 1.0f, 1.0f,
                 List.of(new PierceLevelEffect(1)));

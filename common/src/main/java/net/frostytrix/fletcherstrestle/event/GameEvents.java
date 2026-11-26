@@ -2,12 +2,15 @@ package net.frostytrix.fletcherstrestle.event;
 
 import net.frostytrix.fletcherstrestle.armory.ArmoryEvents;
 import net.frostytrix.fletcherstrestle.enchantment.ModEvents;
+import net.frostytrix.fletcherstrestle.entity.ArrowTraits;
 import net.frostytrix.fletcherstrestle.garrison.GarrisonEvents;
 import net.frostytrix.fletcherstrestle.garrison.WardenTargeting;
 import net.frostytrix.fletcherstrestle.garrison.WardenWinding;
 import net.frostytrix.fletcherstrestle.hunt.HuntEvents;
 import net.frostytrix.fletcherstrestle.tournament.TournamentEvents;
+import net.frostytrix.fletcherstrestle.trades.ArrowOfferCleanup;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -37,6 +40,7 @@ public final class GameEvents {
         GarrisonEvents.onBoltJoin(entity, level, loadedFromDisk);
         HuntEvents.onArrowLoosed(entity, level, loadedFromDisk);
         TournamentEvents.onArrowLoosed(entity, level, loadedFromDisk);
+        ArrowOfferCleanup.onVillagerJoin(entity, level, loadedFromDisk);
     }
 
     /** A projectile is about to hit something. */
@@ -82,6 +86,11 @@ public final class GameEvents {
     /** At the end of every entity's tick, on both sides. */
     public static void entityTick(Entity entity) {
         ArrowTraitEvents.onArrowTick(entity);
+    }
+
+    /** At the end of every server level's tick. */
+    public static void levelTick(ServerLevel level) {
+        ArrowTraits.strikeTick(level);
     }
 
     public static void loggedIn(Player player) {

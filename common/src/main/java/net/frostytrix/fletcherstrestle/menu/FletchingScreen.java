@@ -39,6 +39,21 @@ public class FletchingScreen extends AbstractContainerScreen<FletchingMenu> {
         return !this.menu.resultSlots.getItem(0).isEmpty() || this.menu.isBenchWork();
     }
 
+    /**
+     * The bow waiting in the result slot isn't tuned until the minigame, so its "Tuning: 0%" would only mislead.
+     * It goes from this preview only: a bow taken out untuned still says 0% in the inventory.
+     */
+    @Override
+    protected java.util.List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        java.util.List<Component> lines = super.getTooltipFromContainerItem(stack);
+        var assembly = stack.get(net.frostytrix.fletcherstrestle.component.ModDataComponents.BOW_ASSEMBLY.get());
+        if (this.hoveredSlot != null && this.hoveredSlot.index == 0 && assembly != null && assembly.tuning() <= 0f) {
+            lines.removeIf(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && t.getKey().equals("gui.fletcherstrestle.tuning"));
+        }
+        return lines;
+    }
+
     @Override
     protected void init() {
         super.init();

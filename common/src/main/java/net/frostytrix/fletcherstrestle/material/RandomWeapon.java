@@ -2,23 +2,25 @@ package net.frostytrix.fletcherstrestle.material;
 
 import net.frostytrix.fletcherstrestle.FletcherTrestle;
 import net.frostytrix.fletcherstrestle.component.BowAssembly;
+import net.frostytrix.fletcherstrestle.tags.ModTags;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * A finished weapon with random parts, for everything that hands one out without
  * a player building it: the Fletcher's trades, armed mobs, Trial Chamber loot.
  *
  * <p>Parts come from the datapack registries, so a modpack's materials turn up on
- * their own. The one rule it enforces is the one the Fletching Table enforces: a
- * string that needs a metal riser gets one.</p>
+ * their own, except those tagged {@code #fletcherstrestle:never_random} (see
+ * {@link #rollable}). The one rule it enforces is the one the Fletching Table
+ * enforces: a string that needs a metal riser gets one.</p>
  */
 public final class RandomWeapon {
     private RandomWeapon() {
@@ -36,24 +38,24 @@ public final class RandomWeapon {
 
         List<String> known = knownLimbs(access, limbPool);
         String limb = known.isEmpty()
-                ? stored(pick(new ArrayList<>(limbs.registryKeySet()), random))
+                ? stored(pick(rollable(limbs), random))
                 : known.get(random.nextInt(known.size()));
 
-        ResourceKey<BowStringDef> stringKey = pick(new ArrayList<>(strings.registryKeySet()), random);
+        ResourceKey<BowStringDef> stringKey = pick(rollable(strings), random);
         boolean needsMetal = stringKey != null && strings.getOrThrow(stringKey).stats().requiresMetalRiser();
 
         List<ResourceKey<BowRiserDef>> riserChoices = new ArrayList<>();
-        for (Map.Entry<ResourceKey<BowRiserDef>, BowRiserDef> entry : risers.entrySet()) {
-            if (!needsMetal || entry.getValue().stats().metal()) {
-                riserChoices.add(entry.getKey());
+        for (ResourceKey<BowRiserDef> riser : rollable(risers)) {
+            if (!needsMetal || risers.getOrThrow(riser).stats().metal()) {
+                riserChoices.add(riser);
             }
         }
         if (riserChoices.isEmpty()) {
             // A pack with no metal riser at all: fall back to a string that doesn't need one.
-            riserChoices.addAll(risers.registryKeySet());
+            riserChoices.addAll(rollable(risers));
             List<ResourceKey<BowStringDef>> easy = new ArrayList<>();
-            for (Map.Entry<ResourceKey<BowStringDef>, BowStringDef> entry : strings.entrySet()) {
-                if (!entry.getValue().stats().requiresMetalRiser()) easy.add(entry.getKey());
+            for (ResourceKey<BowStringDef> string : rollable(strings)) {
+                if (!strings.getOrThrow(string).stats().requiresMetalRiser()) easy.add(string);
             }
             stringKey = pick(easy, random);
         }
@@ -89,6 +91,37 @@ public final class RandomWeapon {
         return known;
     }
 
+    /**
+     * The entries of a material registry that may be picked at random: all of them but those
+     * tagged {@code #fletcherstrestle:never_random}. A tag covering the whole registry is ignored,
+     * so there is always something to pick.
+     */
+    public static <T> List<ResourceKey<T>> rollable(Registry<T> registry) {
+        TagKey<T> never = ModTags.Materials.neverRandom(registry.key());
+        List<ResourceKey<T>> all = new ArrayList<>();
+        List<ResourceKey<T>> allowed = new ArrayList<>();
+        registry.holders().forEach(holder -> {
+            all.add(holder.key());
+            if (!holder.is(never)) allowed.add(holder.key());
+        });
+        return allowed.isEmpty() ? all : allowed;
+    }
+
+    /**
+     * Whether a stored part id names a material tagged {@code #fletcherstrestle:never_random}.
+     * Ids the registry doesn't know are not.
+     */
+    public static <T> boolean neverRandom(RegistryAccess access, ResourceKey<Registry<T>> registryKey, String id) {
+        ResourceLocation rl = id.indexOf(':') >= 0
+                ? ResourceLocation.tryParse(id)
+                : ResourceLocation.tryBuild(FletcherTrestle.MOD_ID, id);
+        if (rl == null) return false;
+        TagKey<T> never = ModTags.Materials.neverRandom(registryKey);
+        return access.registryOrThrow(registryKey).getHolder(ResourceKey.create(registryKey, rl))
+                .map(holder -> holder.is(never))
+                .orElse(false);
+    }
+
     private static <T> ResourceKey<T> pick(List<ResourceKey<T>> keys, RandomSource random) {
         return keys.isEmpty() ? null : keys.get(random.nextInt(keys.size()));
     }
@@ -97,7 +130,7 @@ public final class RandomWeapon {
      * How a part is stored on the weapon: a bare path for this mod's own entries
      * ("oak"), the full id for anyone else's ("mypack:steel"). The resolver reads both.
      */
-    private static <T> String stored(ResourceKey<T> key) {
+    public static <T> String stored(ResourceKey<T> key) {
         if (key == null) return "";
         ResourceLocation id = key.location();
         return id.getNamespace().equals(FletcherTrestle.MOD_ID) ? id.getPath() : id.toString();

@@ -5,6 +5,7 @@ import net.frostytrix.fletcherstrestle.command.ModCommands;
 import net.frostytrix.fletcherstrestle.event.GameEvents;
 import net.frostytrix.fletcherstrestle.trades.ModVillagerTradesEvent;
 import net.frostytrix.fletcherstrestle.worldgen.PoolAdditions;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 
@@ -63,6 +65,13 @@ public final class NeoForgeGameEvents {
     @SubscribeEvent
     public static void entityTick(EntityTickEvent.Post event) {
         GameEvents.entityTick(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void levelTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            GameEvents.levelTick(level);
+        }
     }
 
     @SubscribeEvent
